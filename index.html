@@ -2226,6 +2226,44 @@
   }
   .pu-toast.show { transform: translateX(-50%) translateY(0); visibility: visible; transition: transform 0.25s ease, visibility 0s; }
   .pu-toast.big { font-size: 28px; font-weight: 700; padding: 14px 28px; letter-spacing: 0.02em; }
+  /* errors stay longer, and a click closes them */
+  .pu-toast.error { border-color: var(--pip); pointer-events: auto; cursor: pointer; max-width: min(560px, calc(100vw - 32px)); }
+
+  /* ---- Clearer errors ---- */
+  .fallback-error, .fallback-where { max-width: 560px; margin: 0; }
+  .fallback-where { font: 12px 'IBM Plex Mono', monospace; opacity: 0.8; overflow-wrap: anywhere; }
+  .fallback-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .video-slow {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 6;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+    width: max-content; max-width: calc(100% - 32px);
+    background: var(--felt-dark); border: 2px solid var(--gold-bright); color: var(--ivory);
+    font: 600 14px 'IBM Plex Sans', sans-serif; padding: 10px 14px; border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+  }
+  .video-slow[hidden] { display: none; }
+  .video-slow-actions { display: flex; gap: 8px; }
+  .video-slow .continue-btn { margin-top: 0; }
+  .rh-notice {
+    position: fixed; left: 16px; bottom: 16px; z-index: 9600;
+    max-width: min(460px, calc(100vw - 32px));
+    background: var(--felt-dark); border: 2px solid var(--pip); color: var(--ivory);
+    font: 14px/1.45 'IBM Plex Sans', sans-serif; padding: 12px 14px; border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+  }
+  .rh-notice[hidden] { display: none; }
+  .rh-notice-text { margin: 0 0 10px; }
+  .rh-notice-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rh-notice-actions .continue-btn { margin-top: 0; padding: 7px 14px; }
+  .info-card { max-width: 680px; }
+  .info-body { max-height: 52vh; overflow: auto; text-align: left; margin: 0 0 12px; }
+  .info-body textarea { width: 100%; min-height: 220px; box-sizing: border-box; font: 12px 'IBM Plex Mono', monospace; }
+  .vc-problem { margin: 0 0 14px; }
+  .vc-problem h3 { font-size: 15px; margin: 0 0 4px; }
+  .vc-problem p { margin: 0 0 6px; font-size: 13px; opacity: 0.85; }
+  .vc-problem ul { margin: 0; padding-left: 18px; font: 12px/1.5 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+  .vc-ok { font-size: 14px; }
+  .video-check-row { margin: 4px 0 8px; }
 
   /* a character with a line: bottom left, over everything, the video included */
   .char-pop {
@@ -4295,6 +4333,21 @@
   </div>
 </div>
 <div class="pu-toast" id="puToast" role="status" aria-live="polite"></div>
+<!-- Problems that need the player's attention: stays until closed -->
+<div class="rh-notice" id="rhNotice" role="alert" hidden>
+  <p class="rh-notice-text" id="rhNoticeText"></p>
+  <div class="rh-notice-actions" id="rhNoticeActions"></div>
+</div>
+<!-- The video check's report, and error details to copy -->
+<div class="quest-layer preset-text-layer" id="infoLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="quest-card info-card">
+    <p class="quest-kicker" id="infoKicker"></p>
+    <h2 class="quest-title" id="infoTitle"></h2>
+    <p class="quest-desc" id="infoDesc"></p>
+    <div class="info-body" id="infoBody"></div>
+    <div class="quest-actions" id="infoActions"></div>
+  </div>
+</div>
 <div class="char-pop" id="charPop" role="status" aria-live="polite"><img class="char-pop-img" id="charPopImg" alt=""><div class="char-pop-bubble"><p class="char-pop-name" id="charPopName"></p><p class="char-pop-text" id="charPopText"></p></div></div>
 <div class="alarm-intro" id="alarmIntro" aria-hidden="true">
   <div class="alarm-flash"></div>
@@ -4406,6 +4459,10 @@
     <!-- ===== Videos ===== -->
     <details class="menu-section" data-section="videos" open>
       <summary><span class="menu-title">Videos and characters</span><span class="menu-hint">Where each space's video comes from, and who pops up after good rolls</span></summary>
+      <div class="library-top menu-row video-check-row">
+        <button type="button" class="reconnect-btn" id="videoCheckBtn" title="Look for videos the game can't use, empty folders and spaces with no video">Check videos</button>
+        <span class="library-coverage" id="videoCheckStatus"></span>
+      </div>
 
       <div class="vid-group vid-group-main">
       <div class="vid-group-head"><span class="vid-group-name">Main videos</span><span class="vid-group-hint">The rounds that play on the board's spaces</span></div>
@@ -5528,8 +5585,20 @@
       </div>
       <div class="video-fallback" id="videoFallback">
         <p id="fallbackHeadline">No video assigned to this space yet.</p>
-        <p>Add a folder containing a clip numbered <code id="expectedPath">42</code>, or continue without one.</p>
-        <button class="continue-btn" id="continueBtn">Continue</button>
+        <p id="fallbackHint">Add a folder containing a clip numbered <code id="expectedPath">42</code>, or continue without one.</p>
+        <p class="fallback-error" id="fallbackError" hidden></p>
+        <p class="fallback-where" id="fallbackWhere" hidden></p>
+        <div class="fallback-actions">
+          <button class="continue-btn" id="retryOtherBtn" type="button" hidden>Try another video</button>
+          <button class="continue-btn" id="continueBtn">Continue</button>
+        </div>
+      </div>
+      <div class="video-slow" id="videoSlow" role="status" hidden>
+        <span id="videoSlowText"></span>
+        <span class="video-slow-actions">
+          <button type="button" class="continue-btn" id="videoSlowRetry">Try again</button>
+          <button type="button" class="continue-btn" id="videoSlowSkip">Skip</button>
+        </span>
       </div>
     </div>
     <div class="video-footer">
@@ -5700,6 +5769,139 @@ var RHLogic = (function () {
     return pick(faces);
   }
 
+  // ---- Clearer errors: what went wrong with a video, in words a player can act on ----
+  // The videos the game plays, and other video files it leaves out (so it can say so)
+  const PLAYABLE_EXT = /\.(mp4|webm|ogg|ogv|mov|m4v)$/i;
+  const OTHER_VIDEO_EXT = /\.(mkv|avi|wmv|flv|mpg|mpeg|3gp|m2ts|mts|vob|f4v|rm|rmvb|divx)$/i;
+  function extOf(name) { const m = /\.([^.]+)$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+
+  // The kind of problem, from the player's error code (1 aborted, 2 network, 3 decode,
+  // 4 not supported) and whether the file could still be read at all
+  function mediaErrorKind(code, readable) {
+    if (!readable) return 'missing';
+    if (code === 3) return 'damaged';
+    if (code === 4) return 'format';
+    return 'unreadable';
+  }
+
+  // { title, help } for a video that couldn't play (kind from mediaErrorKind, or 'empty' / 'slow').
+  // codec: the video codec read from the file, when known (see videoCodecIn)
+  function videoProblemText(kind, name, codec) {
+    const n = name || 'This video';
+    const ext = extOf(name);
+    const convert = 'Convert it to MP4 with H.264 video (HandBrake does this for free).';
+    switch (kind) {
+      case 'empty': return { title: n + ' is empty (0 bytes)', help: 'Often a download or copy that didn\u2019t finish. Copy it again.' };
+      case 'missing': return { title: "Couldn't find " + n, help: 'It was moved, renamed or deleted after its folder was added, or the drive it is on was unplugged. Put it back, or remove and add the folder again.' };
+      case 'damaged': return { title: n + ' is damaged', help: 'The file is broken partway, often from a download or copy that didn\u2019t finish. Download or copy it again.' };
+      case 'format': return { title: n + " is in a format the game can't play", help: (codec && codec !== 'H.264'
+          ? 'It uses ' + codec + ' video, which the game can\u2019t play on this PC. '
+          : codec === 'H.264'
+          ? 'It uses a kind of H.264 the game can\u2019t play (for example 10-bit video). '
+          : /^(mp4|m4v|mov)$/.test(ext)
+          ? 'It may use a video codec the game can\u2019t play, such as H.265 (HEVC) or ProRes. '
+          : '') + convert };
+      case 'slow': return { title: n + ' is taking a long time to load', help: 'The drive it is on may be slow, asleep or disconnected. Try again, or skip it.' };
+      default: return { title: "Couldn't read " + n, help: 'Another program may be using it, or the drive is slow or disconnected. Try again, or skip it.' };
+    }
+  }
+
+  // A few words for the video check's list
+  function videoProblemShort(kind, codec) {
+    if (kind === 'format' && codec && codec !== 'H.264') return codec + " video, which the game can't play";
+    return { missing: 'moved or deleted', damaged: 'the file is damaged or cut off', empty: 'the file is empty', format: "a format the game can't play", slow: 'too slow to load' }[kind] || "couldn't be read";
+  }
+
+  // ---- MP4 / MOV files: are they whole, and which video codec do they use? ----
+  // The top-level boxes of an MP4 are [size (4 bytes), type (4 letters)] one after another.
+  // walkMp4: headers = [{ type, size }] as read from the file (size 0 = to the end);
+  // returns { complete, moov: index of the 'moov' box or -1 }. A box that runs past the
+  // end of the file (or a broken header) means the file was cut off.
+  function walkMp4(headers, fileSize) {
+    let at = 0, moov = -1;
+    for (let i = 0; i < headers.length; i++) {
+      const h = headers[i];
+      if (!/^[\x20-\x7e]{4}$/.test(h.type) || (h.size !== 0 && h.size < 8)) return { complete: false, moov };
+      if (h.type === 'moov') moov = i;
+      if (h.size === 0) return { complete: true, moov }; // runs to the end of the file
+      at += h.size;
+      if (at > fileSize) return { complete: false, moov };
+      if (at === fileSize) return { complete: moov >= 0, moov };
+    }
+    return { complete: moov >= 0, moov };
+  }
+  // The video codec named in a 'moov' box's bytes (its sample description)
+  const CODEC_NAMES = { hvc1: 'H.265 (HEVC)', hev1: 'H.265 (HEVC)', dvh1: 'Dolby Vision', dvhe: 'Dolby Vision', av01: 'AV1',
+    apch: 'ProRes', apcn: 'ProRes', apcs: 'ProRes', apco: 'ProRes', ap4h: 'ProRes', ap4x: 'ProRes',
+    vp09: 'VP9', mp4v: 'MPEG-4 Part 2', avc1: 'H.264', avc3: 'H.264' };
+  function videoCodecIn(bytes) {
+    const at = (i, t) => bytes[i] === t.charCodeAt(0) && bytes[i + 1] === t.charCodeAt(1) && bytes[i + 2] === t.charCodeAt(2) && bytes[i + 3] === t.charCodeAt(3);
+    for (let i = 4; i + 4 <= bytes.length; i++) {
+      if (!at(i, 'stsd')) continue;
+      // the sample description: the codec's 4 letters follow its entry's size
+      for (let j = i + 4; j < Math.min(i + 40, bytes.length - 4); j++) {
+        for (const code in CODEC_NAMES) if (at(j, code)) return CODEC_NAMES[code];
+      }
+    }
+    return null;
+  }
+
+  // The video check: problems with the video folders, most important first.
+  // input: { folders: [{ name, numbered, files: [{ name, size }] }],
+  //          failed: [{ name, folder, kind }]  (videos that couldn't play),
+  //          spacesWithout: [space numbers with no video] }
+  // Each problem: { id, serious, title, help, items: [text] }
+  function checkVideos(input) {
+    const out = [];
+    const plural = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+    const where = (f, folder) => f + (folder ? ' (' + folder + ')' : '');
+    // empty files are listed on their own below, not as "can't play" too
+    const emptyNames = new Set();
+    (input.folders || []).forEach(folder => (folder.files || []).forEach(f => { if (!f.size && PLAYABLE_EXT.test(f.name)) emptyNames.add(f.name + '|' + folder.name); }));
+    const failed = (input.failed || []).filter(v => !(v.kind === 'empty' && emptyNames.has(v.name + '|' + v.folder)));
+    if (failed.length) {
+      out.push({ id: 'failed', serious: true, title: plural(failed.length, "video can't play", "videos can't play"),
+        help: 'Each one says why. Fix or replace them, or take them out of their folder.',
+        items: failed.map(v => where(v.name, v.folder) + ': ' + videoProblemShort(v.kind, v.codec)) });
+    }
+    const other = [], empty = [], noNumber = [], noVideos = [];
+    (input.folders || []).forEach(folder => {
+      const files = folder.files || [];
+      let videos = 0;
+      files.forEach(f => {
+        if (OTHER_VIDEO_EXT.test(f.name)) { other.push(where(f.name, folder.name)); return; }
+        if (!PLAYABLE_EXT.test(f.name)) return;
+        videos++;
+        if (!f.size) empty.push(where(f.name, folder.name));
+        else if (folder.numbered && extractNumber(f.name) === null) noNumber.push(where(f.name, folder.name));
+      });
+      if (!videos) noVideos.push(folder.name);
+    });
+    if (other.length) {
+      const exts = [...new Set(other.map(t => '.' + extOf(t.replace(/ \(.*\)$/, ''))))].join(', ');
+      out.push({ id: 'other', serious: true, title: plural(other.length, 'video is', 'videos are') + ' in a format the game skips (' + exts + ')',
+        help: 'The game plays .mp4, .webm, .mov, .m4v and .ogg videos. Convert these to MP4 with H.264 video (HandBrake does this for free).', items: other });
+    }
+    if (empty.length) {
+      out.push({ id: 'empty', serious: true, title: plural(empty.length, 'video file is', 'video files are') + ' empty (0 bytes)',
+        help: 'Often a download or copy that didn\u2019t finish. Copy them again.', items: empty });
+    }
+    if (noVideos.length) {
+      out.push({ id: 'novideos', serious: true, title: plural(noVideos.length, 'folder has', 'folders have') + ' no videos',
+        help: 'The game looks for .mp4, .webm, .mov, .m4v and .ogg files in the folder and the folders inside it.', items: noVideos });
+    }
+    if (noNumber.length) {
+      out.push({ id: 'nonumber', serious: true, title: plural(noNumber.length, 'video in a numbered folder has', 'videos in numbered folders have') + ' no space number',
+        help: 'In a numbered folder, a video needs a number from 1 to 100 in its name (like 42.mp4) to go on the board. Put videos without numbers in an unnumbered folder instead.', items: noNumber });
+    }
+    const spaces = input.spacesWithout || [];
+    if (spaces.length) {
+      out.push({ id: 'spaces', serious: false, title: plural(spaces.length, 'space has', 'spaces have') + ' no video',
+        help: 'Landing there shows a message instead of a video. Add videos for them, or add an unnumbered folder to fill the board.', items: [spaces.join(', ')] });
+    }
+    return out;
+  }
+
   // ---- Save backup: one file with everything the game remembers (not the folders) ----
   // Every key the game saves with saveSetting. A test checks that each saveSetting key in
   // index.html is listed here, so a new setting can't be left out of backups by mistake.
@@ -5760,13 +5962,35 @@ var RHLogic = (function () {
   return {
     extractNumber, normalizeDapfSort, normalizeMixWeight, mixLabel, rankValues, applyMixScores,
     parseSRTTime, parseSRT, weightedPick, dieFaces, rollDie,
-    BACKUP_KEYS, makeBackup, readBackup
+    BACKUP_KEYS, makeBackup, readBackup,
+    PLAYABLE_EXT, OTHER_VIDEO_EXT, mediaErrorKind, videoProblemText, videoProblemShort, walkMp4, videoCodecIn, checkVideos
   };
 })();
 </script>
 
 <script>
 (function(){
+  // ---- Unexpected errors: kept (the last 20) and shown in a notice with Copy details.
+  // Registered first, so errors while the game starts are caught too ----
+  var errorLog = [];
+  function logError(what, err) {
+    const e = err && typeof err === 'object' ? err : { message: String(err) };
+    errorLog.push({ at: new Date().toISOString(), what, message: String(e.message || e.name || err), stack: e.stack ? String(e.stack).split('\n').slice(0, 8).join('\n') : '' });
+    if (errorLog.length > 20) errorLog.shift();
+  }
+  window.addEventListener('error', e => {
+    if (!e || (!e.error && !e.message)) return;
+    if (/ResizeObserver loop/.test(e.message || '')) return; // harmless browser warning
+    logError('error', e.error || e.message);
+    showBugNotice();
+  });
+  window.addEventListener('unhandledrejection', e => {
+    const r = e && e.reason;
+    if (r && (r.name === 'AbortError' || r.name === 'NotAllowedError')) return; // a video was swapped, or autoplay was blocked
+    logError('promise', r);
+    showBugNotice();
+  });
+
   // the rules from the rh-logic script above, under the names the game uses
   var extractNumber = RHLogic.extractNumber, normalizeDapfSort = RHLogic.normalizeDapfSort,
       normalizeMixWeight = RHLogic.normalizeMixWeight, mixLabel = RHLogic.mixLabel,
@@ -8977,7 +9201,18 @@ var RHLogic = (function () {
         return;
       } catch (e) { /* IndexedDB unavailable: use localStorage */ }
     }
-    try { localStorage.setItem(key, valueStr); } catch (e) { /* storage unavailable; setting still applies this session */ }
+    try { localStorage.setItem(key, valueStr); } catch (e) { warnSaveFailed(key, e); } // still applies this session
+  }
+  // Once per visit: nothing can be saved (disk full, or the browser blocks storage)
+  var saveFailWarned = false;
+  function warnSaveFailed(key, e) {
+    logError('save ' + key, e);
+    if (saveFailWarned) return;
+    saveFailWarned = true;
+    showNotice("Couldn't save your progress or settings. The disk may be full, or this browser is blocking storage for the game. Changes from now on may be lost when you close it.", [
+      { label: 'Copy details', fn: openErrorDetails },
+      { label: 'Close', fn: hideNotice }
+    ]);
   }
 
   async function loadSetting(key) {
@@ -10874,11 +11109,12 @@ var RHLogic = (function () {
     saveSetting('no-repeat-last-run', JSON.stringify({ enabled: noRepeatLastRun }));
   });
 
-  function showVideoFor(n) {
-    turnVideos++; // Second Wind: each video in this turn
+  function showVideoFor(n, retry) {
+    if (!retry) turnVideos++; // Second Wind: each video in this turn ("Try another video" isn't a new one)
     if (n === position) markLanded(n); // your own space (not Chopsticks or a checkpoint you passed)
     let candidates = spaceLib(n);
     if (candidates && candidates.length && !isCheckpointSpace(n)) candidates = withoutLastRun(candidates);
+    if (candidates && candidates.length) candidates = withoutBadVideos(candidates);
     if (currentObjectUrl) {
       URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = null;
@@ -10901,6 +11137,7 @@ var RHLogic = (function () {
     videoEl.src = currentObjectUrl;
     edgedVideos.clear();
     levelNewVideo(file);
+    videoNow.folder = folderName; videoNow.space = n; // for a clear message if it can't play
     videoEl.playbackRate = activeModifierRate;
     videoPanel.classList.add('open');
     hideEverythingButVideo();
@@ -12334,11 +12571,16 @@ var RHLogic = (function () {
 
   function showFallback(n) {
     setFavTarget(null);
+    slowWatchStop();
     videoEl.style.display = 'none';
     fallbackHeadline.textContent = folders.length
       ? 'No video assigned to space ' + n + ' yet.'
       : 'No folders added yet.';
     expectedPath.textContent = String(n);
+    document.getElementById('fallbackHint').hidden = false;
+    document.getElementById('fallbackError').hidden = true;
+    document.getElementById('fallbackWhere').hidden = true;
+    document.getElementById('retryOtherBtn').hidden = true;
     videoFallback.classList.add('show');
     videoPanel.classList.add('open');
     hideEverythingButVideo();
@@ -12997,20 +13239,352 @@ var RHLogic = (function () {
 
   videoEl.addEventListener('error', () => {
     if (!videoEl.getAttribute('src') || videoFallback.classList.contains('show')) return;
-    if (rewardPlaying) { showPuToast("That reward video can't play here"); finishReward(); return; } // still a win
-    if (pendingResume) {
+    const failed = videoNow;
+    const code = videoEl.error ? videoEl.error.code : 0;
+    slowWatchStop();
+    if (rewardPlaying) { // still a win
+      showErrorToast("The reward video " + (failed.file ? failed.file.name + ' ' : '') + "can't play, so it was skipped");
+      noteBadVideo(failed, code);
+      finishReward();
+      return;
+    }
+    if (pendingResume) { // an invasion clip: back to the space video
+      showErrorToast('The invasion clip ' + (failed.file ? failed.file.name + ' ' : '') + "can't play, so it was skipped");
+      noteBadVideo(failed, code);
       pendingResume = null;
       showVideoFor(position);
       return;
     }
-    if (pendingMainPosition !== null) {
+    if (pendingMainPosition !== null) { // an intro clip: on to the space video
+      showErrorToast('The intro clip ' + (failed.file ? failed.file.name + ' ' : '') + "can't play, so it was skipped");
+      noteBadVideo(failed, code);
       const n = pendingMainPosition;
       pendingMainPosition = null;
       showVideoFor(n);
       return;
     }
-    showFallback(position);
+    showPlayError(failed, code);
   });
+
+  // ---- Clearer video errors ----
+  // The video being shown now: every video passes through levelNewVideo, which calls
+  // videoWatchStart; a space video also notes its folder and space.
+  var videoNow = { file: null, folder: '', space: null };
+  // Videos that couldn't play this visit (watch key → { name, folder, kind }): the game
+  // picks another video for their space while there is one, and the video check lists them
+  var badVideos = new Map();
+  var slowTimer = null;
+  const SLOW_LOAD_SECONDS = 15;
+  function videoWatchStart(file) {
+    videoNow = { file: file || null, folder: '', space: null };
+    slowWatchStop();
+    slowTimer = setTimeout(checkSlowVideo, SLOW_LOAD_SECONDS * 1000);
+  }
+  function slowWatchStop() {
+    clearTimeout(slowTimer); slowTimer = null;
+    const box = document.getElementById('videoSlow');
+    if (box) box.hidden = true;
+  }
+  // Still nothing to show after a while: say so, with Try again and Skip
+  function checkSlowVideo() {
+    slowTimer = null;
+    if (!videoPanel.classList.contains('open') || !videoEl.getAttribute('src') || videoEl.style.display === 'none' || videoFallback.classList.contains('show')) return;
+    if (videoEl.readyState >= 3) return; // enough to play
+    const t = RHLogic.videoProblemText('slow', videoNow.file ? videoNow.file.name : '');
+    document.getElementById('videoSlowText').textContent = t.title + '. ' + t.help;
+    document.getElementById('videoSlow').hidden = false;
+  }
+  videoEl.addEventListener('waiting', () => { if (!slowTimer && videoEl.readyState < 3) slowTimer = setTimeout(checkSlowVideo, SLOW_LOAD_SECONDS * 1000); });
+  ['canplay', 'playing'].forEach(ev => videoEl.addEventListener(ev, () => { if (videoEl.readyState >= 3) slowWatchStop(); }));
+  document.getElementById('videoSlowRetry').addEventListener('click', () => {
+    const src = videoEl.src, at = videoEl.currentTime;
+    slowWatchStop();
+    slowTimer = setTimeout(checkSlowVideo, SLOW_LOAD_SECONDS * 1000);
+    videoEl.src = src;
+    try { if (at) videoEl.currentTime = at; } catch (e) { /* not seekable yet */ }
+    videoEl.play().catch(() => { /* autoplay may be blocked; user can press play */ });
+  });
+  document.getElementById('videoSlowSkip').addEventListener('click', () => {
+    slowWatchStop();
+    liveRegion.textContent = 'Skipped.';
+    videoEl.pause();
+    handlePlaybackFinished(); // same as the end of the video
+  });
+
+  // Why a video couldn't play: can the file still be read at all, is it empty, and for an
+  // MP4 / MOV, is it whole and which codec does it use? Returns { kind, codec }
+  async function videoErrorKind(file, code) {
+    if (!file.size) return { kind: 'empty', codec: null };
+    let readable = true;
+    try { await file.slice(0, 64).arrayBuffer(); } catch (e) { readable = false; }
+    const kind = RHLogic.mediaErrorKind(code, readable);
+    if (!readable || !/\.(mp4|m4v|mov)$/i.test(file.name)) return { kind, codec: null };
+    try {
+      const facts = await readMp4Facts(file);
+      if (!facts.complete) return { kind: 'damaged', codec: facts.codec };
+      return { kind, codec: facts.codec };
+    } catch (e) { return { kind, codec: null }; }
+  }
+  async function readMp4Facts(file) {
+    const headers = [];
+    let at = 0;
+    while (at < file.size && headers.length < 200) {
+      const dv = new DataView(await file.slice(at, at + 16).arrayBuffer());
+      if (dv.byteLength < 8) { headers.push({ type: '????', size: 1 }); break; } // a cut-off header
+      let size = dv.getUint32(0);
+      const type = String.fromCharCode(dv.getUint8(4), dv.getUint8(5), dv.getUint8(6), dv.getUint8(7));
+      if (size === 1 && dv.byteLength >= 16) size = dv.getUint32(8) * 4294967296 + dv.getUint32(12);
+      headers.push({ type, size, at });
+      if (!size || size < 8) break;
+      at += size;
+    }
+    const w = RHLogic.walkMp4(headers, file.size);
+    let codec = null;
+    const m = w.moov >= 0 ? headers[w.moov] : null;
+    if (m) {
+      const end = m.size ? Math.min(m.at + m.size, file.size) : file.size;
+      if (end - m.at <= 32 * 1024 * 1024) codec = RHLogic.videoCodecIn(new Uint8Array(await file.slice(m.at, end).arrayBuffer()));
+    }
+    return { complete: w.complete, codec };
+  }
+  // Remembers a video that couldn't play; returns { kind, codec }
+  async function noteBadVideo(v, code, kind) {
+    if (!v || !v.file) return null;
+    const why = kind ? { kind, codec: null } : await videoErrorKind(v.file, code);
+    badVideos.set(watchKey(v.file), { name: v.file.name, folder: v.folder || folderOfVideo(v.file), kind: why.kind, codec: why.codec });
+    logError('video', { message: v.file.name + ': ' + why.kind + (why.codec ? ', ' + why.codec : '') + ' (error code ' + code + ')' });
+    return why;
+  }
+  function withoutBadVideos(candidates) {
+    if (!badVideos || !badVideos.size) return candidates;
+    const ok = candidates.filter(c => !(c.file && badVideos.has(watchKey(c.file))));
+    return ok.length ? ok : candidates;
+  }
+  // The folder a video is in, from the board's lists (for the video check)
+  function folderOfVideo(file) {
+    const k = watchKey(file);
+    let found = '';
+    const look = map => map.forEach(list => list.forEach(en => { if (!found && en.file && watchKey(en.file) === k) found = en.folderName || ''; }));
+    try { look(library); look(checkpointLibrary); } catch (e) { /* not set up yet */ }
+    return found;
+  }
+  // A space video (or a side quest, chest, merchant video...) couldn't play: say what's wrong
+  async function showPlayError(v, code) {
+    const why = await noteBadVideo(v, code) || { kind: 'unreadable', codec: null };
+    if (videoNow !== v) return; // another video started meanwhile
+    const n = v.space != null ? v.space : position;
+    const name = v.file ? v.file.name : '';
+    const t = RHLogic.videoProblemText(why.kind, name, why.codec);
+    setFavTarget(null);
+    isPlayingMainVideo = false; // no invasions over the message
+    skipBtn.style.display = 'none';
+    videoEl.style.display = 'none';
+    fallbackHeadline.textContent = t.title;
+    document.getElementById('fallbackHint').hidden = true;
+    const errEl = document.getElementById('fallbackError');
+    errEl.textContent = t.help; errEl.hidden = false;
+    const whereEl = document.getElementById('fallbackWhere');
+    const where = v.file && v.file.rhPath ? v.file.rhPath : (v.folder ? 'Folder: ' + v.folder : '');
+    whereEl.textContent = where; whereEl.hidden = !where;
+    // another video for this space that hasn't failed?
+    const others = v.space != null ? (spaceLib(n) || []).filter(c => c.file && !badVideos.has(watchKey(c.file))) : [];
+    document.getElementById('retryOtherBtn').hidden = !others.length;
+    videoFallback.classList.add('show');
+    videoPanel.classList.add('open');
+    hideEverythingButVideo();
+    liveRegion.textContent = t.title;
+  }
+  document.getElementById('retryOtherBtn').addEventListener('click', () => {
+    const n = videoNow.space != null ? videoNow.space : position;
+    showVideoFor(n, true);
+  });
+
+  // ---- The notice: problems that need you, until you close them ----
+  function showNotice(text, actions) {
+    const box = document.getElementById('rhNotice');
+    if (!box) return;
+    document.getElementById('rhNoticeText').textContent = text;
+    const row = document.getElementById('rhNoticeActions');
+    row.innerHTML = '';
+    actions.forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'continue-btn'; b.textContent = a.label;
+      b.addEventListener('click', a.fn);
+      row.append(b);
+    });
+    box.hidden = false;
+  }
+  function hideNotice() { const box = document.getElementById('rhNotice'); if (box) box.hidden = true; }
+  // Something in the game broke: say so once (the count goes up for more)
+  var bugNoticeCount = 0;
+  function showBugNotice() {
+    bugNoticeCount++;
+    const box = document.getElementById('rhNotice');
+    if (!box) return; // the page isn't built yet: the error is still in the log
+    if (!box.hidden && bugNoticeCount > 1 && box.dataset.kind !== 'bug') return; // don't cover another notice
+    showNotice('Something went wrong in the game' + (bugNoticeCount > 1 ? ' (' + bugNoticeCount + ' errors)' : '') + '. If something stopped working, reload it with Ctrl+R. Copy details if you want to report it.', [
+      { label: 'Copy details', fn: openErrorDetails },
+      { label: 'Close', fn: hideNotice }
+    ]);
+    box.dataset.kind = 'bug';
+  }
+  function errorReport() {
+    const app = window.rhDesktop ? 'desktop app' : 'browser';
+    const lines = ['Roll & Hero error report', 'When: ' + new Date().toISOString(), 'Where: ' + app + ' · ' + navigator.userAgent, ''];
+    if (!errorLog.length) lines.push('No errors were recorded.');
+    errorLog.forEach(e => { lines.push('[' + e.at + '] ' + e.what + ': ' + e.message); if (e.stack) lines.push(e.stack); lines.push(''); });
+    return lines.join('\n');
+  }
+  // Error details in a box you can copy from (and a Copy button)
+  function openErrorDetails() {
+    const text = errorReport();
+    const ta = document.createElement('textarea');
+    ta.readOnly = true; ta.value = text; ta.spellcheck = false;
+    openInfo({ kicker: 'Error details', title: 'What went wrong', desc: 'Copy this and send it to whoever looks after the game.', body: [ta],
+      actions: [
+        { label: 'Copy', main: true, fn: async () => {
+          try { await navigator.clipboard.writeText(text); showPuToast('Copied'); }
+          catch (e) { ta.focus(); ta.select(); showPuToast('Press Ctrl+C to copy'); }
+        } },
+        { label: 'Close', fn: closeInfo }
+      ] });
+  }
+
+  // ---- The info box (the video check's report, error details) ----
+  const infoLayer = document.getElementById('infoLayer');
+  function openInfo(o) {
+    document.getElementById('infoKicker').textContent = o.kicker || '';
+    document.getElementById('infoTitle').textContent = o.title || '';
+    document.getElementById('infoDesc').textContent = o.desc || '';
+    const body = document.getElementById('infoBody');
+    body.innerHTML = '';
+    (o.body || []).forEach(el => body.append(el));
+    const row = document.getElementById('infoActions');
+    row.innerHTML = '';
+    (o.actions || []).forEach(a => row.append(presetTextButton(a.label, !!a.main, a.fn)));
+    infoLayer.classList.add('open');
+    infoLayer.setAttribute('aria-hidden', 'false');
+  }
+  function closeInfo() {
+    infoLayer.classList.remove('open');
+    infoLayer.setAttribute('aria-hidden', 'true');
+    if (videoCheckRun) videoCheckRun.stop = true;
+  }
+  infoLayer.addEventListener('click', e => { if (e.target === infoLayer) closeInfo(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && infoLayer.classList.contains('open')) closeInfo(); });
+
+  // ---- The video check: videos the game can't use, empty folders, spaces with no video ----
+  var videoCheckRun = null; // { stop } while "Check that every video plays" runs
+  function videoCheckProblems() {
+    const groups = [];
+    const add = (name, files, numbered) => groups.push({ name, numbered, files: (files || []).map(f => ({ name: f.name, size: f.size })) });
+    folders.forEach(f => { if (f.active !== false && !f.needsReconnect) add(f.name, f.files, true); });
+    checkpointFolders.forEach(f => { if (f.active !== false && !f.needsReconnect) add(f.name, f.files, true); });
+    dapfs.forEach(d => { if (d.active !== false) (d.subFolders || []).forEach(sf => { if (sf.active !== false && !sf.needsReconnect) add(d.name + ' / ' + sf.name, sf.files, false); }); });
+    // spaces with no video: only once there are videos for the board at all
+    const spacesWithout = [];
+    if (library.size) for (let n = 1; n <= 100; n++) if (!SKIPPABLE_SPACES.has(n) && !(library.get(n) || []).length) spacesWithout.push(n);
+    return RHLogic.checkVideos({ folders: groups, failed: [...badVideos.values()], spacesWithout });
+  }
+  function problemEl(pr) {
+    const box = document.createElement('div');
+    box.className = 'vc-problem';
+    const h = document.createElement('h3'); h.textContent = pr.title;
+    const p = document.createElement('p'); p.textContent = pr.help;
+    const ul = document.createElement('ul');
+    const MAX = 60;
+    pr.items.slice(0, MAX).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+    if (pr.items.length > MAX) { const li = document.createElement('li'); li.textContent = 'and ' + (pr.items.length - MAX) + ' more'; ul.append(li); }
+    box.append(h, p, ul);
+    return box;
+  }
+  function updateVideoCheckStatus(problems) {
+    const el = document.getElementById('videoCheckStatus');
+    if (!el) return;
+    const serious = problems.filter(p => p.serious).length;
+    el.textContent = serious ? serious + (serious === 1 ? ' problem' : ' problems') + ' found' : '';
+  }
+  function openVideoCheck(note) {
+    const problems = videoCheckProblems();
+    updateVideoCheckStatus(problems);
+    const body = problems.length ? problems.map(problemEl) : [Object.assign(document.createElement('p'), { className: 'vc-ok', textContent: 'No problems found.' })];
+    const files = allVideoFiles();
+    openInfo({
+      kicker: 'Video check', title: problems.some(p => p.serious) ? 'Some videos need a look' : 'Your videos',
+      desc: note || ('This checks your folders’ files. To also try opening every video (' + files.length + '), use Check that every video plays.'),
+      body,
+      actions: [
+        { label: 'Check that every video plays', main: true, fn: () => checkEveryVideo() },
+        { label: 'Close', fn: closeInfo }
+      ]
+    });
+  }
+  // Opens each video's header in a hidden player, a few at a time
+  function probeVideo(file) {
+    return new Promise(resolve => {
+      let url;
+      try { url = URL.createObjectURL(file); } catch (e) { resolve({ ok: false, code: 0 }); return; }
+      const probe = document.createElement('video');
+      probe.preload = 'metadata'; probe.muted = true;
+      const done = r => {
+        clearTimeout(timer);
+        probe.onloadedmetadata = probe.onerror = null;
+        probe.removeAttribute('src');
+        try { probe.load(); } catch (e) {}
+        URL.revokeObjectURL(url);
+        resolve(r);
+      };
+      const timer = setTimeout(() => done({ ok: false, code: 0, slow: true }), 12000);
+      probe.onloadedmetadata = () => done({ ok: true });
+      probe.onerror = () => done({ ok: false, code: probe.error ? probe.error.code : 0 });
+      probe.src = url;
+    });
+  }
+  async function checkEveryVideo() {
+    if (videoCheckRun) return;
+    const run = videoCheckRun = { stop: false };
+    const files = allVideoFiles();
+    let done = 0, bad = 0, next = 0;
+    const desc = document.getElementById('infoDesc');
+    const show = () => { desc.textContent = 'Opening every video: ' + done + ' of ' + files.length + (bad ? ' · ' + bad + " can't play" : '') + '…'; };
+    show();
+    const worker = async () => {
+      while (!run.stop && next < files.length) {
+        const f = files[next++];
+        const r = await probeVideo(f);
+        if (!r.ok) { bad++; await noteBadVideo({ file: f, folder: folderOfVideo(f) }, r.code, r.slow ? 'slow' : undefined); }
+        else badVideos.delete(watchKey(f)); // it opens now
+        done++;
+        show();
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    videoCheckRun = null;
+    if (run.stop) return; // closed
+    openVideoCheck('Opened all ' + files.length + ' videos' + (bad ? ': ' + bad + " can't play (listed first)." : ': they all open.'));
+  }
+  document.getElementById('videoCheckBtn').addEventListener('click', () => openVideoCheck());
+  // When the game starts: a quiet look, and a notice only for real problems you haven't dismissed
+  function startupVideoCheck() {
+    let problems;
+    try { problems = videoCheckProblems(); } catch (e) { logError('video check', e); return; }
+    updateVideoCheckStatus(problems);
+    const serious = problems.filter(p => p.serious);
+    if (!serious.length) return;
+    const sig = serious.map(p => p.id + ':' + p.items.length).join('|');
+    let dismissed = null;
+    try { dismissed = localStorage.getItem('rh-video-check-dismissed'); } catch (e) { /* storage blocked */ }
+    if (dismissed === sig) return;
+    const box = document.getElementById('rhNotice');
+    if (box && !box.hidden) return; // something more urgent is showing
+    showNotice('Video check: ' + serious.map(p => p.title).join(' · ') + '.', [
+      { label: 'Show', fn: () => { hideNotice(); openVideoCheck(); } },
+      { label: "Don't remind me", fn: () => { try { localStorage.setItem('rh-video-check-dismissed', sig); } catch (e) {} hideNotice(); } },
+      { label: 'Close', fn: hideNotice }
+    ]);
+    if (box) box.dataset.kind = 'videos';
+  }
+  bootLoad.whenGone(() => setTimeout(startupVideoCheck, 4000));
 
   skipBtn.addEventListener('click', () => {
     liveRegion.textContent = 'Skipped. You can roll again.';
@@ -13186,6 +13760,7 @@ var RHLogic = (function () {
   }
   // called every time a new video is put in the player
   function levelNewVideo(file) {
+    videoWatchStart(file); // clearer errors: which file is loading, and the slow-load timer
     storeLevel();
     levelNow.key = watchKey(file);
     levelNow.sum = 0; levelNow.n = 0;
@@ -16948,7 +17523,7 @@ var RHLogic = (function () {
       renderFavPresets();
       const k = Object.keys(got.presets).length;
       showPuToast('Imported ' + k + ' menu preset' + (k === 1 ? '' : 's'));
-    } catch (e) { showPuToast(e.message); }
+    } catch (e) { showErrorToast(e.message); }
   });
 
   // ---- Save backup: everything saveSetting keeps, in one file ----
@@ -16966,7 +17541,7 @@ var RHLogic = (function () {
     const file = backupImportFile.files && backupImportFile.files[0];
     if (!file) return;
     let got;
-    try { got = RHLogic.readBackup(await file.text()); } catch (e) { showPuToast(e.message); return; }
+    try { got = RHLogic.readBackup(await file.text()); } catch (e) { showErrorToast(e.message); return; }
     const when = got.created ? ' from ' + got.created.toLocaleString() : '';
     if (!window.confirm('Restore the backup' + when + '?\n\nYour progress, presets and settings are replaced by the ones in the backup, and the game restarts. Your video folders stay as they are.')) return;
     settingsLocked = true; // from here on only the backup is written
@@ -16977,7 +17552,7 @@ var RHLogic = (function () {
       }
     } catch (e) {
       settingsLocked = false;
-      showPuToast("Couldn't restore the backup: " + (e && e.message ? e.message : e));
+      showErrorToast("Couldn't restore the backup: " + (e && e.message ? e.message : e));
       return;
     }
     location.reload();
@@ -17404,7 +17979,7 @@ var RHLogic = (function () {
         renderFavs();
         const k = Object.keys(got.presets).length;
         showPuToast('Imported ' + k + ' game preset' + (k === 1 ? '' : 's'));
-      } catch (e) { showPuToast(e.message); }
+      } catch (e) { showErrorToast(e.message); }
     });
     delBtn.addEventListener('click', () => {
       const name = select.value;
@@ -18695,11 +19270,20 @@ var RHLogic = (function () {
   function showPuToast(text, big) {
     puToast.textContent = text;
     puToast.classList.toggle('big', !!big);
+    puToast.classList.remove('error');
     puToast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => puToast.classList.remove('show'), 2600);
     liveRegion.textContent = text;
   }
+  // Errors: the same toast, in the error color, for 9 seconds (a click closes it)
+  function showErrorToast(text) {
+    showPuToast(text);
+    puToast.classList.add('error');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => puToast.classList.remove('show', 'error'), 9000);
+  }
+  puToast.addEventListener('click', () => { if (!puToast.classList.contains('error')) return; clearTimeout(toastTimer); puToast.classList.remove('show', 'error'); });
 
   // ---- Tilted Die: the zigzag turned sideways. The board keeps its numbers; your route changes:
   // it starts at the top right, runs down the right column, up the next, and so on, and ends on 100.
@@ -20200,9 +20784,9 @@ var RHLogic = (function () {
     if (m.reward) await step('upload reward', m.reward, h => useRewardHandle(h));
     if (m.sidequests) await step('side quests', m.sidequests, h => addSidequestFromHandle(h));
     saveSetting('pack-imported', JSON.stringify({ stamp, at: Date.now() }));
-    showPuToast('Pack ready: ' + done.length + ' folder' + (done.length === 1 ? '' : 's') + ' added' + (missing.length ? ' · not found: ' + missing.join(', ') : ''));
+    (missing.length ? showErrorToast : showPuToast)('Pack ready: ' + done.length + ' folder' + (done.length === 1 ? '' : 's') + ' added' + (missing.length ? ' · not found: ' + missing.join(', ') : ''));
   }
-  bootLoad.whenGone(() => { importPack().catch(e => showPuToast("Couldn't set up the pack: " + (e && e.message ? e.message : e))); });
+  bootLoad.whenGone(() => { importPack().catch(e => showErrorToast("Couldn't set up the pack: " + (e && e.message ? e.message : e))); });
 })();
 </script>
 

@@ -30,6 +30,7 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 - **Even video volume:** every video's loudness is measured (silence ignored) and brought to the same level, with a limiter that catches sudden loud spikes, so quiet and loud videos sound alike. Each video's level is remembered, and **Measure all videos now** works them all out ahead of time. It can be turned off with **Even out video volume** in the **Sound** menu.
 - **Turns and saving:** a wait between rolls with optional auto roll, and come back at your last checkpoint or on the exact space you left.
 - **Presets:** save, export and import both menu and game settings, or copy and paste them as text.
+- **Clear errors:** a video that can't play says why (moved or deleted, damaged or cut off, empty, or a codec like H.265 the game can't play) and what to do, with **Try another video** when the space has more. A video stuck loading says so after 15 seconds, with Try again and Skip. **Check videos** (Videos menu, and quietly when the game starts) finds files the game would skip, empty files and folders, videos with no space number and spaces with no video, and can open every video to find the ones that won't play. If something in the game breaks or can't be saved, a notice says so, with the details to copy.
 - **Save backup:** one file with your hero unlocks, records, favorite and watched videos, the run you're on, presets and every setting. Restore it after a reinstall or on another PC (add your video folders again there).
 
 ## Download
@@ -111,7 +112,7 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 
 To make changes to the game itself, edit `index.html`. You can test it straight in a browser, with no build step.
 
-**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, and the save backup file) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
+**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, the save backup file, and the error messages and video check) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
 
 ## Releases
 

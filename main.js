@@ -166,6 +166,17 @@ if (!app.requestSingleInstanceLock()) {
       if (!url.startsWith('file://')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); }
     });
 
+    // If the game's page crashes, say so and offer to reload it (instead of a blank window)
+    win.webContents.on('render-process-gone', async (e, details) => {
+      if (!details || details.reason === 'clean-exit') return;
+      const r = await dialog.showMessageBox(win, {
+        type: 'error', title: 'Roll & Hero', message: 'The game stopped unexpectedly.',
+        detail: 'Reason: ' + details.reason + (details.exitCode ? ' (code ' + details.exitCode + ')' : '') + '. Reload to keep playing: your saved progress comes back.',
+        buttons: ['Reload', 'Quit'], defaultId: 0, cancelId: 1
+      });
+      if (r.response === 0 && !win.isDestroyed()) win.reload(); else app.quit();
+    });
+
     win.loadFile(path.join(__dirname, 'index.html'));
   }
 

@@ -195,3 +195,79 @@ test('save backup covers every setting the game saves', () => {
   assert.deepEqual(unused, [], 'these BACKUP_KEYS are never saved by the game');
   assert.equal(keys.size, L.BACKUP_KEYS.length, 'no key listed twice');
 });
+
+test('video errors: the kind of problem', () => {
+  assert.equal(L.mediaErrorKind(4, false), 'missing'); // can't read the file at all
+  assert.equal(L.mediaErrorKind(3, true), 'damaged');
+  assert.equal(L.mediaErrorKind(4, true), 'format');
+  assert.equal(L.mediaErrorKind(2, true), 'unreadable');
+  assert.equal(L.mediaErrorKind(0, true), 'unreadable');
+});
+
+test('video errors: messages name the file and say what to do', () => {
+  const f = L.videoProblemText('format', '42.mp4');
+  assert.match(f.title, /^42\.mp4 is in a format/);
+  assert.match(f.help, /H\.265 \(HEVC\)/); // an .mp4 that can't play: likely the codec
+  assert.match(f.help, /Convert it to MP4/);
+  assert.doesNotMatch(L.videoProblemText('format', 'clip.webm').help, /HEVC/);
+  assert.match(L.videoProblemText('missing', '7.mp4').title, /Couldn't find 7\.mp4/);
+  assert.match(L.videoProblemText('damaged', '7.mp4').help, /copy it again/);
+  assert.match(L.videoProblemText('slow', '7.mp4').title, /taking a long time/);
+  assert.match(L.videoProblemText('unreadable', '7.mp4').title, /Couldn't read 7\.mp4/);
+  assert.match(L.videoProblemText('missing', '').title, /This video/);
+  for (const k of ['missing', 'damaged', 'format', 'slow', 'unreadable']) assert.ok(L.videoProblemShort(k).length > 3);
+});
+
+test('video check: finds what the game would quietly leave out', () => {
+  const problems = L.checkVideos({
+    folders: [
+      { name: 'Rounds', numbered: true, files: [
+        { name: '1.mp4', size: 10 }, { name: '2.mkv', size: 10 }, { name: '3.mp4', size: 0 },
+        { name: 'intro.mp4', size: 10 }, { name: 'notes.txt', size: 5 }, { name: '4.AVI', size: 10 } ] },
+      { name: 'Empty', numbered: false, files: [{ name: 'cover.jpg', size: 5 }] },
+      { name: 'Unnumbered', numbered: false, files: [{ name: 'song.mp4', size: 10 }] }
+    ],
+    failed: [{ name: '9.mp4', folder: 'Rounds', kind: 'format' }],
+    spacesWithout: [5, 6]
+  });
+  const byId = Object.fromEntries(problems.map(p => [p.id, plain(p)]));
+  assert.deepEqual(plain(problems.map(p => p.id)), ['failed', 'other', 'empty', 'novideos', 'nonumber', 'spaces']);
+  assert.deepEqual(byId.failed.items, ["9.mp4 (Rounds): a format the game can't play"]);
+  assert.equal(byId.other.title, '2 videos are in a format the game skips (.mkv, .avi)');
+  assert.deepEqual(byId.empty.items, ['3.mp4 (Rounds)']);
+  assert.deepEqual(byId.novideos.items, ['Empty']);
+  assert.deepEqual(byId.nonumber.items, ['intro.mp4 (Rounds)']); // only in numbered folders
+  assert.equal(byId.spaces.serious, false); // spaces without a video aren't a "problem" notice
+  assert.equal(byId.spaces.title, '2 spaces have no video');
+  assert.equal(byId.novideos.title, '1 folder has no videos');
+});
+
+test('video check: nothing to report', () => {
+  assert.deepEqual(plain(L.checkVideos({ folders: [{ name: 'A', numbered: true, files: [{ name: '1.mp4', size: 9 }] }], failed: [], spacesWithout: [] })), []);
+});
+
+test('MP4 files: whole or cut off', () => {
+  const ok = [{ type: 'ftyp', size: 32 }, { type: 'moov', size: 1000 }, { type: 'mdat', size: 5000 }];
+  assert.deepEqual(plain(L.walkMp4(ok, 6032)), { complete: true, moov: 1 });
+  assert.equal(L.walkMp4([{ type: 'ftyp', size: 32 }, { type: 'mdat', size: 5000 }, { type: 'moov', size: 1000 }], 6032).complete, true); // index at the end
+  assert.equal(L.walkMp4([{ type: 'ftyp', size: 32 }, { type: 'mdat', size: 5000 }], 3000).complete, false); // cut off inside the video data
+  assert.equal(L.walkMp4([{ type: 'ftyp', size: 32 }, { type: 'mdat', size: 5000 }], 5032).complete, false); // no index ('moov') at all
+  assert.equal(L.walkMp4([{ type: '\u0000\u0001ab', size: 99 }], 99).complete, false); // not an MP4 box
+  assert.equal(L.walkMp4([{ type: 'ftyp', size: 32 }, { type: 'moov', size: 0 }], 900).complete, true); // last box runs to the end
+});
+
+test('MP4 files: the video codec', () => {
+  const box = codec => { // a sample description: 'stsd', version/flags, entry count, entry size, codec
+    const b = new Uint8Array(60); const put = (at, t) => [...t].forEach((c, i) => { b[at + i] = c.charCodeAt(0); });
+    put(10, 'stsd'); b[21] = 1; put(30, codec); return b;
+  };
+  assert.equal(L.videoCodecIn(box('hvc1')), 'H.265 (HEVC)');
+  assert.equal(L.videoCodecIn(box('avc1')), 'H.264');
+  assert.equal(L.videoCodecIn(box('apcn')), 'ProRes');
+  assert.equal(L.videoCodecIn(new Uint8Array(40)), null);
+  // the messages use it
+  assert.match(L.videoProblemText('format', 'a.mov', 'ProRes').help, /^It uses ProRes video/);
+  assert.match(L.videoProblemText('format', 'a.mp4', 'H.264').help, /10-bit/);
+  assert.equal(L.videoProblemShort('format', 'H.265 (HEVC)'), "H.265 (HEVC) video, which the game can't play");
+  assert.match(L.videoProblemText('empty', 'a.mp4').title, /a\.mp4 is empty/);
+});
