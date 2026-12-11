@@ -108,6 +108,24 @@ test('weightedPick follows the weights', () => {
   assert.equal(L.weightedPick([a, b, c], () => 0.9).id, 'c');
 });
 
+test('favoriteWeighted: hearted videos more or less likely', () => {
+  const fav = c => c.fav;
+  const a = { id: 'a', fav: true }, b = { id: 'b', weight: 2 }, c = { id: 'c', fav: true, weight: 3 };
+  const ids = list => list.map(x => x.id + ':' + (x.weight || 1)).join(' ');
+  assert.equal(ids(L.favoriteWeighted([a, b, c], fav, 1)), 'a:1 b:2 c:3');   // Normal: unchanged
+  assert.equal(ids(L.favoriteWeighted([a, b, c], fav, 5)), 'a:5 b:2 c:15');  // folder weights kept, times 5
+  assert.equal(ids(L.favoriteWeighted([a, b, c], fav, 0.5)), 'a:0.5 b:2 c:1.5');
+  assert.equal(ids(L.favoriteWeighted([a, b, c], fav, 0)), 'b:2');           // Never: left out
+  assert.equal(ids(L.favoriteWeighted([a, c], fav, 0)), 'a:1 c:3');          // ...unless there's nothing else
+  assert.equal(a.weight, undefined); // the space's list isn't changed
+  // 10x: with one favorite among 4 videos, it's picked 10 times in 13
+  const four = [{ id: 'f', fav: true }, { id: 'x' }, { id: 'y' }, { id: 'z' }];
+  assert.equal(L.weightedPick(L.favoriteWeighted(four, fav, 10), () => 9.9 / 13).id, 'f');
+  assert.equal(L.weightedPick(L.favoriteWeighted(four, fav, 10), () => 10.1 / 13).id, 'x');
+  assert.equal(L.FAV_STEPS.length, 8);
+  assert.deepEqual(plain(L.FAV_STEPS.map((m, i) => L.favStepLabel(i))), ['Never', '¼ as likely', '½ as likely', 'Normal', '2× as likely', '3× as likely', '5× as likely', '10× as likely']);
+});
+
 test('dieFaces: cards and heroes', () => {
   const faces = o => plain(L.dieFaces(o));
   assert.deepEqual(faces({ mode: 'd6' }), [1, 2, 3, 4, 5, 6]);

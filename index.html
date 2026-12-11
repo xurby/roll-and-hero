@@ -4508,6 +4508,15 @@
         <p class="sub-hint">Stops a video you saw last run from playing again right away when you start another run. If a space has no other video, it can still play.</p>
         <label class="toggle"><input type="checkbox" id="noRepeatLastRunInput" checked><span>Don't repeat last run's videos</span></label>
       </div>
+      <div class="menu-sub">
+        <p class="sub-title">Favorite videos</p>
+        <p class="sub-hint">How likely a video you hearted (&hearts;) is to play when you land on its space, next to that space's other videos. <b>Never</b>: it only plays when the space has nothing else.</p>
+        <div class="cooldown-control" title="How likely a hearted video is to be picked for its space">
+          <label for="favWeightInput">Chance</label>
+          <input type="range" id="favWeightInput" min="0" max="7" step="1" value="3">
+          <span id="favWeightLabel">Normal</span>
+        </div>
+      </div>
       </div>
 
       <div class="vid-group vid-group-extra">
@@ -5723,6 +5732,24 @@ var RHLogic = (function () {
     return candidates[candidates.length - 1];
   }
 
+  // ---- Favorite videos: how likely a hearted video is to be picked for its space ----
+  // The slider's steps: Never, a quarter, half, normal, then 2 to 10 times as likely
+  const FAV_STEPS = [0, 0.25, 0.5, 1, 2, 3, 5, 10];
+  function favStepLabel(i) {
+    const m = FAV_STEPS[i];
+    return m === 0 ? 'Never' : m === 1 ? 'Normal' : m === 0.25 ? '\u00bc as likely' : m === 0.5 ? '\u00bd as likely' : m + '\u00d7 as likely';
+  }
+  // The candidates with each favorite's weight multiplied by mult. Never (0) leaves the favorites
+  // out, unless the space has nothing else.
+  function favoriteWeighted(candidates, isFav, mult) {
+    if (mult === 1 || !(mult >= 0) || !candidates.some(isFav)) return candidates;
+    if (mult === 0) {
+      const rest = candidates.filter(c => !isFav(c));
+      return rest.length ? rest : candidates;
+    }
+    return candidates.map(c => (isFav(c) ? Object.assign({}, c, { weight: (c.weight || 1) * mult }) : c));
+  }
+
   // ---- The die ----
   // The faces it can land on, or null for Random Dice (any number from 1 to 100).
   // o: { mode: the permanent die card ('d6' when none), oneRollDie: a one-round die card,
@@ -5923,7 +5950,7 @@ var RHLogic = (function () {
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
     // game settings
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
-    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run',
+    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'favorite-weight',
     'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
     'altar-settings', 'altar-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
@@ -5961,7 +5988,7 @@ var RHLogic = (function () {
 
   return {
     extractNumber, normalizeDapfSort, normalizeMixWeight, mixLabel, rankValues, applyMixScores,
-    parseSRTTime, parseSRT, weightedPick, dieFaces, rollDie,
+    parseSRTTime, parseSRT, weightedPick, FAV_STEPS, favStepLabel, favoriteWeighted, dieFaces, rollDie,
     BACKUP_KEYS, makeBackup, readBackup,
     PLAYABLE_EXT, OTHER_VIDEO_EXT, mediaErrorKind, videoProblemText, videoProblemShort, walkMp4, videoCodecIn, checkVideos
   };
@@ -11090,6 +11117,24 @@ var RHLogic = (function () {
     showPuToast(on ? 'Added to favorites' : 'Removed from favorites');
   }
   favHeartBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFavorite(); favHeartBtn.blur(); });
+  // how likely a favorite is to be picked (menu → Videos → Favorite videos): a step of RHLogic.FAV_STEPS
+  let favWeightStep = 3; // Normal
+  const favWeightInput = document.getElementById('favWeightInput');
+  const clampFavStep = v => Math.max(0, Math.min(RHLogic.FAV_STEPS.length - 1, Math.round(Number(v))));
+  function showFavWeight() {
+    favWeightInput.value = favWeightStep;
+    document.getElementById('favWeightLabel').textContent = RHLogic.favStepLabel(favWeightStep);
+  }
+  favWeightInput.addEventListener('input', () => { favWeightStep = clampFavStep(favWeightInput.value); showFavWeight(); });
+  favWeightInput.addEventListener('change', () => {
+    favWeightStep = clampFavStep(favWeightInput.value);
+    showFavWeight();
+    saveSetting('favorite-weight', JSON.stringify({ step: favWeightStep }));
+  });
+  (async () => {
+    try { const v = await loadSetting('favorite-weight'); if (v) { const o = JSON.parse(v); if (typeof o.step === 'number') favWeightStep = clampFavStep(o.step); } } catch (e) { /* Normal */ }
+    showFavWeight();
+  })();
   (async () => {
     try { const v = await loadSetting('favorite-videos'); if (v) { const a = JSON.parse(v); if (Array.isArray(a)) favoriteVideos = new Set(a); } } catch (e) { /* none yet */ }
     updateFavHeart();
@@ -11134,6 +11179,7 @@ var RHLogic = (function () {
     let candidates = spaceLib(n);
     if (candidates && candidates.length && !isCheckpointSpace(n)) candidates = withoutLastRun(candidates);
     if (candidates && candidates.length) candidates = withoutBadVideos(candidates);
+    if (candidates && candidates.length) candidates = RHLogic.favoriteWeighted(candidates, c => isFavorite(c.file), RHLogic.FAV_STEPS[favWeightStep]);
     if (currentObjectUrl) {
       URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = null;
