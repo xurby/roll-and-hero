@@ -33,10 +33,10 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 
 ## Download
 
-The apps are in the [`releases`](releases) folder of this repository (and on the [Releases](../../releases) page):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page:
 
-- **Windows:** [`RollAndHero-Windows.7z`](releases/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
-- **Linux:** [`RollAndHero-Linux.tar.xz`](releases/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
+- **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
+- **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
 
 You can also play without installing anything: open `index.html` in Chrome or Edge. Those browsers can remember your video folders between visits.
 
@@ -88,8 +88,7 @@ Paths are relative to the folder that holds the `.json`, and every entry is opti
 | `preload.js` | Lets the page go fullscreen while a video plays, pick several folders at once, and read them |
 | `assets/` | App icons |
 | `packaging/` | The Linux launcher and the README files that go inside the downloads |
-| `releases/` | The built Windows and Linux apps |
-| `scripts/build.sh` | Builds both apps into `releases/` |
+| `scripts/build.sh` | Builds both apps into `releases/` (not committed: the builds go on the Releases page) |
 | `scripts/pack7z.py` | Packs the Windows app into a small `.7z` |
 | `.github/workflows/build.yml` | Builds the apps on GitHub and attaches them to releases |
 
@@ -105,7 +104,7 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 
 `npm run build` runs `scripts/build.sh`, so it needs a shell with `tar` and `xz`: Linux, macOS or WSL. Both apps are built from any of these, and building the Windows app doesn't need Wine. Packing takes a few minutes because it uses the strongest compression.
 
-**Keeping the apps under GitHub's 100 MB limit:** the Windows app is packed as `.7z` and the Linux app as `.tar.xz`, which are much smaller than `.zip` and `.tar.gz`. The Windows app also leaves out WebGPU's shader compiler (`dxcompiler.dll`, `dxil.dll`), which the game doesn't use, and only English and Spanish menus are kept. Electron is pinned to one version, because newer ones can be bigger; the build stops with an error if a file ends up over the limit. Each new build you commit adds about 180 MB to the repository's history, so commit `releases/` only when you publish a new version.
+**Keeping the downloads small:** the Windows app is packed as `.7z` and the Linux app as `.tar.xz`, which are much smaller than `.zip` and `.tar.gz`. The Windows app also leaves out WebGPU's shader compiler (`dxcompiler.dll`, `dxil.dll`), which the game doesn't use, and only English and Spanish menus are kept. Electron is pinned to one version, because newer ones can be bigger. The `releases/` folder is ignored by git: builds are published on the Releases page (see below), never committed, so they don't fill up the repository's history.
 
 To make changes to the game itself, edit `index.html`. You can test it straight in a browser, with no build step.
 

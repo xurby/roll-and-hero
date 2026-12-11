@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the Windows and Linux apps, small enough to keep in the repository
-# (GitHub doesn't accept files over 100 MB):
+# Builds the Windows and Linux apps (releases/ is ignored by git: publish them on
+# the Releases page by pushing a version tag, see the README):
 #   releases/RollAndHero-Windows.7z   and   releases/RollAndHero-Linux.tar.xz
 # Runs on Linux or macOS (or Git Bash / WSL on Windows).
 # Needs: node, tar, xz, python3 with py7zr (pip install py7zr).
@@ -37,8 +37,4 @@ tar --owner=0 --group=0 --numeric-owner -cf - RollAndHero-Linux | xz -9e > RollA
 mkdir -p ../releases
 cp RollAndHero-Windows.7z RollAndHero-Linux.tar.xz ../releases/
 ls -l ../releases
-# stop if either file is too big for GitHub (100 MiB)
-for f in ../releases/RollAndHero-Windows.7z ../releases/RollAndHero-Linux.tar.xz; do
-  if [ "$(wc -c < "$f")" -ge 104857600 ]; then echo "$f is over GitHub's 100 MB limit" >&2; exit 1; fi
-done
 echo "built: releases/RollAndHero-Windows.7z and releases/RollAndHero-Linux.tar.xz"
