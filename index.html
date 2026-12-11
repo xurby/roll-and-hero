@@ -4886,7 +4886,7 @@
     <details class="menu-section" data-section="presets">
       <summary><span class="menu-title">Menu presets</span><span class="menu-hint">Save this menu's setup and switch between setups</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">One click switches Display, Sound, Colors and which video folders are on. Game settings has its own presets. ★ = pinned to a favorite slot.</p>
+        <p class="sub-hint">One click switches Display, Sound, Colors, which video folders are on and the Favorite videos chance. Game settings has its own presets. ★ = pinned to a favorite slot.</p>
         <div class="color-preset-list mp-list" id="menuPresetList"></div>
         <div class="library-top menu-row mp-save-row">
           <input type="text" id="presetNameInput" placeholder="New preset name" maxlength="40">
@@ -11126,11 +11126,12 @@ var RHLogic = (function () {
     document.getElementById('favWeightLabel').textContent = RHLogic.favStepLabel(favWeightStep);
   }
   favWeightInput.addEventListener('input', () => { favWeightStep = clampFavStep(favWeightInput.value); showFavWeight(); });
-  favWeightInput.addEventListener('change', () => {
-    favWeightStep = clampFavStep(favWeightInput.value);
+  function setFavWeight(step) {
+    favWeightStep = clampFavStep(step);
     showFavWeight();
     saveSetting('favorite-weight', JSON.stringify({ step: favWeightStep }));
-  });
+  }
+  favWeightInput.addEventListener('change', () => setFavWeight(favWeightInput.value));
   (async () => {
     try { const v = await loadSetting('favorite-weight'); if (v) { const o = JSON.parse(v); if (typeof o.step === 'number') favWeightStep = clampFavStep(o.step); } } catch (e) { /* Normal */ }
     showFavWeight();
@@ -17152,7 +17153,8 @@ var RHLogic = (function () {
       randomVideoFolders: randomVideoFolders.map(f => ({
         name: f.name,
         active: f.active !== false
-      }))
+      })),
+      favoriteWeight: favWeightStep // menu → Videos → Favorite videos (a step of RHLogic.FAV_STEPS)
     };
   }
 
@@ -17165,7 +17167,8 @@ var RHLogic = (function () {
       settings: { videoWidthPx: all.settings.videoWidthPx, boardWidthPx: all.settings.boardWidthPx, hideTitleOnPlay: all.settings.hideTitleOnPlay, hideTitleOnBoard: all.settings.hideTitleOnBoard, boardRestNum: all.settings.boardRestNum, fullscreenEnabled: all.settings.fullscreenEnabled },
       videoFolders: all.videoFolders,
       dapfs: all.dapfs,
-      randomVideoFolders: all.randomVideoFolders
+      randomVideoFolders: all.randomVideoFolders,
+      favoriteWeight: all.favoriteWeight
     };
   }
   // Game presets: only what lives in Game settings
@@ -17292,6 +17295,7 @@ var RHLogic = (function () {
     }
 
     if (data.sound) { setSoundSettings(data.sound); saveSoundSettings(); }
+    if (typeof data.favoriteWeight === 'number') setFavWeight(data.favoriteWeight); // presets saved before it: left as it is
     if (data.settings) {
       const s = data.settings;
       if (typeof s.cooldownSeconds === 'number') { cooldownSeconds = s.cooldownSeconds; cooldownInput.value = cooldownSeconds; saveCooldownSetting(); }
