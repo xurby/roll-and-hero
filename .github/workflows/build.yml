@@ -26,6 +26,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm test
+
       - run: pip install py7zr
 
       - run: npm run build

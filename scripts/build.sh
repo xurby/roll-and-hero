@@ -14,7 +14,7 @@ MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' npx @electron/packager . "Roll & Hero
   --icon=assets/icon --executable-name=roll-and-hero \
   --app-copyright="Roll & Hero" --asar \
   --win32metadata.ProductName="Roll & Hero" --win32metadata.FileDescription="Roll & Hero" \
-  --ignore='^/dist' --ignore='^/releases' --ignore='^/docs' --ignore='^/packaging' --ignore='^/scripts' \
+  --ignore='^/dist' --ignore='^/releases' --ignore='^/docs' --ignore='^/packaging' --ignore='^/scripts' --ignore='^/test' \
   --ignore='^/\.github' --ignore='^/\.git' --ignore='^/README\.md' --ignore='^/LICENSE' \
   --ignore='^/\.gitignore' --ignore='^/package-lock\.json' >/dev/null
 cd dist

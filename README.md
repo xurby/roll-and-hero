@@ -30,6 +30,7 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 - **Even video volume:** every video's loudness is measured (silence ignored) and brought to the same level, with a limiter that catches sudden loud spikes, so quiet and loud videos sound alike. Each video's level is remembered, and **Measure all videos now** works them all out ahead of time. It can be turned off with **Even out video volume** in the **Sound** menu.
 - **Turns and saving:** a wait between rolls with optional auto roll, and come back at your last checkpoint or on the exact space you left.
 - **Presets:** save, export and import both menu and game settings, or copy and paste them as text.
+- **Save backup:** one file with your hero unlocks, records, favorite and watched videos, the run you're on, presets and every setting. Restore it after a reinstall or on another PC (add your video folders again there).
 
 ## Download
 
@@ -90,6 +91,7 @@ Paths are relative to the folder that holds the `.json`, and every entry is opti
 | `packaging/` | The Linux launcher and the README files that go inside the downloads |
 | `scripts/build.sh` | Builds both apps into `releases/` (not committed: the builds go on the Releases page) |
 | `scripts/pack7z.py` | Packs the Windows app into a small `.7z` |
+| `test/` | Tests for the game rules (`npm test`) |
 | `.github/workflows/build.yml` | Builds the apps on GitHub and attaches them to releases |
 
 ## Development
@@ -99,6 +101,7 @@ You'll need [Node.js](https://nodejs.org/) 20 or newer, and Python 3 with `py7zr
 ```sh
 npm install        # once
 npm start          # run the desktop app from the source
+npm test           # run the tests
 npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndHero-Linux.tar.xz
 ```
 
@@ -107,6 +110,8 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 **Keeping the downloads small:** the Windows app is packed as `.7z` and the Linux app as `.tar.xz`, which are much smaller than `.zip` and `.tar.gz`. The Windows app also leaves out WebGPU's shader compiler (`dxcompiler.dll`, `dxil.dll`), which the game doesn't use, and only English and Spanish menus are kept. Electron is pinned to one version, because newer ones can be bigger. The `releases/` folder is ignored by git: builds are published on the Releases page (see below), never committed, so they don't fill up the repository's history.
 
 To make changes to the game itself, edit `index.html`. You can test it straight in a browser, with no build step.
+
+**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, and the save backup file) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
 
 ## Releases
 

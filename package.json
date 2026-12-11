@@ -8,6 +8,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
     "build": "sh scripts/build.sh"
   },
   "devDependencies": {

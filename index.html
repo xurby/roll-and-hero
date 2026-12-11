@@ -4855,6 +4855,19 @@
       </div>
     </details>
 
+    <!-- ===== Save backup ===== -->
+    <details class="menu-section" data-section="backup">
+      <summary><span class="menu-title">Save backup</span><span class="menu-hint">Keep your progress safe, or move it to another PC</span></summary>
+      <div class="menu-sub">
+        <p class="sub-hint">One file with everything the game remembers: hero unlocks, records, favorite and watched videos, the run you're on, presets, colors and every setting. Your video folders aren't in it: on a new PC, add them again.</p>
+        <div class="library-top menu-row">
+          <button class="add-folder-btn" id="backupExportBtn" type="button" title="Save everything the game remembers to a file">Save backup file</button>
+          <button class="reconnect-btn" id="backupImportBtn" type="button" title="Replace everything with a backup file (the game restarts)">Restore backup</button>
+          <input type="file" id="backupImportFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </details>
+
     </div>
 
   <div class="board-column">
@@ -5548,8 +5561,218 @@
   </div>
 </div>
 
+<script id="rh-logic">
+// ---- Game rules that don't touch the page: reading space numbers from file names,
+// sorting by length / BPM, subtitles, the die, and the save backup file. They live in
+// their own script so the tests (test/, run with "npm test") can load and check them
+// in Node. Random picks take a rng function (Math.random in the game). ----
+var RHLogic = (function () {
+  // The space a video plays on: the last number in its name, 1 to 100 ("42.mp4", "Round 7 - 42.mp4")
+  function extractNumber(filename) {
+    // Strip every trailing known extension (handles files like "video-42.mp4.srt"
+    // where a subtitle was made by appending .srt to the existing video filename)
+    const nameOnly = filename.replace(/(\.(mp4|webm|ogg|ogv|mov|m4v|srt))+$/i, '');
+    const matches = nameOnly.match(/\d+/g);
+    if (!matches || !matches.length) return null;
+    const n = parseInt(matches[matches.length - 1], 10);
+    if (Number.isNaN(n) || n < 1 || n > 100) return null;
+    return n;
+  }
+
+  // ---- Unnumbered folders: sorted by length, BPM or a mix of both ----
+  function normalizeDapfSort(v) { return v === 'bpm' || v === 'mix' ? v : 'length'; }
+  function normalizeMixWeight(v) { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(0, Math.min(100, n)) : 50; }
+  function mixLabel(w) {
+    w = normalizeMixWeight(w);
+    if (w === 50) return '50 / 50';
+    if (w === 0) return 'BPM only';
+    if (w === 100) return 'Length only';
+    return w > 50 ? 'Mostly length (' + w + '%)' : 'Mostly BPM (' + (100 - w) + '%)';
+  }
+
+  // Rank 0 (smallest) .. 1 (largest); equal values share the average rank
+  function rankValues(items, getValue) {
+    const ranks = new Map();
+    const sorted = items.slice().sort((a, b) => getValue(a) - getValue(b));
+    const last = sorted.length - 1;
+    let i = 0;
+    while (i < sorted.length) {
+      let j = i;
+      while (j + 1 < sorted.length && getValue(sorted[j + 1]) === getValue(sorted[i])) j++;
+      const r = last > 0 ? ((i + j) / 2) / last : 0.5;
+      for (let k = i; k <= j; k++) ranks.set(sorted[k], r);
+      i = j + 1;
+    }
+    return ranks;
+  }
+
+  // weightLength: 1 = only length matters, 0 = only BPM matters
+  function applyMixScores(entries, weightLength) {
+    const lengthRanks = rankValues(entries, e => e.duration);
+    const known = entries.filter(e => e.bpm != null);
+    const bpmRanks = rankValues(known, e => e.bpm);
+    entries.forEach(e => {
+      const lr = lengthRanks.get(e);
+      const br = e.bpm != null ? bpmRanks.get(e) : 0.5; // no clear beat: neutral, so length decides
+      e.mixScore = weightLength * lr + (1 - weightLength) * br;
+    });
+  }
+
+  // ---- Subtitles (.srt) ----
+  function parseSRTTime(t) {
+    const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+    if (!m) return 0;
+    const [, h, mnt, s, ms] = m;
+    return (+h) * 3600 + (+mnt) * 60 + (+s) + (+ms) / 1000;
+  }
+
+  function parseSRT(text) {
+    const cues = [];
+    const blocks = text.replace(/\r/g, '').split(/\n\s*\n/);
+    blocks.forEach(block => {
+      const lines = block.split('\n').filter(l => l.trim() !== '');
+      const timingIdx = lines.findIndex(l => l.includes('-->'));
+      if (timingIdx === -1) return;
+      const [startStr, endStr] = lines[timingIdx].split('-->');
+      const start = parseSRTTime(startStr);
+      const end = parseSRTTime(endStr);
+      const cueText = lines.slice(timingIdx + 1).join(' ').trim();
+      if (cueText) cues.push({ start, end, text: cueText });
+    });
+    return cues.sort((a, b) => a.start - b.start);
+  }
+
+  // One of the candidates, each as likely as its weight (no weight counts as 1)
+  function weightedPick(candidates, rng) {
+    rng = rng || Math.random;
+    const total = candidates.reduce((sum, c) => sum + (c.weight || 1), 0);
+    let r = rng() * total;
+    for (const c of candidates) {
+      r -= (c.weight || 1);
+      if (r <= 0) return c;
+    }
+    return candidates[candidates.length - 1];
+  }
+
+  // ---- The die ----
+  // The faces it can land on, or null for Random Dice (any number from 1 to 100).
+  // o: { mode: the permanent die card ('d6' when none), oneRollDie: a one-round die card,
+  //      carves: how many Carve One Out cards, goldPendant: the side quest reward,
+  //      royal: playing the Royal hero }
+  function dieFaces(o) {
+    const mode = o.mode || 'd6';
+    if (mode === 'randomDice' && !o.oneRollDie) return null;
+    const faces = o.oneRollDie === 'zeroDie' ? [0]
+                : o.oneRollDie === 'singleSided' ? [1]
+                : o.oneRollDie === 'threeSided' ? [1, 2, 3]
+                : mode === 'nineSided' ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                : mode === 'gamblersDice' ? [1, 2, 3, 10]
+                : [1, 2, 3, 4, 5, 6];
+    if (o.oneRollDie) return faces; // Single Sided / 3 Sided: exactly these faces, nothing added
+    for (let i = 0; i < (o.carves || 0); i++) faces.push(Math.max(...faces) + 1);
+    if (o.goldPendant) faces.push(Math.max(...faces) + 1); // side quest reward: one extra side
+    if (o.royal) faces.push(Math.max(...faces) + 1); // Royal hero: one extra side
+    return faces;
+  }
+  // One roll on those faces. o: { mode, oneRollDie (as above), gold: playing the Golden hero,
+  // zeroChance: 9 Sided Dice's chance of a 0 }
+  function rollDie(faces, o, rng) {
+    rng = rng || Math.random;
+    if (!faces) return 1 + Math.floor(rng() * 100);
+    if (faces.length === 1) return faces[0];
+    if (o.mode === 'gamblersDice' && !o.oneRollDie) {
+      // Gambler's Dice: 1, 2 and 3 are 30% each, 10 is 10%; any extra faces (Carve One Out, Gold Pendant) count like the 10
+      const w = faces.map(f => (f >= 1 && f <= 3 ? 3 : 1));
+      let r = rng() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < faces.length; i++) { r -= w[i]; if (r < 0) return faces[i]; }
+      return faces[faces.length - 1];
+    }
+    // Golden hero: a 6 counts twice
+    const pick = list => {
+      if (!o.gold || !list.includes(6)) return list[Math.floor(rng() * list.length)];
+      const pool = list.concat([6]);
+      return pool[Math.floor(rng() * pool.length)];
+    };
+    if (faces.includes(0)) {
+      if (rng() < o.zeroChance) return 0;
+      return pick(faces.filter(f => f !== 0));
+    }
+    return pick(faces);
+  }
+
+  // ---- Save backup: one file with everything the game remembers (not the folders) ----
+  // Every key the game saves with saveSetting. A test checks that each saveSetting key in
+  // index.html is listed here, so a new setting can't be left out of backups by mistake.
+  const BACKUP_KEYS = [
+    // progress
+    'hero-unlocks', 'knight-variant', 'records', 'records-current', 'records-view',
+    'favorite-videos', 'watched-videos', 'landed-spaces',
+    // the run you're on
+    'roguelike-run', 'sidequest-run', 'run-videos', 'exact-progress', 'checkpoint-position',
+    // presets
+    'presets', 'favorite-presets', 'current-preset', 'menu-presets-seeded',
+    'game-presets', 'game-favorite-presets', 'current-game-preset', 'game-preset-positions', 'game-presets-seeded',
+    'color-presets',
+    // menu settings
+    'color-settings', 'sound-settings', 'subtitle-settings', 'subtitle-vignette-enabled',
+    'fullscreen-enabled', 'board-width-px', 'video-width-px', 'board-rest-num',
+    'hide-title-board', 'hide-title-on-play', 'bg-custom-image', 'bg-section-images',
+    'bg-main-b4', 'bg-main-v4', 'bg-main-v46', 'characters', 'captions-seeded',
+    'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
+    // game settings
+    'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
+    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run',
+    'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings',
+    'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
+    'altar-settings', 'altar-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
+    'letter-settings', 'letter-layout', 'merchant-settings', 'merchant-layout', 'well-settings', 'well-layout',
+    // how your folders are set up (the folders themselves aren't in the backup)
+    'dapf-meta', 'handpicked-groups-meta', 'pack-imported',
+    // measured from your videos (saves measuring them again)
+    'duration-cache', 'bpm-cache', 'video-loudness'
+  ];
+  const BACKUP_KIND = 'save-backup';
+
+  // values: { key: the saved text } (keys with nothing saved are left out)
+  function makeBackup(values, now) {
+    const settings = {};
+    BACKUP_KEYS.forEach(k => { if (typeof values[k] === 'string') settings[k] = values[k]; });
+    return { app: 'Roll & Hero', kind: BACKUP_KIND, version: 1, created: (now || new Date()).toISOString(), settings };
+  }
+
+  // Reads a backup file's text; returns { settings, created } or throws with a readable message
+  function readBackup(text) {
+    const notBackup = "That doesn't look like a Roll & Hero save backup";
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error(notBackup); }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(notBackup);
+    if (data.kind === 'menu') throw new Error('Those are menu presets. Import them in the menu → Menu presets.');
+    if (data.kind === 'game') throw new Error('Those are game presets. Import them in Game settings → Game presets.');
+    if (data.kind !== BACKUP_KIND || !data.settings || typeof data.settings !== 'object') throw new Error(notBackup);
+    if (typeof data.version === 'number' && data.version > 1) throw new Error('That backup is from a newer version of Roll & Hero. Update the game first.');
+    const settings = {};
+    BACKUP_KEYS.forEach(k => { if (typeof data.settings[k] === 'string') settings[k] = data.settings[k]; });
+    if (!Object.keys(settings).length) throw new Error('That backup is empty');
+    const created = typeof data.created === 'string' && !isNaN(Date.parse(data.created)) ? new Date(data.created) : null;
+    return { settings, created };
+  }
+
+  return {
+    extractNumber, normalizeDapfSort, normalizeMixWeight, mixLabel, rankValues, applyMixScores,
+    parseSRTTime, parseSRT, weightedPick, dieFaces, rollDie,
+    BACKUP_KEYS, makeBackup, readBackup
+  };
+})();
+</script>
+
 <script>
 (function(){
+  // the rules from the rh-logic script above, under the names the game uses
+  var extractNumber = RHLogic.extractNumber, normalizeDapfSort = RHLogic.normalizeDapfSort,
+      normalizeMixWeight = RHLogic.normalizeMixWeight, mixLabel = RHLogic.mixLabel,
+      rankValues = RHLogic.rankValues, applyMixScores = RHLogic.applyMixScores,
+      parseSRTTime = RHLogic.parseSRTTime, parseSRT = RHLogic.parseSRT, weightedPick = RHLogic.weightedPick;
+
   // ---- Loading screen: shown while the app starts and your saved folders are read ----
   // Each folder-restoring step is tracked; the bar fills as folders finish, and the
   // screen fades out once they're all done (or when you press "Play now").
@@ -6122,17 +6345,6 @@
   const VIDEO_EXT = /\.(mp4|webm|ogg|ogv|mov|m4v)$/i;
   const folders = []; // { id, name, files: File[], handle?: FileSystemDirectoryHandle, needsReconnect?: bool }
   let library = new Map(); // number -> File[]
-
-  function extractNumber(filename) {
-    // Strip every trailing known extension (handles files like "video-42.mp4.srt"
-    // where a subtitle was made by appending .srt to the existing video filename)
-    const nameOnly = filename.replace(/(\.(mp4|webm|ogg|ogv|mov|m4v|srt))+$/i, '');
-    const matches = nameOnly.match(/\d+/g);
-    if (!matches || !matches.length) return null;
-    const n = parseInt(matches[matches.length - 1], 10);
-    if (Number.isNaN(n) || n < 1 || n > 100) return null;
-    return n;
-  }
 
   async function collectFiles(dirHandle, out, depth) {
     const booting = bootLoad.active;
@@ -6758,44 +6970,6 @@
   function renameLegacyDapfName(name) {
     const m = /^DAPF (\d+)$/.exec(name || '');
     return m ? 'Folder ' + m[1] : name;
-  }
-
-  function normalizeDapfSort(v) { return v === 'bpm' || v === 'mix' ? v : 'length'; }
-  function normalizeMixWeight(v) { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(0, Math.min(100, n)) : 50; }
-  function mixLabel(w) {
-    w = normalizeMixWeight(w);
-    if (w === 50) return '50 / 50';
-    if (w === 0) return 'BPM only';
-    if (w === 100) return 'Length only';
-    return w > 50 ? 'Mostly length (' + w + '%)' : 'Mostly BPM (' + (100 - w) + '%)';
-  }
-
-  // Rank 0 (smallest) .. 1 (largest); equal values share the average rank
-  function rankValues(items, getValue) {
-    const ranks = new Map();
-    const sorted = items.slice().sort((a, b) => getValue(a) - getValue(b));
-    const last = sorted.length - 1;
-    let i = 0;
-    while (i < sorted.length) {
-      let j = i;
-      while (j + 1 < sorted.length && getValue(sorted[j + 1]) === getValue(sorted[i])) j++;
-      const r = last > 0 ? ((i + j) / 2) / last : 0.5;
-      for (let k = i; k <= j; k++) ranks.set(sorted[k], r);
-      i = j + 1;
-    }
-    return ranks;
-  }
-
-  // weightLength: 1 = only length matters, 0 = only BPM matters
-  function applyMixScores(entries, weightLength) {
-    const lengthRanks = rankValues(entries, e => e.duration);
-    const known = entries.filter(e => e.bpm != null);
-    const bpmRanks = rankValues(known, e => e.bpm);
-    entries.forEach(e => {
-      const lr = lengthRanks.get(e);
-      const br = e.bpm != null ? bpmRanks.get(e) : 0.5; // no clear beat: neutral, so length decides
-      e.mixScore = weightLength * lr + (1 - weightLength) * br;
-    });
   }
 
   // the corner note: how far reading lengths / BPM has got across all unnumbered folders
@@ -8618,29 +8792,6 @@
   let subtitleEnabled = true;
   let subtitleChance = 30;
 
-  function parseSRTTime(t) {
-    const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
-    if (!m) return 0;
-    const [, h, mnt, s, ms] = m;
-    return (+h) * 3600 + (+mnt) * 60 + (+s) + (+ms) / 1000;
-  }
-
-  function parseSRT(text) {
-    const cues = [];
-    const blocks = text.replace(/\r/g, '').split(/\n\s*\n/);
-    blocks.forEach(block => {
-      const lines = block.split('\n').filter(l => l.trim() !== '');
-      const timingIdx = lines.findIndex(l => l.includes('-->'));
-      if (timingIdx === -1) return;
-      const [startStr, endStr] = lines[timingIdx].split('-->');
-      const start = parseSRTTime(startStr);
-      const end = parseSRTTime(endStr);
-      const cueText = lines.slice(timingIdx + 1).join(' ').trim();
-      if (cueText) cues.push({ start, end, text: cueText });
-    });
-    return cues.sort((a, b) => a.start - b.start);
-  }
-
   // This folder now only supplies the Speed Up / Slow Down / Burst intro clips
   // (the .srt "Directions" feature was removed)
   async function rebuildSubtitles() {
@@ -8811,7 +8962,11 @@
     });
   }
 
-  async function saveSetting(key, valueStr) {
+  // While a backup is restored, nothing else may save (the page saves things as it closes,
+  // which would write over the backup); the restore itself passes force.
+  var settingsLocked = false;
+  async function saveSetting(key, valueStr, force) {
+    if (settingsLocked && !force) return;
     if (window.storage) {
       try { await window.storage.set(key, valueStr, false); return; } catch (e) { /* fall through to localStorage */ }
     }
@@ -8845,6 +9000,21 @@
       } catch (e) { /* IndexedDB unavailable: use localStorage */ }
     }
     try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  async function removeSetting(key) {
+    if (window.storage && typeof window.storage.delete === 'function') {
+      try { await window.storage.delete(key, false); } catch (e) { /* not saved there */ }
+    }
+    try {
+      const db = await settingsDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('settings', 'readwrite');
+        tx.objectStore('settings').delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } catch (e) { /* IndexedDB unavailable */ }
+    try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ }
   }
   // Keep a cache Map from growing without end: drop the oldest entries (Maps keep insertion order).
   function trimCache(map, max) {
@@ -10625,16 +10795,6 @@
     loseBtn.classList.toggle('is-hidden', position === 0);
     applyFeltForPosition(position);
     try { applySectionBackground(); } catch (e) { /* not set up yet */ } // the background for this part of the board
-  }
-
-  function weightedPick(candidates) {
-    const total = candidates.reduce((sum, c) => sum + (c.weight || 1), 0);
-    let r = Math.random() * total;
-    for (const c of candidates) {
-      r -= (c.weight || 1);
-      if (r <= 0) return c;
-    }
-    return candidates[candidates.length - 1];
   }
 
   // ---- Watched videos: remembered by file name + size, shown when hovering a space ----
@@ -16791,6 +16951,38 @@
     } catch (e) { showPuToast(e.message); }
   });
 
+  // ---- Save backup: everything saveSetting keeps, in one file ----
+  document.getElementById('backupExportBtn').addEventListener('click', async () => {
+    const values = {};
+    for (const k of RHLogic.BACKUP_KEYS) {
+      try { const v = await loadSetting(k); if (typeof v === 'string') values[k] = v; } catch (e) { /* not saved */ }
+    }
+    downloadJson('roll-and-hero-backup-' + dateStamp() + '.json', RHLogic.makeBackup(values));
+    showPuToast('Backup saved');
+  });
+  const backupImportFile = document.getElementById('backupImportFile');
+  document.getElementById('backupImportBtn').addEventListener('click', () => { backupImportFile.value = ''; backupImportFile.click(); });
+  backupImportFile.addEventListener('change', async () => {
+    const file = backupImportFile.files && backupImportFile.files[0];
+    if (!file) return;
+    let got;
+    try { got = RHLogic.readBackup(await file.text()); } catch (e) { showPuToast(e.message); return; }
+    const when = got.created ? ' from ' + got.created.toLocaleString() : '';
+    if (!window.confirm('Restore the backup' + when + '?\n\nYour progress, presets and settings are replaced by the ones in the backup, and the game restarts. Your video folders stay as they are.')) return;
+    settingsLocked = true; // from here on only the backup is written
+    try {
+      for (const k of RHLogic.BACKUP_KEYS) {
+        if (k in got.settings) await saveSetting(k, got.settings[k], true);
+        else await removeSetting(k); // not in the backup: it had nothing saved
+      }
+    } catch (e) {
+      settingsLocked = false;
+      showPuToast("Couldn't restore the backup: " + (e && e.message ? e.message : e));
+      return;
+    }
+    location.reload();
+  });
+
   // ---- Presets as text: copy it out, or paste it in (works where file downloads don't) ----
   const presetTextLayer = document.getElementById('presetTextLayer');
   const presetTextArea = document.getElementById('presetTextArea');
@@ -18623,43 +18815,15 @@
     else dieEl.style.removeProperty('--die-card');
   }
   function diceFaces() {
-    const mode = diceMode();
-    if (mode === 'randomDice' && !oneRollDie) return null;
-    let faces = oneRollDie === 'zeroDie' ? [0]
-              : oneRollDie === 'singleSided' ? [1]
-              : oneRollDie === 'threeSided' ? [1,2,3]
-              : mode === 'nineSided' ? [0,1,2,3,4,5,6,7,8,9]
-              : mode === 'gamblersDice' ? [1,2,3,10]
-              : [1,2,3,4,5,6];
-    if (oneRollDie) return faces; // Single Sided / 3 Sided: exactly these faces, nothing added
-    const carves = powerupsEnabled ? run.persist.filter(k => k === 'carveOneOut').length : 0;
-    for (let i = 0; i < carves; i++) faces.push(Math.max(...faces) + 1);
-    if (questHas('goldPendant')) faces.push(Math.max(...faces) + 1); // side quest reward: one extra side
-    if (knightVariant === 'royal') faces.push(Math.max(...faces) + 1); // Royal hero: one extra side
-    return faces;
+    return RHLogic.dieFaces({
+      mode: diceMode(), oneRollDie,
+      carves: powerupsEnabled ? run.persist.filter(k => k === 'carveOneOut').length : 0,
+      goldPendant: !oneRollDie && questHas('goldPendant'),
+      royal: knightVariant === 'royal'
+    });
   }
   function rollDieValue() {
-    const faces = diceFaces();
-    if (!faces) return 1 + Math.floor(Math.random() * 100);
-    if (faces.length === 1) return faces[0];
-    if (diceMode() === 'gamblersDice' && !oneRollDie) {
-      // Gambler's Dice: 1, 2 and 3 are 30% each, 10 is 10%; any extra faces (Carve One Out, Gold Pendant) count like the 10
-      const w = faces.map(f => (f >= 1 && f <= 3 ? 3 : 1));
-      let r = Math.random() * w.reduce((a, b) => a + b, 0);
-      for (let i = 0; i < faces.length; i++) { r -= w[i]; if (r < 0) return faces[i]; }
-      return faces[faces.length - 1];
-    }
-    // Golden hero: a 6 counts twice
-    const pick = list => {
-      if (knightVariant !== 'gold' || !list.includes(6)) return list[Math.floor(Math.random() * list.length)];
-      const pool = list.concat([6]);
-      return pool[Math.floor(Math.random() * pool.length)];
-    };
-    if (faces.includes(0)) {
-      if (Math.random() < NINE_SIDED_ZERO_CHANCE) return 0;
-      return pick(faces.filter(f => f !== 0));
-    }
-    return pick(faces);
+    return RHLogic.rollDie(diceFaces(), { mode: diceMode(), oneRollDie, gold: knightVariant === 'gold', zeroChance: NINE_SIDED_ZERO_CHANCE }, Math.random);
   }
 
   // ---- Inventory bar ----
