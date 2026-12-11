@@ -4592,7 +4592,7 @@
       <div class="vid-group vid-group-extra vid-group-chars">
       <div class="vid-group-head"><span class="vid-group-name">Characters</span><span class="vid-group-hint">Someone pops up with a line after good rolls</span></div>
       <div class="menu-sub">
-        <p class="sub-hint">Every few good rolls (<span class="good-roll-n">5</span> or more spaces, or a finished ladder), one of your characters shows up and says one of their lines, picked at random. They can also say something when you reach checkpoint 25, 50 or 75 (their <b>Checkpoints</b> lines; <b>{checkpoint}</b> becomes its number). Write one line per row. <b>Add folder</b> takes pictures with a .txt of the same name (like demon.png and demon.txt): the file name is the character's name and each row of the .txt is a line. In the .txt, rows after a <b>[checkpoint]</b> row are checkpoint lines. Adding the same folder again updates those characters. In a line, <b>{space}</b> becomes your space and <b>{chance}</b> the invasion chance.</p>
+        <p class="sub-hint">Every few good rolls (<span class="good-roll-n">5</span> or more spaces, or a finished ladder), one of your characters shows up and says one of their lines, picked at random. They can also say something when you reach checkpoint 25, 50 or 75 (their <b>Checkpoints</b> lines; <b>{checkpoint}</b> becomes its number), and when an invasion ends (their <b>After an invasion</b> lines). Write one line per row. <b>Add folder</b> takes pictures with a .txt of the same name (like demon.png and demon.txt): the file name is the character's name and each row of the .txt is a line. In the .txt, rows after a <b>[checkpoint]</b> row are checkpoint lines, and rows after an <b>[invasion]</b> row are said when an invasion ends. Adding the same folder again updates those characters. In a line, <b>{space}</b> becomes your space and <b>{chance}</b> the invasion chance.</p>
         <div class="library-top menu-row">
           <label class="toggle">
             <input type="checkbox" id="charEnabledInput" checked>
@@ -8092,6 +8092,13 @@ var RHLogic = (function () {
     'Saved at {checkpoint}\u2026 for now\u301c\u2661',
     'Space {checkpoint} already? I\u2019ll be waiting at the next one'
   ];
+  // said when an invasion clip ends and your video comes back
+  const DEMON_INV_LINES = [
+    'You like that?',
+    'Did you enjoy that\u301c\u2661',
+    'Miss me already? Back to your video\u2026 for now',
+    'Admit it, you liked that one\u301c\u2661'
+  ];
   // the checkpoint lines the Demon had before (an untouched copy of them gets the new ones)
   const OLD_DEFAULT_CP_LINES = [
     'Checkpoint {checkpoint}? Don\u2019t get too comfortable\u301c\u2661 \u2014 {chance} invasion chance.',
@@ -8113,11 +8120,11 @@ var RHLogic = (function () {
     'Ooh, {chance}. I like those odds.'
   ];
   function defaultCharacter() {
-    return { id: 'demon', name: 'Demon', image: DEMON_IMG, lines: DEMON_LINES.slice(), cpLines: DEMON_CP_LINES.slice() };
+    return { id: 'demon', name: 'Demon', image: DEMON_IMG, lines: DEMON_LINES.slice(), cpLines: DEMON_CP_LINES.slice(), invLines: DEMON_INV_LINES.slice() };
   }
   function saveCharacters() {
     // defaultAdded: the imp has been offered once, so removing him sticks
-    saveSetting('characters', JSON.stringify({ enabled: charEnabled, every: charEvery, size: charSize, showMs: CHAR_SHOW_MS, list: characters, defaultAdded: true, defaultV: 5 }));
+    saveSetting('characters', JSON.stringify({ enabled: charEnabled, every: charEvery, size: charSize, showMs: CHAR_SHOW_MS, list: characters, defaultAdded: true, defaultV: 6 }));
   }
   function noteGoodRollForCharacters(moved) {
     if (moved < GOOD_ROLL_SPACES) return;
@@ -8142,9 +8149,9 @@ var RHLogic = (function () {
     if (roll) showCharacter('roll');
   }
   function resetGoodRolls() { goodRollCount = 0; charPending = false; charCpPending = 0; lastSpokenCheckpoint = 0; }
-  function charLinesOf(c, kind) { return ((kind === 'checkpoint' ? c.cpLines : c.lines) || []).map(l => String(l).trim()).filter(Boolean); }
+  function charLinesOf(c, kind) { return ((kind === 'checkpoint' ? c.cpLines : kind === 'invasion' ? c.invLines : c.lines) || []).map(l => String(l).trim()).filter(Boolean); }
   function showCharacter(kind, checkpoint) {
-    kind = kind === 'checkpoint' ? 'checkpoint' : 'roll';
+    kind = kind === 'checkpoint' || kind === 'invasion' ? kind : 'roll';
     const cast = characters.filter(c => c.active !== false && charLinesOf(c, kind).length); // paused characters stay quiet
     if (!cast.length) return false;
     const c = cast[Math.floor(Math.random() * cast.length)];
@@ -8227,8 +8234,11 @@ var RHLogic = (function () {
       const cpLines = document.createElement('textarea');
       cpLines.placeholder = 'One line per row (optional)'; cpLines.value = (c.cpLines || []).join('\n'); cpLines.setAttribute('aria-label', 'Checkpoint lines, one per row');
       cpLines.addEventListener('input', () => { c.cpLines = cpLines.value.split('\n'); saveCharacters(); });
+      const invLines = document.createElement('textarea');
+      invLines.placeholder = 'One line per row (optional)'; invLines.value = (c.invLines || []).join('\n'); invLines.setAttribute('aria-label', 'Lines after an invasion, one per row');
+      invLines.addEventListener('input', () => { c.invLines = invLines.value.split('\n'); saveCharacters(); });
       const cap = t => { const el = document.createElement('span'); el.className = 'char-cap'; el.textContent = t; return el; };
-      fields.append(name, cap('Good rolls'), lines, cap('Checkpoints 25, 50, 75'), cpLines);
+      fields.append(name, cap('Good rolls'), lines, cap('Checkpoints 25, 50, 75'), cpLines, cap('After an invasion'), invLines);
       const onOff = document.createElement('button');
       onOff.type = 'button'; onOff.className = 'char-toggle';
       onOff.textContent = c.active === false ? '▶' : '⏸';
@@ -8266,14 +8276,16 @@ var RHLogic = (function () {
     let added = 0, updated = 0;
     const noLines = [], noPicture = [];
     for (const g of groups.values()) {
-      let image = '', lines = [], cpLines = [];
+      let image = '', lines = [], cpLines = [], invLines = [];
       if (g.img) { try { image = await readCharImage(g.img); } catch (e) { /* unreadable picture */ } }
       if (g.txt) {
         try {
-          // rows are good-roll lines; after a [checkpoint] row they're checkpoint lines ([good rolls] switches back)
+          // rows are good-roll lines; after a [checkpoint] row they're checkpoint lines, after [invasion] they're said
+          // when an invasion ends ([good rolls] switches back)
           let into = lines;
           (await g.txt.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
             if (/^\[\s*checkpoints?\s*\]$/i.test(l)) into = cpLines;
+            else if (/^\[\s*(after\s*(an\s*)?)?invasions?\s*\]$/i.test(l)) into = invLines;
             else if (/^\[\s*(good\s*rolls?|rolls?)\s*\]$/i.test(l)) into = lines;
             else into.push(l);
           });
@@ -8284,10 +8296,10 @@ var RHLogic = (function () {
       const existing = characters.find(c => c.from === folderName && c.name === g.name);
       if (existing) {
         if (image) existing.image = image;
-        if (g.txt) { existing.lines = lines; existing.cpLines = cpLines; }
+        if (g.txt) { existing.lines = lines; existing.cpLines = cpLines; existing.invLines = invLines; }
         updated++;
       } else {
-        characters.push({ id: 'c' + Date.now() + Math.random().toString(16).slice(2), name: g.name, image, lines, cpLines, from: folderName });
+        characters.push({ id: 'c' + Date.now() + Math.random().toString(16).slice(2), name: g.name, image, lines, cpLines, invLines, from: folderName });
         added++;
       }
     }
@@ -8387,7 +8399,8 @@ var RHLogic = (function () {
         if (typeof o.showMs === 'number') CHAR_SHOW_MS = clampCharMs(o.showMs / 1000);
         if (Array.isArray(o.list)) characters = o.list.filter(c => c && typeof c === 'object').map(c => ({
           id: String(c.id || 'c' + Math.random()), name: String(c.name || ''), image: typeof c.image === 'string' ? c.image : '', from: typeof c.from === 'string' ? c.from : undefined, active: c.active !== false,
-          lines: Array.isArray(c.lines) ? c.lines.map(String) : [], cpLines: Array.isArray(c.cpLines) ? c.cpLines.map(String) : [] }));
+          lines: Array.isArray(c.lines) ? c.lines.map(String) : [], cpLines: Array.isArray(c.cpLines) ? c.cpLines.map(String) : [],
+          invLines: Array.isArray(c.invLines) ? c.invLines.map(String) : [] }));
         // saved before the imp existed (or never): add him once, at the top of the list
         if (!o.defaultAdded && !characters.some(c => c.id === 'imp' || c.id === 'demon')) { characters.unshift(defaultCharacter()); saveCharacters(); }
         // v2: the built-in Grub the Imp became the Demon: new picture, and the new name unless you renamed him (your lines stay)
@@ -8413,6 +8426,12 @@ var RHLogic = (function () {
           const d = characters.find(c => c.id === 'demon');
           const kept = d ? (d.cpLines || []).map(l => String(l).trim()).filter(Boolean) : [];
           if (d && kept.length === OLD_DEFAULT_CP_LINES.length && kept.every((l, i) => l === OLD_DEFAULT_CP_LINES[i])) d.cpLines = DEMON_CP_LINES.slice();
+          saveCharacters();
+        }
+        // v6: characters can talk when an invasion ends: the Demon gets her lines for it
+        if ((o.defaultV || 1) < 6) {
+          const d = characters.find(c => c.id === 'demon');
+          if (d && !(d.invLines || []).some(l => String(l).trim())) d.invLines = DEMON_INV_LINES.slice();
           saveCharacters();
         }
       } else characters = [defaultCharacter()]; // nothing set up yet: start with the imp
@@ -13166,6 +13185,7 @@ var RHLogic = (function () {
         videoEl.removeEventListener('loadedmetadata', onResumeReady);
         videoEl.currentTime = resumeAt;
         videoEl.play().then(() => requestVideoFullscreen()).catch(() => { /* autoplay may be blocked; user can press play */ });
+        if (charEnabled) showCharacter('invasion'); // the invasion is over: a character has something to say about it
       };
       videoEl.addEventListener('loadedmetadata', onResumeReady);
       return;
