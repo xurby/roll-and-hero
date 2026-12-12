@@ -16,7 +16,7 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 - **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions that shake up a round.
 - **Rewards:** win the run and a reward video plays.
-- **Records:** chase your best Longest Stretch, Marathon and Screen Time.
+- **Records:** chase your best Between Checkpoints, Longest Run and Watch Time.
 
 ### The Board
 - **Ladders:** climb 1 or 2 rows, but watch every video on the way.

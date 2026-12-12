@@ -1420,6 +1420,31 @@
   .tour-actions button.tour-next { background: var(--blue); border-color: var(--blue); }
   .tour-actions button:focus-visible, .help-btn:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .tour-ring { transition: none; } }
+  /* the first-start tour is told by the Demon: her picture beside the card, and the card is her speech bubble */
+  .tour-char { position: fixed; display: none; width: auto; object-fit: contain; pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
+  .tour-char.tiny { image-rendering: pixelated; }
+  .tour-layer.told .tour-char.on { display: block; }
+  .tour-char.hop { animation: tour-char-hop 0.35s cubic-bezier(.2,.9,.3,1.15); }
+  @keyframes tour-char-hop { 0% { transform: translateY(10px) scale(0.96); opacity: 0.6; } 100% { transform: none; opacity: 1; } }
+  .tour-speaker { display: none; margin: 0 0 2px; font: 700 13px 'IBM Plex Mono', monospace; color: var(--accent, #872222); filter: brightness(1.6); }
+  .tour-layer.told .tour-speaker { display: block; }
+  .tour-layer.told .tour-card { border: 2px solid var(--accent, #872222); }
+  .tour-layer.told .tour-card.tail-left::before, .tour-layer.told .tour-card.tail-right::before {
+    content: ''; position: absolute; top: var(--tail-y, 40px); width: 14px; height: 14px; background: inherit;
+    border: 2px solid var(--accent, #872222); transform: rotate(45deg); }
+  .tour-layer.told .tour-card.tail-left::before { left: -9px; border-top: none; border-right: none; }  /* points left, at her */
+  .tour-layer.told .tour-card.tail-right::before { right: -9px; border-bottom: none; border-left: none; } /* points right, at her */
+  html.pixel .tour-char { filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.5)); }
+  html.pixel .tour-layer.told .tour-card { box-shadow: 0 0 0 4px #000, inset 0 0 0 2px var(--accent, #872222), 8px 8px 0 4px rgba(0,0,0,0.4) !important; }
+  html.pixel .tour-layer.told .tour-card.tail-left::before, html.pixel .tour-layer.told .tour-card.tail-right::before {
+    border: none; transform: none; width: 8px; height: 16px; background: var(--accent, #872222); } /* a stepped pixel arrow */
+  html.pixel .tour-layer.told .tour-card.tail-left::before { left: -12px;
+    clip-path: polygon(100% 0, 75% 0, 75% 12.5%, 50% 12.5%, 50% 25%, 25% 25%, 25% 37.5%, 0 37.5%, 0 62.5%, 25% 62.5%, 25% 75%, 50% 75%, 50% 87.5%, 75% 87.5%, 75% 100%, 100% 100%); }
+  html.pixel .tour-layer.told .tour-card.tail-right::before { right: -12px;
+    clip-path: polygon(0 0, 25% 0, 25% 12.5%, 50% 12.5%, 50% 25%, 75% 25%, 75% 37.5%, 100% 37.5%, 100% 62.5%, 75% 62.5%, 75% 75%, 50% 75%, 50% 87.5%, 25% 87.5%, 25% 100%, 0 100%); }
+  html.pixel .tour-speaker { line-height: 18px !important; }
+  @media (prefers-reduced-motion: reduce) { .tour-char.hop { animation: none; } }
 
   /* ---- Power-ups (roguelike) ---- */
   .die { position: relative; }
@@ -1956,7 +1981,8 @@
   .records-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 2px; text-align: center; }
   .records-grid .rec { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
   .records-grid .rec + .rec { border-left: 1px solid rgba(241,233,216,0.1); }
-  .records-grid .rl { color: rgba(241,233,216,0.65); font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .records-grid .rl { color: rgba(241,233,216,0.65); font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; text-wrap: balance; overflow-wrap: anywhere; padding: 0 4px;
+    flex: 1; display: flex; align-items: flex-end; justify-content: center; } /* a long name wraps onto two lines; the names sit on the numbers, so the numbers stay level */
   .records-grid .rb { color: var(--record-color, #e6b422); font: 700 22px 'Fraunces', serif; line-height: 1.1; }
   .records-grid .rc { color: rgba(241,233,216,0.5); font: 11px 'IBM Plex Mono', monospace; }
 
@@ -4159,6 +4185,22 @@
     text-shadow: 0 4px 18px rgba(0,0,0,0.6);
   }
   .board-rest-num.show { opacity: 0.42; }
+  /* A tip that scrolls by, now and then, on a quiet wait between rolls: in the gap between the board and
+     the dice (the slot has no height, so nothing moves when it shows) */
+  .board-tip-slot { position: relative; height: 0; }
+  .board-tip {
+    position: absolute; left: 0; right: 0; top: 2px; height: 22px; z-index: 7; pointer-events: none; overflow: hidden;
+    opacity: 0; transition: opacity 0.3s ease; /* no band: the text has a small shadow to stay readable */
+  }
+  .board-tip.show { opacity: 1; }
+  .board-tip-text {
+    position: absolute; left: 100%; top: 50%; translate: 0 -50%; white-space: nowrap;
+    font: 500 13px 'IBM Plex Sans', sans-serif; color: var(--ivory); will-change: transform;
+    text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  }
+  .board-tip-text b { color: var(--ivory); font-weight: 700; }
+  .board-tip-label { color: var(--gold-bright, #e6b422) !important; margin-right: 8px; }
+  html.pixel .board-tip-text { text-shadow: 2px 2px 0 #000; }
   html.pixel .board-rest-num { font-family: 'Press Start 2P', monospace !important; font-size: calc(var(--board-width, 460px) * 0.28) !important; font-size: round(down, calc(var(--board-width, 460px) * 0.28), 16px) !important; line-height: 1 !important; /* whole 2px pixels */ text-shadow: 8px 8px 0 rgba(0,0,0,0.5); }
   /* Click a space: every video assigned to it */
   .space-videos-layer { z-index: 9600; }
@@ -4384,7 +4426,9 @@
 <div class="tour-layer" id="tourLayer" aria-hidden="true">
   <div class="tour-blocker"></div>
   <div class="tour-ring" id="tourRing"></div>
+  <img class="tour-char" id="tourChar" alt="">
   <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <p class="tour-speaker" id="tourSpeaker"></p>
     <p class="tour-step-count" id="tourStepCount"></p>
     <h2 id="tourTitle"></h2>
     <div class="tour-body" id="tourBody"></div>
@@ -4708,6 +4752,10 @@
             <input type="checkbox" id="boardRestNumInput" checked>
             <span>Rest countdown on the board</span>
           </label>
+          <label class="toggle" title="Now and then, on a wait between rolls where nothing else pops up, a tip about the game scrolls by under the board">
+            <input type="checkbox" id="waitTipsInput" checked>
+            <span>Tips while you wait</span>
+          </label>
         </div>
       </div>
     </details>
@@ -4716,12 +4764,12 @@
     <details class="menu-section" data-section="records">
       <summary><span class="menu-title">Records</span><span class="menu-hint">The records shown under the board</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">Your best Longest Stretch (rolls between checkpoints), Marathon (rolls in a run) and Screen Time (video time in a run). Hidden records are still kept.</p>
+        <p class="sub-hint">Your best Between Checkpoints (rolls between two checkpoints), Longest Run (rolls in a run) and Watch Time (video time in a run). Hidden records are still kept.</p>
         <div class="gp-stack">
           <label class="toggle"><input type="checkbox" id="recordsShowInput" checked><span>Show records</span></label>
-          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="segRolls" checked><span>Longest Stretch</span></label>
-          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runRolls" checked><span>Marathon</span></label>
-          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runVideo"><span>Screen Time</span></label>
+          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="segRolls" checked><span>Between Checkpoints</span></label>
+          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runRolls" checked><span>Longest Run</span></label>
+          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runVideo"><span>Watch Time</span></label>
         </div>
         <div class="library-top menu-row" style="margin-top:8px">
           <button type="button" class="reconnect-btn" id="recordsResetSettingsBtn">Reset records</button>
@@ -5045,6 +5093,7 @@
   </div>
   <div class="board-wrap">
     <div class="board" id="board" role="img" aria-label="Game board, 100 spaces"><svg class="ladder-layer" id="ladderLayer" aria-hidden="true"></svg><div class="marker-layer" id="markerLayer" aria-hidden="true"></div><div class="knight" id="knight" aria-hidden="true"><svg id="knightSvg" shape-rendering="crispEdges"></svg></div><div class="board-rest-num" id="boardRestNum" aria-hidden="true"></div></div>
+    <div class="board-tip-slot"><div class="board-tip" id="boardTip" aria-hidden="true"><span class="board-tip-text" id="boardTipText"></span></div></div>
 
     <div class="deck">
       <span class="die-wrap"><div class="die" id="die" role="img" aria-label="Die showing 1">
@@ -5115,6 +5164,7 @@
             <span class="unit-input"><input type="number" id="qsWait" min="0" max="120" step="1"><span class="unit" aria-hidden="true">s</span></span>
           </div>
           <label class="toggle" title="Rolls the dice for you when the wait is over (at least 3s while Cards are on)."><input type="checkbox" data-qs="autoRollEnabledInput"><span>Auto roll</span></label>
+          <label class="toggle" title="An invasion clip can also cut into the wait between rolls (needs Invasions on). The countdown carries on after it."><input type="checkbox" data-qs="invasionWaitInput"><span>Invasions between rolls</span></label>
         </div>
       </div>
       <div class="quick-group">
@@ -5338,7 +5388,7 @@
     <details class="menu-section" data-section="invasions">
       <summary><span class="menu-title">Invasions</span><span class="menu-hint">Clips that interrupt a video partway through</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">A clip from this folder can interrupt the video, then the video picks up where it stopped. With a max above 1, the chance is rolled again each time it picks back up.</p>
+        <p class="sub-hint">A clip from this folder can interrupt the video, then the video picks up where it stopped. With a max above 1, the chance is rolled again each time it picks back up. With <b>Between rolls</b> on, one can also cut into the wait between rolls; the countdown carries on after it.</p>
         <div class="library-top menu-row">
           <label class="toggle">
             <input type="checkbox" id="randomVideoEnabledInput" checked>
@@ -5353,6 +5403,10 @@
             <label for="randomVideoMaxInput">Max per round</label>
             <input type="number" id="randomVideoMaxInput" min="1" max="10" step="1" value="1">
           </div>
+          <label class="toggle" title="An invasion can also cut into the wait between rolls, at a random moment, with the same chance. The countdown stops while it plays and carries on after it. A Shield blocks it.">
+            <input type="checkbox" id="invasionWaitInput">
+            <span>Between rolls</span>
+          </label>
         </div>
         <div class="library-top menu-row">
           <div class="cooldown-control" title="How many spaces a throw has to move you to count as a good roll (for Hot streak and characters). A finished ladder always counts.">
@@ -5657,6 +5711,7 @@
         </label>
         <div class="library-top menu-row">
           <button type="button" class="add-folder-btn" id="devStartTourBtn" title="The short tour new players see the first time they open the game">Show first-start tour</button>
+          <button type="button" class="add-folder-btn" id="devShowTipBtn" title="Scroll one of the wait tips across the board now">Show a tip</button>
         </div>
         <div class="library-top menu-row dev-move-row" aria-disabled="true">
           <label for="devMoveInput">Move to space</label>
@@ -6047,7 +6102,7 @@ var RHLogic = (function () {
     'color-presets',
     // menu settings
     'color-settings', 'sound-settings', 'board-music', 'subtitle-settings', 'subtitle-vignette-enabled',
-    'fullscreen-enabled', 'board-width-px', 'video-width-px', 'video-adaptive', 'board-rest-num',
+    'fullscreen-enabled', 'board-width-px', 'video-width-px', 'video-adaptive', 'board-rest-num', 'wait-tips',
     'hide-title-board', 'hide-howto', 'hide-title-on-play', 'bg-custom-image', 'bg-section-images',
     'bg-main-b4', 'bg-main-v4', 'bg-main-v46', 'characters', 'captions-seeded',
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
@@ -8235,6 +8290,8 @@ var RHLogic = (function () {
   let randomVideoEnabled = true;
   let randomVideoChance = 15;
   let randomVideoMax = 1;      // most invasions in one round
+  let invasionWaitEnabled = false; // invasions can also cut into the wait between rolls
+  const invasionWaitInput = document.getElementById('invasionWaitInput');
   let invasionCount = 0;       // invasions so far this round
   let invasionResumeFrom = null; // where the video picks back up after an invasion
   const randomVideoMaxInput = document.getElementById('randomVideoMaxInput');
@@ -8373,8 +8430,8 @@ var RHLogic = (function () {
     const cp = charCpPending, roll = charPending;
     charCpPending = 0; charPending = false;
     if (!charEnabled) return;
-    if (cp && showCharacter('checkpoint', cp)) return; // a checkpoint line wins over a good-roll line
-    if (roll) showCharacter('roll');
+    if (cp && showCharacter('checkpoint', cp)) { turnHadEvent = true; return; } // a checkpoint line wins over a good-roll line
+    if (roll && showCharacter('roll')) turnHadEvent = true;
   }
   function resetGoodRolls() { goodRollCount = 0; charPending = false; charCpPending = 0; lastSpokenCheckpoint = 0; }
   function charLinesOf(c, kind) { return ((kind === 'checkpoint' ? c.cpLines : kind === 'invasion' ? c.invLines : c.lines) || []).map(l => String(l).trim()).filter(Boolean); }
@@ -8802,8 +8859,15 @@ var RHLogic = (function () {
 
   function saveRandomVideoSettings() {
     saveSetting('random-video-settings', JSON.stringify({ enabled: randomVideoEnabled, chance: randomVideoChance, max: randomVideoMax,
-      streak: invasionStreakEnabled, streakStep: invasionStreakStep, streakMax: invasionStreakMax, cpRaise: invasionCpEnabled, cpStep: invasionCpStep, goodRoll: GOOD_ROLL_SPACES }));
+      streak: invasionStreakEnabled, streakStep: invasionStreakStep, streakMax: invasionStreakMax, cpRaise: invasionCpEnabled, cpStep: invasionCpStep, goodRoll: GOOD_ROLL_SPACES, betweenRolls: invasionWaitEnabled }));
   }
+  function showInvasionWait() {
+    invasionWaitInput.checked = invasionWaitEnabled;
+    invasionWaitInput.disabled = !randomVideoEnabled;
+    invasionWaitInput.closest('.toggle').classList.toggle('is-locked', !randomVideoEnabled);
+    if (typeof syncQuickSettings === 'function') syncQuickSettings();
+  }
+  invasionWaitInput.addEventListener('change', () => { invasionWaitEnabled = invasionWaitInput.checked; saveRandomVideoSettings(); });
   function showStreakInputs() {
     invasionStreakInput.checked = invasionStreakEnabled;
     invasionStreakStepInput.value = invasionStreakStep;
@@ -8833,6 +8897,7 @@ var RHLogic = (function () {
     randomVideoEnabled = randomVideoEnabledInput.checked;
     randomVideoChanceInput.disabled = !randomVideoEnabled;
     randomVideoMaxInput.disabled = !randomVideoEnabled;
+    showInvasionWait();
     updateRandomVideoCoverage();
     saveRandomVideoSettings();
   });
@@ -8865,6 +8930,7 @@ var RHLogic = (function () {
         if (typeof parsed.cpRaise === 'boolean') invasionCpEnabled = parsed.cpRaise;
         if (typeof parsed.cpStep === 'number') invasionCpStep = clampCpStep(parsed.cpStep);
         if (typeof parsed.goodRoll === 'number') GOOD_ROLL_SPACES = clampGoodRoll(parsed.goodRoll);
+        if (typeof parsed.betweenRolls === 'boolean') invasionWaitEnabled = parsed.betweenRolls;
         showGoodRoll();
         showStreakInputs();
         randomVideoEnabledInput.checked = randomVideoEnabled;
@@ -8875,6 +8941,7 @@ var RHLogic = (function () {
         updateRandomVideoCoverage();
       }
     } catch (e) { /* no saved settings yet */ }
+    showInvasionWait();
   })();
 
   function rebuildRandomVideoPool() {
@@ -12087,6 +12154,8 @@ var RHLogic = (function () {
   const tourBackBtn = document.getElementById('tourBackBtn');
   const tourNextBtn = document.getElementById('tourNextBtn');
   const tourSkipBtn = document.getElementById('tourSkipBtn');
+  const tourCharEl = document.getElementById('tourChar');
+  const tourSpeaker = document.getElementById('tourSpeaker');
   const helpBtn = document.getElementById('helpBtn');
 
   const rowOf = (id) => { const el = document.getElementById(id); return el ? (el.closest('.library-top') || el) : null; };
@@ -12094,19 +12163,19 @@ var RHLogic = (function () {
 
   let tourSteps = [];
   const TOUR_STEPS = [
-    // ---- the first-start tour: only what to set up first ----
-    { target: null, group: 'start', title: 'Welcome to Roll & Hero',
-      body: '<p>Roll the die, move your knight, and watch the video for the space you land on. Reach <b>100</b> to win.</p><ul><li>This short tour shows what to set up first: your videos, characters, presets and game settings.</li></ul>' },
-    { target: () => document.querySelector('.vid-group-main'), group: 'start', title: 'Add your videos',
-      body: '<p>Start here: the board plays your videos.</p><ul><li><b>Numbered folders</b>: <b>42.mp4</b> plays on space 42.</li><li><b>Unnumbered folders</b>: the videos are spread across the board for you.</li><li>Further down, <b>Special videos</b>: checkpoints, invasions, side quests, the merchant and rewards.</li></ul>' },
-    { target: () => document.querySelector('.vid-group-chars'), group: 'start', title: 'Characters',
-      body: '<p>Every 2 good rolls, a character pops in with a line.</p><ul><li>A <b>good roll</b> moves you {goodroll} or more spaces.</li><li>The <b>Demon</b> is ready to go. <b>+ Add folder</b> adds your own: pictures with a .txt of their lines.</li><li><b>Size</b> sets how big they are.</li></ul>' },
-    { target: () => document.getElementById('favPresets'), group: 'start', title: 'Presets',
-      body: '<p>One click changes the whole look.</p><ul><li><b>Default</b>: the 8-bit look.</li><li><b>obj clr</b>: map objects color the space under them.</li><li><b>glass</b>: the normal look with see-through panels. <b>Big Board</b>: the same with a bigger board.</li><li>Save your own under <b>Presets</b> at the bottom of the menu.</li></ul>' },
+    // ---- the first-start tour: only what to set up first, told by the Demon ----
+    { target: null, group: 'start', title: 'Well, well… a new hero',
+      body: '<p>I’m the <b>Demon</b>. You roll the die, move your knight, and watch the video on the space you land on. Reach <b>100</b> to win… if I let you〜♡</p><ul><li>Let me show you what to set up first: your videos, characters, presets and game settings.</li></ul>' },
+    { target: () => document.querySelector('.vid-group-main'), group: 'start', title: 'First, your videos',
+      body: '<p>Start here: the board plays <b>your</b> videos. Show me what you’ve got〜♡</p><ul><li><b>Numbered folders</b>: <b>42.mp4</b> plays on space 42.</li><li><b>Unnumbered folders</b>: the videos are spread across the board for you.</li><li>Further down, <b>Special videos</b>: checkpoints, invasions, side quests, the merchant and rewards.</li></ul>' },
+    { target: () => document.querySelector('.vid-group-chars'), group: 'start', title: 'That’s me!',
+      body: '<p>Every 2 good rolls, I pop in to tease you〜♡</p><ul><li>A <b>good roll</b> moves you {goodroll} or more spaces.</li><li>I’m ready to go. Want company? <b>+ Add folder</b> adds your own characters: pictures with a .txt of their lines.</li><li><b>Size</b> sets how big we are.</li></ul>' },
+    { target: () => document.getElementById('favPresets'), group: 'start', title: 'Dress up the board',
+      body: '<p>One click changes the whole look. Make it pretty for me〜♡</p><ul><li><b>Default</b>: the 8-bit look.</li><li><b>obj clr</b>: map objects color the space under them.</li><li><b>glass</b>: the normal look with see-through panels. <b>Big Board</b>: the same with a bigger board.</li><li>Save your own under <b>Presets</b> at the bottom of the menu.</li></ul>' },
     { target: () => document.getElementById('gamePanel'), group: 'start', title: 'Game settings',
-      body: '<p><b>Game settings</b> at the top opens this panel, in a simple view.</p><ul><li><b>Favorite game presets</b>: <b>FL Classic</b>, <b>Casual</b> and <b>Normal</b> set how the game plays.</li><li><b>Hero</b>: pick your knight.</li><li><b>Quick settings</b>: the main switches. Hover one to see what it does; its <b>arrow</b> jumps to it in Advanced settings.</li><li><b>Advanced settings</b> shows everything else.</li></ul>' },
-    { target: () => document.getElementById('helpBtn'), group: 'start', title: 'Tours any time',
-      body: '<p>Want the full picture? The tours are always here.</p><ul><li>This <b>?</b> at the top of the menu: the board and every menu option.</li><li>The <b>?</b> in Game settings: every game option.</li><li><b>How to play</b> at the top: the rules on one page.</li></ul>' },
+      body: '<p>This is where you decide how hard I get to be〜♡ <b>Game settings</b> at the top opens it, in a simple view.</p><ul><li><b>Favorite game presets</b>: <b>FL Classic</b>, <b>Casual</b> and <b>Normal</b> set how the game plays.</li><li><b>Hero</b>: pick your knight.</li><li><b>Quick settings</b>: the main switches. Hover one to see what it does; its <b>arrow</b> jumps to it in Advanced settings.</li><li><b>Advanced settings</b> shows everything else.</li></ul>' },
+    { target: () => document.getElementById('helpBtn'), group: 'start', title: 'Lost already?',
+      body: '<p>Come back any time, I’ll explain it all again〜♡</p><ul><li>This <b>?</b> at the top of the menu: the board and every menu option.</li><li>The <b>?</b> in Game settings: every game option.</li><li><b>How to play</b> at the top: the rules on one page.</li></ul>' },
     // ---- the full board and menu tour (the ? at the top of the menu) ----
     { target: null, title: 'Welcome to Roll & Hero',
       body: '<p>Roll the die, move your knight, and watch the video for the space you land on. Reach <b>100</b> to win.</p><ul><li>This tour shows where everything is.</li><li>For the rules on one page, press <b>How to play</b> at the top.</li></ul>' },
@@ -12153,7 +12222,7 @@ var RHLogic = (function () {
     { target: () => subOf('speedUpEnabledInput'), group: 'game', title: 'Speed changes',
       body: '<p>Videos can randomly <b>speed up</b>, <b>slow down</b> or <b>burst</b>.</p><ul><li>Turn each on and set its speed and how often it happens.</li><li>Add intro clips, or let the <b>alarm</b> announce the change.</li></ul>' },
     { target: () => subOf('randomVideoEnabledInput'), group: 'game', title: 'Invasions',
-      body: '<p>A clip interrupts the video, then the video picks up where it stopped.</p><ul><li>Set the <b>chance</b> and <b>Max per round</b>.</li><li><b>Hot streak</b>: each good roll adds +5% (up to +30%). Other rolls take 5% off.</li><li>An invasion, losing or winning resets the streak.</li></ul>' },
+      body: '<p>A clip interrupts the video, then the video picks up where it stopped.</p><ul><li>Set the <b>chance</b> and <b>Max per round</b>.</li><li><b>Between rolls</b>: one can also cut into the wait between rolls. The countdown carries on after it.</li><li><b>Hot streak</b>: each good roll adds +5% (up to +30%). Other rolls take 5% off.</li><li>An invasion, losing or winning resets the streak.</li></ul>' },
     { target: () => subOf('lockMapInput'), group: 'game', title: 'Lock map',
       body: '<p>Keeps ladders, chests, merchants, wells and quest spots in the same place every run.</p>' },
     { target: () => subOf('sidequestEnabledInput'), group: 'game', title: 'Side quests',
@@ -12178,17 +12247,54 @@ var RHLogic = (function () {
   let tourActive = false;
   let tourCurrentTarget = null;
 
+  // the first-start tour is told by the Demon: her picture stands beside the card, on the side away from
+  // the highlight, and the card's tail points at her. Too small a window: just the bubble, no picture.
+  const TOUR_CHAR_GAP = 14;
+  function tourCharSize() {
+    if (!tourLayer.classList.contains('told') || !tourCharEl.naturalWidth) return null;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const nw = tourCharEl.naturalWidth, nh = tourCharEl.naturalHeight;
+    // small pixel art: a whole-number zoom (2x, or 1x in a short window); a big picture: up to 260px tall
+    let h = nh <= 200 ? nh * (vh >= 520 ? 2 : 1) : Math.min(260, nh);
+    h = Math.min(h, vh - 32);
+    let w = Math.round(nw * h / nh);
+    if (w > 220) { w = 220; h = Math.round(nh * w / nw); }
+    if (vw < Math.min(340, vw - 32) + TOUR_CHAR_GAP + w + 32) return null;
+    return { w, h };
+  }
+  function placeTourChar(cardX, cardY, cardW, cardH, side, sz) {
+    tourCard.classList.toggle('tail-left', !!sz && side === 'left');
+    tourCard.classList.toggle('tail-right', !!sz && side === 'right');
+    tourCharEl.classList.toggle('on', !!sz);
+    if (!sz) return;
+    const vh = window.innerHeight;
+    const x = side === 'left' ? cardX - TOUR_CHAR_GAP - sz.w : cardX + cardW + TOUR_CHAR_GAP;
+    // her feet level with the bottom of the card (or centered on a tall card)
+    const y = Math.min(Math.max(16, cardH >= sz.h ? cardY + (cardH - sz.h) / 2 : cardY + cardH - sz.h), vh - sz.h - 16);
+    tourCharEl.style.width = sz.w + 'px';
+    tourCharEl.style.height = sz.h + 'px';
+    tourCharEl.style.left = x + 'px';
+    tourCharEl.style.top = y + 'px';
+    // the tail points at her face
+    const tailY = Math.min(Math.max(14, y + sz.h * 0.3 - cardY), cardH - 28);
+    tourCard.style.setProperty('--tail-y', tailY + 'px');
+  }
+
   function placeTour() {
     const el = tourCurrentTarget;
     const vw = window.innerWidth, vh = window.innerHeight;
     const cardW = Math.min(340, vw - 32);
     const cardH = tourCard.offsetHeight;
+    const sz = tourCharSize();
+    const extra = sz ? sz.w + TOUR_CHAR_GAP : 0;  // room her picture takes beside the card
     if (!el || !el.getClientRects().length) {
       tourRing.classList.add('centered');
       tourRing.style.top = (vh / 2) + 'px';
       tourRing.style.left = (vw / 2) + 'px';
-      tourCard.style.left = Math.max(16, (vw - cardW) / 2) + 'px';
-      tourCard.style.top = Math.max(16, (vh - cardH) / 2) + 'px';
+      const x = Math.max(16, (vw - cardW - extra) / 2) + extra, y = Math.max(16, (vh - cardH) / 2);
+      tourCard.style.left = x + 'px';
+      tourCard.style.top = y + 'px';
+      placeTourChar(x, y, cardW, cardH, 'left', sz);
       return;
     }
     tourRing.classList.remove('centered');
@@ -12202,16 +12308,19 @@ var RHLogic = (function () {
     tourRing.style.height = Math.max(0, bottom - top) + 'px';
 
     const gap = 12;
-    let cx, cy;
-    if (vw - right >= cardW + gap + 16) { cx = right + gap; cy = top; }            // right side
-    else if (left >= cardW + gap + 16) { cx = left - gap - cardW; cy = top; }        // left side
-    else if (vh - bottom >= cardH + gap + 16) { cx = left; cy = bottom + gap; }      // below
-    else if (top >= cardH + gap + 16) { cx = left; cy = top - gap - cardH; }         // above
-    else { cx = (vw - cardW) / 2; cy = vh - cardH - 16; }                            // pinned to bottom
-    cx = Math.min(Math.max(16, cx), vw - cardW - 16);
+    const unitW = cardW + extra; // the card, and her picture beside it
+    let cx, cy, side = 'left';   // cx: where the card and picture start; side: which side of the card she stands
+    if (vw - right >= unitW + gap + 16) { cx = right + gap; cy = top; side = 'right'; }  // right side
+    else if (left >= unitW + gap + 16) { cx = left - gap - unitW; cy = top; }          // left side
+    else if (vh - bottom >= cardH + gap + 16) { cx = left; cy = bottom + gap; }        // below
+    else if (top >= cardH + gap + 16) { cx = left; cy = top - gap - cardH; }           // above
+    else { cx = (vw - unitW) / 2; cy = vh - cardH - 16; }                              // pinned to bottom
+    cx = Math.min(Math.max(16, cx), vw - unitW - 16);
     cy = Math.min(Math.max(16, cy), vh - cardH - 16);
-    tourCard.style.left = cx + 'px';
+    const cardX = side === 'left' ? cx + extra : cx;
+    tourCard.style.left = cardX + 'px';
     tourCard.style.top = cy + 'px';
+    placeTourChar(cardX, cy, cardW, cardH, side, sz);
   }
 
   function showTourStep(i) {
@@ -12224,6 +12333,7 @@ var RHLogic = (function () {
     if (section && !section.open) section.open = true;
 
     tourStepCount.textContent = (tourIndex + 1) + ' of ' + tourSteps.length;
+    if (tourLayer.classList.contains('told')) { tourCharEl.classList.remove('hop'); void tourCharEl.offsetWidth; tourCharEl.classList.add('hop'); }
     tourTitle.textContent = step.title;
     tourBody.innerHTML = String(step.body).replace(/\{goodroll\}/g, String(GOOD_ROLL_SPACES));
     tourDots.innerHTML = '';
@@ -12258,6 +12368,14 @@ var RHLogic = (function () {
     tourGamePanelWasOpen = gamePanelEl.classList.contains('open');
     tourReturnFocus = group === 'game' ? document.getElementById('gameHelpBtn') : helpBtn;
     tourActive = true;
+    const teller = group === 'start' ? (characters.find(c => c.id === 'demon') || defaultCharacter()) : null;
+    tourLayer.classList.toggle('told', !!teller);
+    tourCharEl.classList.remove('on');
+    if (teller) {
+      tourSpeaker.textContent = teller.name || 'Demon';
+      tourCharEl.onload = () => { tourCharEl.classList.toggle('tiny', tourCharEl.naturalHeight <= 200); if (tourActive) placeTour(); };
+      tourCharEl.src = teller.image || DEMON_IMG;
+    }
     tourLayer.classList.add('open');
     tourLayer.setAttribute('aria-hidden', 'false');
     // keep the highlight on its target while sections open and the page moves under it
@@ -12269,7 +12387,8 @@ var RHLogic = (function () {
   function endTour() {
     tourActive = false;
     clearInterval(tourFollowTimer);
-    tourLayer.classList.remove('open');
+    tourLayer.classList.remove('open', 'told');
+    tourCard.classList.remove('tail-left', 'tail-right');
     tourLayer.setAttribute('aria-hidden', 'true');
     try { localStorage.setItem('tutorial-seen', '1'); } catch (_) {}
     if (tourGroup === 'start' && !tourGamePanelWasOpen && gamePanelEl.classList.contains('open')) setGamePanelOpen(false);
@@ -13490,10 +13609,98 @@ var RHLogic = (function () {
     syncBoardRestNum();
   })();
 
+  // ---- Tips while you wait: now and then, on a quiet wait between rolls (no card pick, pop-up or
+  // character line this turn), a tip about the game scrolls by between the board and the dice ----
+  const WAIT_TIP_CHANCE = 0.4;
+  const WAIT_TIPS = [
+    'Don\u2019t like the background image? Change it in <b>Colors</b>, under <b>Background picture</b>!',
+    'Deathgrip is the worst enemy of any good run.',
+    'Too hard? Increase the resting time: <b>Wait between rolls</b>, in Game settings.',
+    'Manage your breathing.',
+    'A distraction like a pinch can help a lot in the hardest of moments.',
+    'Don\u2019t want these tips? Turn off <b>Tips while you wait</b> in Display.'
+  ];
+  const WAIT_TIP_SPEED = 110; // px per second when there's time; faster (up to 190) to fit a short wait with auto roll
+  const boardTipEl = document.getElementById('boardTip');
+  const boardTipText = document.getElementById('boardTipText');
+  const waitTipsInput = document.getElementById('waitTipsInput');
+  let waitTipsOn = true;
+  let waitTipBag = [];          // the tips not shown yet this session, so none repeats before all have shown
+  let waitTipAnim = null;
+  let turnHadEvent = false;     // this turn had a card pick, a pop-up or a character line: no tip on its wait
+  function hideWaitTip() {
+    if (waitTipAnim) { waitTipAnim.onfinish = null; waitTipAnim.cancel(); waitTipAnim = null; }
+    boardTipEl.classList.remove('show');
+  }
+  function showWaitTip(seconds) {
+    hideWaitTip();
+    if (!waitTipBag.length) waitTipBag = WAIT_TIPS.map((_, i) => i).sort(() => Math.random() - 0.5);
+    boardTipText.innerHTML = '<b class="board-tip-label">Tip</b>' + WAIT_TIPS[waitTipBag.pop()];
+    boardTipEl.classList.add('show');
+    const dist = boardTipEl.clientWidth + boardTipText.offsetWidth + 16;
+    // with auto roll on, the roll comes when the wait ends: scroll fast enough to get through it by then
+    const speed = autoRollEnabled && seconds > 0 ? Math.min(190, Math.max(WAIT_TIP_SPEED, dist / seconds)) : WAIT_TIP_SPEED;
+    waitTipAnim = boardTipText.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-dist) + 'px)' }],
+      { duration: dist / speed * 1000, easing: 'linear' });
+    waitTipAnim.onfinish = hideWaitTip;
+  }
+  function maybeShowWaitTip(seconds) {
+    const quiet = !turnHadEvent && !charPopEl.classList.contains('show') && !draftOpen
+      && !document.getElementById('questLayer').classList.contains('open') && !tourActive && !document.hidden;
+    if (waitTipsOn && quiet && seconds >= 2 && Math.random() < WAIT_TIP_CHANCE) showWaitTip(seconds);
+  }
+  // a card pick or a pop-up this turn counts as something happening
+  ['questLayer', 'draftLayer'].forEach(id => {
+    const el = document.getElementById(id);
+    new MutationObserver(() => { if (el.classList.contains('open')) { turnHadEvent = true; hideWaitTip(); } })
+      .observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  new MutationObserver(() => { if (videoPanel.classList.contains('open')) hideWaitTip(); })
+    .observe(videoPanel, { attributes: true, attributeFilter: ['class'] });
+  waitTipsInput.addEventListener('change', () => {
+    waitTipsOn = waitTipsInput.checked;
+    saveSetting('wait-tips', JSON.stringify({ enabled: waitTipsOn }));
+    if (!waitTipsOn) hideWaitTip();
+  });
+  (async () => {
+    try { const v = await loadSetting('wait-tips'); if (v) { const o = JSON.parse(v); if (typeof o.enabled === 'boolean') { waitTipsOn = o.enabled; waitTipsInput.checked = o.enabled; } } } catch (e) { /* default on */ }
+  })();
+  document.getElementById('devShowTipBtn').addEventListener('click', () => showWaitTip(0));
+
+  // ---- Invasions between rolls: with the switch on, an invasion can cut into the wait at a random second
+  // (same chance as in a video). The countdown stops while it plays and carries on after. ----
+  let waitInvadeAt = null;         // seconds left on the countdown when this wait's invasion comes (null: none)
+  let waitInvasionPlaying = false; // its clip is on screen
+  function rollWaitInvasion(seconds) {
+    waitInvadeAt = null;
+    if (!invasionWaitEnabled || !randomVideoEnabled || !randomVideoFiles.length || seconds < 2) return;
+    if (Math.random() >= invasionChanceNow() / 100) return;
+    waitInvadeAt = 1 + Math.floor(Math.random() * (seconds - 1)); // somewhere before the end, never right at the start
+  }
+  function startWaitInvasion() {
+    waitInvadeAt = null;
+    // not while something else is up: a card pick, a pop-up, a card choice, the tour
+    if (draftOpen || document.getElementById('questLayer').classList.contains('open') || pickingVideo || footPick || tourActive || !randomVideoFiles.length) return false;
+    coolInvasions(); // the streak paid off: back to the normal chance
+    if (powerupsEnabled && useOnce('shield')) { renderPowerups(); showPuToast('Shield: blocked an invasion'); return false; }
+    pauseCooldown();
+    waitInvasionPlaying = true;
+    showPuToast('Invasion!', true);
+    playInvasionClip('Invasion');
+    return true;
+  }
+  function endWaitInvasion() {
+    waitInvasionPlaying = false;
+    backToBoard();
+    if (charEnabled) showCharacter('invasion'); // a character has something to say about it
+    resumeCooldown(); // the countdown carries on where it stopped
+  }
+
   let waitingForRoll = false; // the wait between rolls is counting down
   let rollWhenWaitEnds = false; // a pop-up's wait ran out: roll right away, even with auto roll off
   function finishCooldown(skipAutoRoll) {
     waitingForRoll = false;
+    waitInvadeAt = null;
     busy = false;
     rollBtn.disabled = false;
     rollBtn.textContent = 'Roll dice';
@@ -13530,7 +13737,9 @@ var RHLogic = (function () {
       finishCooldown();
       return;
     }
+    rollWaitInvasion(remaining);
     runCooldown(remaining);
+    if (!fromPopup) maybeShowWaitTip(remaining);
   }
   let cooldownLeft = 0; // seconds left of the wait between rolls
   function runCooldown(seconds) {
@@ -13544,6 +13753,7 @@ var RHLogic = (function () {
     cooldownTimer = setInterval(() => {
       cooldownLeft--;
       countdownTick(cooldownLeft);
+      if (waitInvadeAt !== null && cooldownLeft > 0 && cooldownLeft <= waitInvadeAt && startWaitInvasion()) return;
       if (cooldownLeft <= 0) {
         clearInterval(cooldownTimer);
         finishCooldown();
@@ -13553,10 +13763,12 @@ var RHLogic = (function () {
     }, 1000);
   }
   // pause the wait (Monkey's Paw pop-up open) and pick it back up where it was
-  function pauseCooldown() { clearInterval(cooldownTimer); cooldownTimer = null; }
+  function pauseCooldown() { clearInterval(cooldownTimer); cooldownTimer = null; hideWaitTip(); }
   // end the wait early without rolling (Wings used during the wait: its flight is the next turn)
   function cancelWaitBetweenRolls() {
     if (!waitingForRoll) return;
+    hideWaitTip();
+    waitInvadeAt = null;
     clearInterval(cooldownTimer);
     cooldownTimer = null;
     cooldownLeft = 0;
@@ -13594,6 +13806,7 @@ var RHLogic = (function () {
       else { showPuToast('You left before the end: no card'); completeTurn(); }
       return;
     }
+    if (waitInvasionPlaying) { endWaitInvasion(); return; }
     if (chestPlaying) {
       chestPlaying = false;
       completeTurn();
@@ -15466,6 +15679,7 @@ var RHLogic = (function () {
     if (busy || draftOpen || pickingVideo || preRunQuests) return;
     if (wantsStartQuestPick()) { openStartQuestPicker(); return; }
     waitingForRoll = false;
+    hideWaitTip();
     busy = true;
     landedThisRound = [];
     recordRoll();
@@ -15736,6 +15950,7 @@ var RHLogic = (function () {
     const start = questRoundStartOverride !== null ? questRoundStartOverride : position;
     questRoundStartOverride = null;
     questRound = { checkpoint: false, ringUsed: false, clawsUsed: false, start };
+    turnHadEvent = false; // a new turn (a roll, or Wings): nothing has popped up yet
     renderPowerups();
   }
   function noteCheckpointReached() {
@@ -15762,9 +15977,9 @@ var RHLogic = (function () {
   // most video time in a run. Kept in this browser. ----
   // ======================================================================
   const RECORD_DEFS = [
-    { key: 'segRolls', label: 'Longest Stretch', tip: 'Most rolls between two checkpoints', fmt: n => String(n), toast: n => 'Longest Stretch, ' + n + ' rolls between checkpoints' },
-    { key: 'runRolls', label: 'Marathon', tip: 'Most rolls in one run (checkpoints don\'t end a run)', fmt: n => String(n), toast: n => 'Marathon, ' + n + ' rolls in a run' },
-    { key: 'runVideo', label: 'Screen Time', tip: 'Most time spent watching videos in one run', fmt: s => fmtDuration(s), toast: s => 'Screen Time, ' + fmtDuration(s) + ' of video in a run' }
+    { key: 'segRolls', label: 'Between Checkpoints', tip: 'Most rolls between two checkpoints', fmt: n => String(n), toast: n => n + ' rolls between checkpoints' },
+    { key: 'runRolls', label: 'Longest Run', tip: 'Most rolls in one run (checkpoints don\'t end a run)', fmt: n => String(n), toast: n => 'Longest Run, ' + n + ' rolls' },
+    { key: 'runVideo', label: 'Watch Time', tip: 'Most time spent watching videos in one run', fmt: s => fmtDuration(s), toast: s => 'Watch Time, ' + fmtDuration(s) + ' of video in a run' }
   ];
   let records = { segRolls: 0, runRolls: 0, runVideo: 0, dates: {} };
   let current = { segRolls: 0, runRolls: 0, runVideo: 0 };
@@ -15829,7 +16044,7 @@ var RHLogic = (function () {
     lastVideoT = t;
   });
   ['seeking', 'emptied', 'loadstart'].forEach(ev => videoEl.addEventListener(ev, () => { lastVideoT = null; }));
-  // What's shown under the board (Game settings → Records). Screen Time starts hidden.
+  // What's shown under the board (Game settings → Records). Watch Time starts hidden.
   let recordsView = { show: true, segRolls: true, runRolls: true, runVideo: false };
   function renderRecords() {
     const grid = document.getElementById('recordsGrid');
@@ -17345,8 +17560,12 @@ var RHLogic = (function () {
 
   function playChestInvasion() {
     turnInvasions++;
-    const file = randomVideoFiles[Math.floor(Math.random() * randomVideoFiles.length)];
     chestPlaying = true;
+    playInvasionClip('Chest trap');
+  }
+  // an invasion clip on its own (not cutting into a round): a chest's trap, or one in the wait between rolls
+  function playInvasionClip(what) {
+    const file = randomVideoFiles[Math.floor(Math.random() * randomVideoFiles.length)];
     activeModifierType = null;
     activeModifierRate = 1;
     burstWindows = [];
@@ -17362,7 +17581,7 @@ var RHLogic = (function () {
     hideSubtitleCard();
     videoFallback.classList.remove('show');
     videoEl.style.display = 'block';
-    nowPlayingLabel.textContent = 'Chest trap — ' + file.name;
+    nowPlayingLabel.textContent = what + ' — ' + file.name;
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(file);
     videoEl.src = currentObjectUrl;
@@ -18333,7 +18552,8 @@ var RHLogic = (function () {
         streakMax: invasionStreakMax,
         cpRaise: invasionCpEnabled,
         cpStep: invasionCpStep,
-        goodRoll: GOOD_ROLL_SPACES
+        goodRoll: GOOD_ROLL_SPACES,
+        betweenRolls: invasionWaitEnabled
       },
       repeatCaptionMaster: {
         enabled: repeatCaptionMasterEnabled,
@@ -18587,8 +18807,10 @@ var RHLogic = (function () {
       if (typeof data.randomVideo.cpRaise === 'boolean') invasionCpEnabled = data.randomVideo.cpRaise;
       if (typeof data.randomVideo.cpStep === 'number') invasionCpStep = clampCpStep(data.randomVideo.cpStep);
       if (typeof data.randomVideo.goodRoll === 'number') GOOD_ROLL_SPACES = clampGoodRoll(data.randomVideo.goodRoll);
+      if (typeof data.randomVideo.betweenRolls === 'boolean') invasionWaitEnabled = data.randomVideo.betweenRolls;
       showGoodRoll();
       showStreakInputs();
+      showInvasionWait();
       randomVideoChanceInput.disabled = !randomVideoEnabled;
       updateRandomVideoCoverage();
       saveRandomVideoSettings();
@@ -20026,6 +20248,8 @@ var RHLogic = (function () {
     ladderQueue = [];
     ladderClimb = null;
     chestPlaying = false;
+    waitInvasionPlaying = false;
+    waitInvadeAt = null;
     merchantPlaying = null;
     pawPlaying = false;
     pawPrice = null;
@@ -20274,6 +20498,8 @@ var RHLogic = (function () {
     ladderQueue = [];
     ladderClimb = null;
     chestPlaying = false;
+    waitInvasionPlaying = false;
+    waitInvadeAt = null;
     merchantPlaying = null;
     pawPlaying = false;
     pawPrice = null;
@@ -21203,6 +21429,8 @@ var RHLogic = (function () {
     ladderQueue = [];
     ladderClimb = null;
     chestPlaying = false;
+    waitInvasionPlaying = false;
+    waitInvadeAt = null;
     merchantPlaying = null;
     pawPlaying = false;
     pawPrice = null;
