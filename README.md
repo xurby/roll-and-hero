@@ -8,33 +8,41 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 
 ## Features
 
-- **Your videos on the board:** numbered folders (`42.mp4` plays on space 42), unnumbered folders sorted by length and/or BPM, and handpicked videos you drag onto exact spaces. Zip files work too.
-- **Special videos:**
-  - **Checkpoint videos:** special videos on spaces 1, 25, 50, 75 and 100.
-  - **Invasions:** clips that cut into a round, then the round picks up where it stopped.
-  - **Side quests:** optional quest videos on the board. Finish one to win its reward item.
-  - **Merchant:** offers 2 cards. Pick one and watch one extra video to get it.
-  - **Reward videos:** play after you win.
-  - **Cards:** every 25 spaces you pick 1 of 3 items (Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 9 Sided Dice and more).
-- **Map objects:** placed randomly or saved in presets. Hover a space to see its videos and what's on it.
-  - **Ladders:** climb 1 or 2 rows by watching the videos on the way.
-  - **Chests:** open one for a random card, or an invasion.
-  - **Merchants:** pick 1 of 2 cards and watch one extra video to get it.
-  - **Wells:** rest 10 seconds, but you might fall to the row below.
-  - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
-  - **Altars:** play 4 random rounds to pick any card in the game.
-  - **Towers:** play one side quest.
-  - Each object's pop-up shows its icon at the top.
-- **Heroes:** seven knights with their own powers, from Ruiner's one-time "Ruined!" revive to Royal's 7-sided die. Most have to be unlocked by playing.
-- **Modifiers:** speed-ups, slow-downs, bursts and repeating captions.
-- **Display settings:** an 8-bit style (or the normal one), board size, and records like Longest Stretch, Marathon and Screen Time. A pixel-art landscape sits behind the board (meadow, forest, rock and tower sections, a moon and optional snow), colored from your own colors, or use your own picture. Darken it, and darken it further while a video plays. Color each board section, the checkpoints, objects, snow, ladders (wooden or rope) and more, with optional opacity sliders. Built-in color presets include Nightfall and Autumn. With **Adaptive size** on, the video grows and shrinks with the window, as big as fits with **I lost** still showing below it (when Fullscreen is off).
-- **Even video volume:** every video's loudness is measured (silence ignored) and brought to the same level, with a limiter that catches sudden loud spikes, so quiet and loud videos sound alike. Each video's level is remembered, and **Measure all videos now** works them all out ahead of time. It can be turned off with **Even out video volume** in the **Sound** menu.
-- **Turns and saving:** a wait between rolls with optional auto roll, and come back at your last checkpoint or on the exact space you left.
-- **Presets:** save, export and import both menu and game settings, or copy and paste them as text.
-- **Clear errors:** a video that can't play says why (moved or deleted, damaged or cut off, empty, or a codec like H.265 the game can't play) and what to do, with **Try another video** when the space has more. A video stuck loading says so after 15 seconds, with Try again and Skip. **Check videos** (Videos menu, and quietly when the game starts) finds files the game would skip, empty files and folders, videos with no space number and spaces with no video, and can open every video to find the ones that won't play. If something in the game breaks or can't be saved, a notice says so, with the details to copy.
-- **Funscripts:** put a `.funscript` next to a video with the same name (`42.mp4` and `42.funscript`). While that video plays, a device connected through [Intiface Central](https://intiface.com/central/) follows it. Strokers follow each move and vibrators get stronger on faster moves. This works for every video in the game. The **Devices** menu has the connection, a timing offset, the stroke range, flip, a test button and a stop button.
-- **Dev mode:** move to any space, then **Activate object** to open the ladder, chest, merchant, letter, altar, well or side quest you're standing on (or click a space and choose **Move here and activate**).
-- **Save backup:** one file with your hero unlocks, records, favorite and watched videos, the run you're on, presets and every setting. Restore it after a reinstall or on another PC (add your video folders again there).
+### The Game
+- **Roll and watch:** load the original FL rounds, side quests, invasions and new rounds from the [round packs](#round-packs) below, plus the merchant rounds if you like. Then see how far you can go!
+- **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
+- **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 9 Sided Dice and more.
+- **Heroes:** seven knights, each with their own power.
+- **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off.
+- **Modifiers:** speed-ups, slow-downs, bursts and captions that shake up a round.
+- **Rewards:** win the run and a reward video plays.
+- **Records:** chase your best Longest Stretch, Marathon and Screen Time.
+
+### The Board
+- **Ladders:** climb 1 or 2 rows, but watch every video on the way.
+- **Chests:** open one for a random card… or an invasion.
+- **Merchants:** pick 1 of 2 cards, and watch one extra video to earn it.
+- **Wells:** rest for 10 seconds, but you might fall to the row below.
+- **Letters:** choose 1 of up to 3 side quests you haven't done this run.
+- **Altars:** play 4 random rounds to take any card in the game.
+- **Towers and side quests:** finish a quest video to win its reward item.
+
+Hover any space to see what's on it and which videos can play there.
+
+### Customization
+- **Your videos:** name them by number (`42.mp4` plays on space 42), let the game spread them across the board, or drag them onto exact spaces. Zip files work too.
+- **Favorites:** heart the videos you love and choose how often they come up, from never to 10× as likely.
+- **Characters:** a companion pops up to talk to you between rolls, at checkpoints and after an invasion. Use the Demon, or add your own pictures and lines.
+- **Look:** an 8-bit style or the classic one, a pixel-art landscape (meadow, forest, rocks, a tower, the moon and snow) or your own picture, and colors for everything. Presets like Nightfall and Autumn get you started.
+- **Video size:** play fullscreen, or turn on **Adaptive size** so the video fills the window with **I lost** still in reach.
+- **Devices:** add a `.funscript` with the same name as a video (`42.funscript`), and a device connected through [Intiface Central](https://intiface.com/central/) moves in time with it.
+- **Presets:** save your favorite setups and switch between them, or share them as a file or as text.
+
+### Quality of Life
+- **Even volume:** quiet and loud videos play at the same level.
+- **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Wait between rolls, or let the game roll for you.
+- **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
+- **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
 ## Download
 
