@@ -13,9 +13,9 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
 - **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 9 Sided Dice and more.
 - **Heroes:** seven knights, each with their own power.
-- **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off.
+- **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off. Turn on **Invasions between rolls** and one can even cut into the wait.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions that shake up a round.
-- **Rewards:** win the run and a reward video plays.
+- **Rewards:** win the run and a reward video plays. Then **keep playing** around the board in the same run, or start a new one.
 - **Records:** chase your best Between Checkpoints, Longest Run and Watch Time.
 
 ### The Board
@@ -32,8 +32,9 @@ Hover any space to see what's on it and which videos can play there.
 ### Customization
 - **Your videos:** name them by number (`42.mp4` plays on space 42), let the game spread them across the board, or drag them onto exact spaces. Zip files work too.
 - **Favorites:** heart the videos you love and choose how often they come up, from never to 10× as likely.
-- **Characters:** a companion pops up to talk to you between rolls, at checkpoints and after an invasion. Use the Demon, or add your own pictures and lines.
+- **Characters:** a companion pops up to talk to you between rolls, at checkpoints and after an invasion. Use the animated Demon, or add your own pictures and lines. Animated GIFs keep moving.
 - **Look:** an 8-bit style or the classic one, a pixel-art landscape (meadow, forest, rocks, a tower, the moon and snow) or your own picture, and colors for everything. Presets like Nightfall and Autumn get you started.
+- **Board music:** a track for each part of the board and one before the run starts. Or play a folder of your own music.
 - **Video size:** play fullscreen, or turn on **Adaptive size** so the video fills the window with **I lost** still in reach.
 - **Devices:** add a `.funscript` with the same name as a video (`42.funscript`), and a device connected through [Intiface Central](https://intiface.com/central/) moves in time with it.
 - **Presets:** save your favorite setups and switch between them, or share them as a file or as text.
@@ -46,12 +47,11 @@ Hover any space to see what's on it and which videos can play there.
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.1.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.1.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.2.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.2.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
-
-You can also play without installing anything: open `index.html` in Chrome or Edge. Those browsers can remember your video folders between visits.
+- **Browser:** [`RollAndHero-Browser.html`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Browser.html). No install: open it in Chrome or Edge. Those browsers can remember your video folders between visits.
 
 ### Round packs
 

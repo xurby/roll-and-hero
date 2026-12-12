@@ -1,4 +1,4 @@
-# Builds the Windows and Linux apps.
+# Builds the Windows and Linux apps, and the one-file browser version.
 # - Every push and pull request: builds them and keeps them as a downloadable artifact.
 # - Pushing a version tag (for example v1.0.0): also attaches them to a GitHub Release.
 name: Build desktop apps
@@ -32,12 +32,16 @@ jobs:
 
       - run: npm run build
 
+      # the whole game in one file, to play in a browser
+      - run: cp index.html releases/RollAndHero-Browser.html
+
       - uses: actions/upload-artifact@v4
         with:
           name: roll-and-hero-apps
           path: |
             releases/RollAndHero-Windows.7z
             releases/RollAndHero-Linux.tar.xz
+            releases/RollAndHero-Browser.html
 
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -46,3 +50,4 @@ jobs:
           files: |
             releases/RollAndHero-Windows.7z
             releases/RollAndHero-Linux.tar.xz
+            releases/RollAndHero-Browser.html
