@@ -643,6 +643,16 @@
   .sound-item { display: flex; align-items: center; gap: 10px; }
   .level-scan { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .level-scan .library-coverage { min-width: 0; overflow-wrap: anywhere; }
+  /* Devices (funscripts) */
+  .fs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .fs-row label { font: 12px 'IBM Plex Mono', monospace; color: var(--ivory); }
+  #fsUrlInput { width: 190px; background: rgba(241,233,216,0.08); border: 1px solid rgba(221,221,221,0.3); border-radius: 5px; color: var(--ivory); font: 12px 'IBM Plex Mono', monospace; padding: 4px 6px; }
+  .fs-grid { grid-template-columns: max-content minmax(80px, 180px) 64px; margin-bottom: 8px; }
+  .fs-devices { margin: 6px 0 10px; padding-left: 18px; font: 12px 'IBM Plex Mono', monospace; color: var(--ivory); }
+  .fs-devices[hidden] { display: none; }
+  .fs-devices li { margin: 2px 0; }
+  .fs-devices .fs-dev-kind { color: rgba(241,233,216,0.6); }
+  #fsStatus { display: block; margin: 0 0 8px; overflow-wrap: anywhere; }
   .level-scan label[for="levelSampleSelect"] { font-family: 'IBM Plex Sans', sans-serif !important; font-size: 13px !important; font-weight: 600 !important; color: var(--ivory); }
   html.pixel .level-scan label[for="levelSampleSelect"] { font-family: 'Tiny5', monospace !important; font-size: 16px !important; font-weight: 400; }
   #levelSampleSelect { max-width: 100%; }
@@ -1024,6 +1034,9 @@
   }
 
   .video-panel.open { display: block; animation: panelIn 0.35s ease; }
+  /* Adaptive size (Display): the video fills the window, so the page's usual 1700 px limit is lifted while it plays */
+  html.video-adaptive .app:has(> .video-panel.open) { max-width: none; }
+  html.video-adaptive #videoWidthInput { opacity: 0.45; }
 
   @keyframes panelIn {
     from { opacity: 0; transform: translateY(8px); }
@@ -1551,6 +1564,11 @@
   .fav-heart-btn.on { opacity: 1; color: #ff4d6d; }
   .fav-heart-btn.on svg path { fill: currentColor; }
   .fav-heart-btn.pop svg { animation: fav-pop 0.3s ease-out; }
+  /* "Funscript" next to the video's name: this video moves your device (faded: no device connected) */
+  .fs-badge { flex: none; margin-left: auto; padding: 2px 7px; border: 1px solid currentColor; border-radius: 999px; color: var(--accent-ink, #f5f5f5); font: 600 10px/14px 'IBM Plex Mono', monospace; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; opacity: 0.85; cursor: default; }
+  .fs-badge[hidden] { display: none; }
+  .fs-badge.off { opacity: 0.4; }
+  .fs-badge:not([hidden]) + .fav-heart-btn { margin-left: 6px; }
   @keyframes fav-pop { 50% { transform: scale(1.35); } }
   .video-footer-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   /* item buttons over the video while it's fullscreen */
@@ -1976,6 +1994,10 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     animation: panelIn 0.3s ease;
   }
+  /* the object's own map icon, big, centered at the top of its pop-up */
+  .quest-icon { display: flex; justify-content: center; margin: 0 0 10px; }
+  .quest-icon[hidden] { display: none; }
+  .quest-icon svg { overflow: visible; filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.45)); }
   .quest-kicker {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 11px;
@@ -4304,6 +4326,7 @@
 
 <div class="quest-layer" id="questLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="questTitle">
   <div class="quest-card">
+    <div class="quest-icon" id="questIcon" hidden aria-hidden="true"></div>
     <p class="quest-kicker" id="questKicker">Side quest</p>
     <h2 class="quest-title" id="questTitle"></h2>
     <div class="quest-thumb" id="questThumbWrap"><video id="questThumb" muted playsinline preload="metadata"></video></div>
@@ -4653,6 +4676,10 @@
             <input type="number" id="videoWidthInput" min="300" max="1700" step="10" value="1400">
             <span>px</span>
           </div>
+          <label class="toggle" title="The video grows or shrinks with the window, as big as fits with the I lost button still showing below it (when Fullscreen is off)">
+            <input type="checkbox" id="videoAdaptiveInput">
+            <span>Adaptive size</span>
+          </label>
           <div class="cooldown-control" title="How wide the board is. Smaller screens shrink it to fit.">
             <label for="boardWidthInput">Board size</label>
             <input type="range" id="boardWidthInput" min="300" max="1000" step="10" value="460">
@@ -4766,6 +4793,50 @@
             <label class="toggle"><input type="checkbox" id="soundAlarmInput" checked><span>Alarm</span></label>
             <button class="add-folder-btn sound-test" data-test="alarm" aria-label="Play the alarm sound">▶</button>
           </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ===== Devices: funscripts ===== -->
+    <details class="menu-section" data-section="devices">
+      <summary><span class="menu-title">Devices</span><span class="menu-hint">Funscripts: a device moves in time with your videos</span></summary>
+      <div class="menu-sub">
+        <p class="sub-title">Funscripts</p>
+        <p class="sub-hint">Put a <b>.funscript</b> in the same folder as a video, with the same name: <b>42.mp4</b> and <b>42.funscript</b>. While that video plays, your device follows it. This works for every video in the game: spaces, checkpoints, invasions, side quests and the rest. <b>Funscript</b> shows next to the video's name when it has one.</p>
+        <label class="toggle"><input type="checkbox" id="fsEnabledInput" checked><span>Play funscripts</span></label>
+        <p class="sub-hint" id="fsCount">No funscripts found in your folders yet.</p>
+      </div>
+      <div class="menu-sub">
+        <p class="sub-title">Connect a device</p>
+        <p class="sub-hint">Devices connect through <b>Intiface Central</b> (free, from intiface.com). Open it, press <b>Start Server</b>, turn your device on, then press <b>Connect</b> here. Strokers (like The Handy or an OSR2) follow each move. Vibrators get stronger the faster the moves are.</p>
+        <div class="fs-row">
+          <label for="fsUrlInput">Server</label>
+          <input type="text" id="fsUrlInput" value="ws://127.0.0.1:12345" spellcheck="false" autocomplete="off" title="Intiface Central's server address (shown in Intiface under Settings)">
+          <button type="button" class="add-folder-btn" id="fsConnectBtn">Connect</button>
+          <button type="button" class="reconnect-btn" id="fsScanBtn" hidden title="Look for devices again (turn yours on first)">Find devices</button>
+        </div>
+        <span class="library-coverage" id="fsStatus" role="status">Not connected.</span>
+        <ul class="fs-devices" id="fsDevices" hidden></ul>
+        <label class="toggle" title="Connects to Intiface Central by itself when the game opens"><input type="checkbox" id="fsAutoInput"><span>Connect when the game starts</span></label>
+      </div>
+      <div class="menu-sub">
+        <p class="sub-title">Movement</p>
+        <div class="sound-grid fs-grid">
+          <label for="fsOffsetInput">Timing</label>
+          <input type="range" id="fsOffsetInput" min="-300" max="500" step="10" value="0">
+          <span class="sound-val" id="fsOffsetVal">0 ms</span>
+          <label for="fsMinInput">Lowest</label>
+          <input type="range" id="fsMinInput" min="0" max="100" step="1" value="0">
+          <span class="sound-val" id="fsMinVal">0%</span>
+          <label for="fsMaxInput">Highest</label>
+          <input type="range" id="fsMaxInput" min="0" max="100" step="1" value="100">
+          <span class="sound-val" id="fsMaxVal">100%</span>
+        </div>
+        <p class="sub-hint"><b>Timing</b>: if the device moves late, raise it (each move is sent that many milliseconds early). <b>Lowest</b> and <b>Highest</b> limit how far a stroker moves, or how weak and strong a vibrator gets.</p>
+        <label class="toggle"><input type="checkbox" id="fsInvertInput"><span>Flip up and down</span></label>
+        <div class="fs-row">
+          <button type="button" class="reconnect-btn" id="fsTestBtn" title="A few strokes, slow to fast, to check the device works">Test the device</button>
+          <button type="button" class="reconnect-btn" id="fsStopBtn" title="Stop every connected device now">Stop devices</button>
         </div>
       </div>
     </details>
@@ -5561,9 +5632,10 @@
           <label for="devMoveInput">Move to space</label>
           <input type="number" id="devMoveInput" min="0" max="100" step="1" placeholder="0–100">
           <button type="button" class="add-folder-btn" id="devMoveBtn">Go</button>
+          <button type="button" class="add-folder-btn" id="devActivateBtn" title="Opens the object on the space you're on (ladder, chest, merchant, letter, altar, well or side quest), as if you had just landed there">Activate object</button>
         </div>
 
-        <p class="sub-hint" style="margin-top:6px">With dev mode on, click any space on the board to move there or to add and remove chests, merchants, wells and ladders. Click the item box under the board to give yourself any card or side quest reward. Every hero is open to try while dev mode is on. Nothing counts: videos aren't marked as watched or remembered for the next run, and records don't change.</p>
+        <p class="sub-hint" style="margin-top:6px">With dev mode on, click any space on the board to move there or to add and remove chests, merchants, wells and ladders. <b>Go</b> only moves you: <b>Activate object</b> then opens the object on that space. Click the item box under the board to give yourself any card or side quest reward. Every hero is open to try while dev mode is on. Nothing counts: videos aren't marked as watched or remembered for the next run, and records don't change.</p>
       </div>
     </details>
   </div>
@@ -5572,6 +5644,7 @@
   <div class="video-panel" id="videoPanel">
     <div class="video-title-bar">
       <span class="now-playing" id="nowPlayingLabel">Now playing — video 1</span>
+      <span class="fs-badge" id="fsBadge" hidden>Funscript</span>
       <button type="button" class="fav-heart-btn" id="favHeartBtn" hidden aria-pressed="false" title="Add to favorites: shown first when you hover its space (shortcut: H)">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
       </button>
@@ -5944,13 +6017,14 @@ var RHLogic = (function () {
     'color-presets',
     // menu settings
     'color-settings', 'sound-settings', 'subtitle-settings', 'subtitle-vignette-enabled',
-    'fullscreen-enabled', 'board-width-px', 'video-width-px', 'board-rest-num',
+    'fullscreen-enabled', 'board-width-px', 'video-width-px', 'video-adaptive', 'board-rest-num',
     'hide-title-board', 'hide-title-on-play', 'bg-custom-image', 'bg-section-images',
     'bg-main-b4', 'bg-main-v4', 'bg-main-v46', 'characters', 'captions-seeded',
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
     // game settings
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
     'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'favorite-weight',
+    'funscript-settings',
     'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
     'altar-settings', 'altar-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
@@ -5986,11 +6060,63 @@ var RHLogic = (function () {
     return { settings, created };
   }
 
+  // ---- Funscripts: the moves a device makes in time with a video ----
+  // A .funscript is JSON: { "actions": [{ "at": milliseconds, "pos": 0 to 100 }, ...], "inverted"?: true }.
+  // Returns the moves sorted by time (one per millisecond); throws with a reason a player can read.
+  function parseFunscript(text) {
+    let data;
+    try { data = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch (e) { throw new Error("it isn't a funscript (not valid JSON)"); }
+    if (!data || !Array.isArray(data.actions)) throw new Error('it has no "actions" list');
+    const flip = data.inverted === true;
+    const byAt = new Map();
+    data.actions.forEach(a => {
+      const at = Number(a && a.at), pos = Number(a && a.pos);
+      if (!isFinite(at) || at < 0 || !isFinite(pos)) return;
+      const p = Math.max(0, Math.min(100, pos));
+      byAt.set(Math.round(at), flip ? 100 - p : p);
+    });
+    if (!byAt.size) throw new Error('it has no moves in it');
+    return [...byAt].map(([at, pos]) => ({ at, pos })).sort((x, y) => x.at - y.at);
+  }
+  const isFunscriptName = name => /\.funscript$/i.test(String(name || ''));
+  // "Clip 42.mp4", "Clip 42.funscript" and "Clip 42.mp4.funscript" all share the name "clip 42".
+  // Extra axes ("Clip 42.roll.funscript") keep their axis in the name, so they never match a video.
+  function funscriptBase(name) {
+    return String(name || '').replace(/\.funscript$/i, '').replace(/\.(mp4|webm|ogg|ogv|mov|m4v|mkv|avi|wmv)$/i, '').trim().toLowerCase();
+  }
+  // The move to make at time ms: the first action after it (actions.length when past the last one)
+  function funscriptNext(actions, ms) {
+    let lo = 0, hi = actions.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (actions[mid].at <= ms) lo = mid + 1; else hi = mid; }
+    return lo;
+  }
+  const pct = v => { const n = Number(v); return isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; };
+  // A script position (0-100) as a device position (0-1), inside the range you picked (lowest-highest, 0-100)
+  function strokePosition(pos, lowest, highest, invert) {
+    let a = pct(lowest), b = pct(highest);
+    if (a > b) { const t = a; a = b; b = t; }
+    const p = invert ? 100 - pct(pos) : pct(pos);
+    return Math.round((a + (b - a) * p / 100) * 10) / 1000;
+  }
+  // A vibrator's strength (0-1) while moving to action i: faster moves vibrate harder, a pause is off.
+  // 400 script units a second (a full stroke in a quarter second) is full strength.
+  const FS_FULL_SPEED = 400;
+  function funscriptVibe(actions, i, lowest, highest) {
+    if (!(i > 0) || i >= actions.length) return 0;
+    const dt = actions[i].at - actions[i - 1].at;
+    const speed = dt > 0 ? Math.abs(actions[i].pos - actions[i - 1].pos) / dt * 1000 : 0;
+    if (!speed) return 0;
+    let a = pct(lowest), b = pct(highest);
+    if (a > b) { const t = a; a = b; b = t; }
+    return Math.round(a + (b - a) * Math.min(1, speed / FS_FULL_SPEED)) / 100;
+  }
+
   return {
     extractNumber, normalizeDapfSort, normalizeMixWeight, mixLabel, rankValues, applyMixScores,
     parseSRTTime, parseSRT, weightedPick, FAV_STEPS, favStepLabel, favoriteWeighted, dieFaces, rollDie,
     BACKUP_KEYS, makeBackup, readBackup,
-    PLAYABLE_EXT, OTHER_VIDEO_EXT, mediaErrorKind, videoProblemText, videoProblemShort, walkMp4, videoCodecIn, checkVideos
+    PLAYABLE_EXT, OTHER_VIDEO_EXT, mediaErrorKind, videoProblemText, videoProblemShort, walkMp4, videoCodecIn, checkVideos,
+    parseFunscript, isFunscriptName, funscriptBase, funscriptNext, strokePosition, funscriptVibe
   };
 })();
 </script>
@@ -6597,6 +6723,45 @@ var RHLogic = (function () {
   const folders = []; // { id, name, files: File[], handle?: FileSystemDirectoryHandle, needsReconnect?: bool }
   let library = new Map(); // number -> File[]
 
+  // ---- Funscripts found in your folders (see "Funscripts" further down for playing them) ----
+  // base name -> [{ file, dir }]. A video uses the one with its name in its own folder, so two
+  // numbered folders that both hold a "42.mp4" never share one folder's "42.funscript".
+  var fsIndex = new Map();
+  var fsFileDir = new WeakMap(); // a file -> the folder it came from, for files that don't know their own path
+  var fsIndexTimer = null;
+  function fsDirOf(f) {
+    if (!f) return null;
+    if (f.rhPath) return String(f.rhPath).replace(/[\\/][^\\/]*$/, '').toLowerCase();
+    const d = fsFileDir.get(f);
+    if (d) return d;
+    const w = f.webkitRelativePath;
+    return w ? String(w).replace(/\/[^/]*$/, '').toLowerCase() : null;
+  }
+  // every file the game reads from a folder passes through here
+  function fsNoteFile(f, dirToken) {
+    if (!f || !f.name) return;
+    if (dirToken && !f.rhPath) { try { fsFileDir.set(f, dirToken); } catch (e) { /* not an object */ } }
+    if (!RHLogic.isFunscriptName(f.name)) return;
+    const base = RHLogic.funscriptBase(f.name), dir = fsDirOf(f);
+    const list = (fsIndex.get(base) || []).filter(e => !(e.dir === dir && e.file.name === f.name)); // the same file read again
+    list.push({ file: f, dir });
+    fsIndex.set(base, list);
+    clearTimeout(fsIndexTimer);
+    fsIndexTimer = setTimeout(() => { try { fsShowCount(); } catch (e) { /* menu not ready yet */ } }, 300);
+  }
+  function fsFind(file) {
+    const list = file && fsIndex.get(RHLogic.funscriptBase(file.name));
+    if (!list || !list.length) return null;
+    const dir = fsDirOf(file);
+    if (dir == null) return list[list.length - 1]; // where the video came from isn't known
+    return list.find(e => e.dir === dir) || null;
+  }
+  // folders picked with the file picker (and dropped files) are noted as they arrive
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t && t.type === 'file' && t.files) Array.from(t.files).forEach(f => fsNoteFile(f, null));
+  }, true);
+
   async function collectFiles(dirHandle, out, depth) {
     const booting = bootLoad.active;
     const fileEntries = [], dirs = [];
@@ -6607,7 +6772,7 @@ var RHLogic = (function () {
     // read the files' details in batches, side by side (much faster with many files)
     for (let i = 0; i < fileEntries.length; i += 64) {
       const batch = await Promise.all(fileEntries.slice(i, i + 64).map(e => e.getFile().catch(() => null))); // unreadable: skip
-      batch.forEach(f => { if (f) out.push(f); });
+      batch.forEach(f => { if (f) { out.push(f); fsNoteFile(f, dirHandle); } });
       if (booting) bootLoad.found(batch.length);
     }
     for (const d of dirs) await collectFiles(d, out, (depth || 0) + 1);
@@ -12706,6 +12871,63 @@ var RHLogic = (function () {
     saveVideoWidthSetting(px);
   });
 
+  // ---- Adaptive size: the video as big as the window allows, with I lost still showing under it ----
+  // Measured from the page itself (the title, the video's frame and buttons, I lost, the keys hint),
+  // so it stays right when those change. Fullscreen videos ignore it.
+  const videoAdaptiveInput = document.getElementById('videoAdaptiveInput');
+  let videoAdaptive = false, adaptiveFrame = 0;
+  const LOSE_BTN_ROOM = 62; // I lost with its margins, kept free while it's still hidden
+  function fitAdaptiveVideo() {
+    adaptiveFrame = 0;
+    if (!videoAdaptive || !videoPanel.classList.contains('open') || document.documentElement.classList.contains('desktop-video-fs')) return;
+    const frame = document.getElementById('videoFrame');
+    const r = videoPanel.getBoundingClientRect();
+    if (!frame || !r.height) return;
+    const top = r.top + window.scrollY; // everything above the video (title, buttons) stays on screen too
+    const chrome = videoPanel.offsetHeight - frame.offsetHeight; // the title bar and the items under the video
+    const cs = getComputedStyle(videoPanel);
+    const sidePad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    // what sits under the video: the keys hint and I lost
+    let below = 0;
+    for (let el = videoPanel.nextElementSibling; el; el = el.nextElementSibling) {
+      const m = getComputedStyle(el);
+      if (el.offsetParent === null || m.position === 'fixed' || m.position === 'absolute') continue; // hidden, or floating over the page
+      below += el.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
+    }
+    const lose = document.getElementById('loseBtn');
+    if (lose && lose.classList.contains('is-hidden')) below += LOSE_BTN_ROOM;
+    const appPad = parseFloat(getComputedStyle(videoPanel.parentElement).paddingBottom) || 0;
+    const room = window.innerHeight - top - chrome - below - Math.min(appPad, 16) - 8;
+    const maxW = document.documentElement.clientWidth - 48;
+    const w = Math.round(Math.max(300, Math.min(maxW, Math.max(160, room) * 16 / 9 + sidePad)));
+    const now = parseFloat(document.documentElement.style.getPropertyValue('--video-width')) || 0;
+    if (Math.abs(now - w) > 2) applyVideoWidth(w);
+  }
+  function fitAdaptiveSoon() { if (videoAdaptive && !adaptiveFrame) adaptiveFrame = requestAnimationFrame(fitAdaptiveVideo); }
+  window.addEventListener('resize', fitAdaptiveSoon);
+  // the panel opening, items appearing under the video, I lost showing up: fit again
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(fitAdaptiveSoon);
+    ro.observe(videoPanel);
+    ro.observe(document.querySelector('.losebtncontainer') || videoPanel);
+  }
+  new MutationObserver(fitAdaptiveSoon).observe(videoPanel, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(fitAdaptiveSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  function setVideoAdaptive(on, save) {
+    videoAdaptive = !!on;
+    videoAdaptiveInput.checked = videoAdaptive;
+    videoWidthInput.disabled = videoAdaptive;
+    videoWidthInput.title = videoAdaptive ? 'Adaptive size is on: the video fits the window' : '';
+    document.documentElement.classList.toggle('video-adaptive', videoAdaptive);
+    if (videoAdaptive) fitAdaptiveSoon();
+    else applyVideoWidth(Math.max(300, Math.min(1700, Math.round(Number(videoWidthInput.value)) || 1400))); // back to Video width
+    if (save) saveSetting('video-adaptive', JSON.stringify({ enabled: videoAdaptive }));
+  }
+  videoAdaptiveInput.addEventListener('change', () => setVideoAdaptive(videoAdaptiveInput.checked, true));
+  loadSetting('video-adaptive').then(v => {
+    try { if (v && JSON.parse(v).enabled === true) setVideoAdaptive(true, false); } catch (e) { /* not saved yet */ }
+  });
+
   (async function loadVideoWidthSetting() {
     try {
       const value = await loadSetting('video-width-px');
@@ -12713,7 +12935,7 @@ var RHLogic = (function () {
         const parsed = JSON.parse(value);
         if (typeof parsed.px === 'number') {
           videoWidthInput.value = parsed.px;
-          applyVideoWidth(parsed.px);
+          if (!videoAdaptive) applyVideoWidth(parsed.px);
         }
       }
     } catch (e) { /* no saved setting yet */ }
@@ -13828,6 +14050,7 @@ var RHLogic = (function () {
   // called every time a new video is put in the player
   function levelNewVideo(file) {
     videoWatchStart(file); // clearer errors: which file is loading, and the slow-load timer
+    try { fsNewVideo(file); } catch (e) { logError('funscript', e); } // a device follows its funscript, if it has one
     storeLevel();
     levelNow.key = watchKey(file);
     levelNow.sum = 0; levelNow.n = 0;
@@ -13872,6 +14095,352 @@ var RHLogic = (function () {
   window.addEventListener('beforeunload', () => { storeLevel2(); saveVideoLoudness(); });
   videoEl.addEventListener('play', () => { if (soundSettings.normalize && !videoLevel && setupVideoLevel() && levelNow.prior) setLevelGain(levelGainFor(levelNow.prior.l)); });
   soundInputs.normalize.addEventListener('change', applyLevelSetting);
+
+  // ---- Funscripts: a device moves in time with the video (through Intiface Central) ----
+  // levelNewVideo calls fsNewVideo for every video: its .funscript (found by fsFind) is read,
+  // and while the video plays each move is sent, just ahead of time, to the devices connected
+  // in Intiface Central. That talks the Buttplug protocol (message spec v3) over a WebSocket.
+  const FS_DEFAULTS = { enabled: true, url: 'ws://127.0.0.1:12345', offset: 0, min: 0, max: 100, invert: false, auto: false };
+  let fsSettings = Object.assign({}, FS_DEFAULTS);
+  const fsDev = {
+    ws: null, state: 'off', note: '', msgId: 1, pending: new Map(), devices: new Map(),
+    pingTimer: null, scanTimer: null, scanning: false,
+    script: null, scriptName: '', target: -1, moving: false, vibe: 0, timer: null,
+    cache: new Map(), token: 0, failed: new Set(), testTimers: []
+  };
+  const fsEl = id => document.getElementById(id);
+  const fsUi = {
+    badge: fsEl('fsBadge'), enabled: fsEl('fsEnabledInput'), count: fsEl('fsCount'), url: fsEl('fsUrlInput'),
+    connect: fsEl('fsConnectBtn'), scan: fsEl('fsScanBtn'), status: fsEl('fsStatus'), devices: fsEl('fsDevices'),
+    auto: fsEl('fsAutoInput'), offset: fsEl('fsOffsetInput'), offsetVal: fsEl('fsOffsetVal'),
+    min: fsEl('fsMinInput'), minVal: fsEl('fsMinVal'), max: fsEl('fsMaxInput'), maxVal: fsEl('fsMaxVal'),
+    invert: fsEl('fsInvertInput'), test: fsEl('fsTestBtn'), stop: fsEl('fsStopBtn')
+  };
+  const fsOpen = () => !!(fsDev.ws && fsDev.ws.readyState === 1 && fsDev.state === 'connected');
+  const fsReady = () => fsOpen() && fsDev.devices.size > 0;
+
+  // -- talking to Intiface --
+  function fsNextId() { const id = fsDev.msgId++; if (fsDev.msgId > 4e9) fsDev.msgId = 1; return id; }
+  // a message whose answer we wait for
+  function fsAsk(name, body) {
+    if (!fsDev.ws || fsDev.ws.readyState !== 1) return Promise.reject(new Error('not connected'));
+    const id = fsNextId(), m = {};
+    m[name] = Object.assign({ Id: id }, body || {});
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { fsDev.pending.delete(id); reject(new Error('no answer to ' + name)); }, 8000);
+      fsDev.pending.set(id, { resolve: v => { clearTimeout(t); resolve(v); }, reject: e => { clearTimeout(t); reject(e); } });
+      try { fsDev.ws.send(JSON.stringify([m])); } catch (e) { fsDev.pending.delete(id); clearTimeout(t); reject(e); }
+    });
+  }
+  // a command sent many times a second: its answer isn't waited for
+  function fsSend(name, body) {
+    if (!fsDev.ws || fsDev.ws.readyState !== 1) return;
+    const m = {};
+    m[name] = Object.assign({ Id: fsNextId() }, body || {});
+    try { fsDev.ws.send(JSON.stringify([m])); } catch (e) { /* the connection closes itself */ }
+  }
+  function fsAddDevice(d) {
+    if (!d || typeof d.DeviceIndex !== 'number') return;
+    const msgs = d.DeviceMessages || {};
+    const linear = (Array.isArray(msgs.LinearCmd) ? msgs.LinearCmd : []).map((a, i) => ({ i, type: a && a.ActuatorType })).filter(a => !a.type || a.type === 'Position').map(a => a.i);
+    const scalars = (Array.isArray(msgs.ScalarCmd) ? msgs.ScalarCmd : []).map((a, i) => ({ i, type: a && a.ActuatorType })).filter(a => a.type === 'Vibrate' || a.type === 'Oscillate');
+    fsDev.devices.set(d.DeviceIndex, { index: d.DeviceIndex, name: String(d.DeviceDisplayName || d.DeviceName || 'Device ' + d.DeviceIndex), linear, scalars });
+  }
+  function fsOnMessage(m) {
+    if (!m || typeof m !== 'object') return;
+    const name = Object.keys(m)[0], body = m[name] || {};
+    const wait = body.Id && fsDev.pending.get(body.Id);
+    if (wait) {
+      fsDev.pending.delete(body.Id);
+      if (name === 'Error') wait.reject(new Error(body.ErrorMessage || 'error')); else wait.resolve(body);
+      return;
+    }
+    if (name === 'DeviceAdded') { fsAddDevice(body); fsRender(); fsUpdateBadge(); fsUpdateTimer(); showPuToast('Device connected: ' + fsDev.devices.get(body.DeviceIndex).name); }
+    else if (name === 'DeviceRemoved') { const d = fsDev.devices.get(body.DeviceIndex); fsDev.devices.delete(body.DeviceIndex); fsRender(); fsUpdateBadge(); fsUpdateTimer(); if (d) showPuToast('Device disconnected: ' + d.name); }
+    else if (name === 'ScanningFinished') { fsDev.scanning = false; fsRender(); }
+    else if (name === 'Error' && body.ErrorMessage) logError('intiface', new Error(body.ErrorMessage));
+  }
+  function fsScan() {
+    if (!fsOpen()) return;
+    clearTimeout(fsDev.scanTimer);
+    fsDev.scanning = true;
+    fsRender();
+    fsAsk('StartScanning').catch(() => { /* already scanning */ });
+    fsDev.scanTimer = setTimeout(() => { fsSend('StopScanning'); fsDev.scanning = false; fsRender(); }, 20000);
+  }
+  function fsCleanup() {
+    clearInterval(fsDev.pingTimer); fsDev.pingTimer = null;
+    clearTimeout(fsDev.scanTimer); fsDev.scanTimer = null;
+    fsDev.scanning = false;
+    fsDev.pending.forEach(w => w.reject(new Error('disconnected')));
+    fsDev.pending.clear();
+    fsDev.devices.clear();
+    fsDev.ws = null;
+    fsDev.moving = false; fsDev.vibe = 0; fsDev.target = -1;
+    fsTestStop();
+    fsUpdateTimer(); fsUpdateBadge();
+  }
+  function fsDisconnect(quiet) {
+    const ws = fsDev.ws;
+    if (ws) {
+      if (ws.readyState === 1) { fsSend('StopScanning'); fsSend('StopAllDevices'); }
+      fsDev.ws = null; // its close event is ignored now
+      try { ws.close(); } catch (e) { /* closed already */ }
+    }
+    fsCleanup();
+    fsDev.state = 'off';
+    fsDev.note = quiet ? '' : 'Disconnected.';
+    fsRender();
+  }
+  function fsConnect() {
+    fsDisconnect(true);
+    let url = String(fsSettings.url || '').trim() || FS_DEFAULTS.url;
+    if (!/^wss?:\/\//i.test(url)) url = 'ws://' + url;
+    let ws;
+    try { ws = new WebSocket(url); } catch (e) { fsDev.state = 'error'; fsDev.note = "That server address doesn't look right: " + url; fsRender(); return; }
+    fsDev.ws = ws; fsDev.state = 'connecting'; fsDev.note = '';
+    fsRender();
+    ws.onopen = async () => {
+      try {
+        const info = await fsAsk('RequestServerInfo', { ClientName: 'Roll & Hero', MessageVersion: 3 });
+        if (fsDev.ws !== ws) return;
+        const ping = Number(info && info.MaxPingTime);
+        if (ping > 0) fsDev.pingTimer = setInterval(() => fsSend('Ping'), Math.max(100, Math.floor(ping / 2)));
+        fsDev.state = 'connected';
+        fsDev.note = String(info && info.ServerName || 'Intiface Central');
+        const list = await fsAsk('RequestDeviceList');
+        if (fsDev.ws !== ws) return;
+        ((list && list.Devices) || []).forEach(fsAddDevice);
+        fsRender(); fsUpdateBadge(); fsUpdateTimer();
+        fsScan();
+      } catch (e) {
+        if (fsDev.ws !== ws) return;
+        logError('intiface connect', e);
+        fsDisconnect(true);
+        fsDev.state = 'error';
+        fsDev.note = 'Intiface Central answered, but the connection failed: ' + (e && e.message || e) + '.';
+        fsRender();
+      }
+    };
+    ws.onmessage = ev => {
+      let arr;
+      try { arr = JSON.parse(ev.data); } catch (e) { return; }
+      (Array.isArray(arr) ? arr : [arr]).forEach(m => { try { fsOnMessage(m); } catch (e) { logError('intiface message', e); } });
+    };
+    ws.onclose = () => {
+      if (fsDev.ws !== ws) return; // closed on purpose
+      const was = fsDev.state;
+      fsCleanup();
+      fsDev.state = was === 'connecting' ? 'error' : 'off';
+      fsDev.note = was === 'connecting'
+        ? "Couldn't reach Intiface Central at " + url + '. Open it and press Start Server, then Connect again.'
+        : 'The connection to Intiface Central closed. Press Connect to try again.';
+      fsRender();
+      if (was === 'connected') showPuToast('Intiface Central disconnected');
+    };
+  }
+
+  // -- moving the devices --
+  function fsMoveTo(pos, ms) {
+    const p = RHLogic.strokePosition(pos, fsSettings.min, fsSettings.max, fsSettings.invert);
+    const dur = Math.max(1, Math.round(ms));
+    fsDev.devices.forEach(d => {
+      if (d.linear.length) fsSend('LinearCmd', { DeviceIndex: d.index, Vectors: d.linear.map(i => ({ Index: i, Duration: dur, Position: p })) });
+    });
+    fsDev.moving = true;
+  }
+  function fsVibe(level) {
+    const v = Math.max(0, Math.min(1, Math.round(level * 100) / 100));
+    if (v === fsDev.vibe) return;
+    fsDev.vibe = v;
+    fsDev.devices.forEach(d => {
+      if (d.scalars.length) fsSend('ScalarCmd', { DeviceIndex: d.index, Scalars: d.scalars.map(s => ({ Index: s.i, Scalar: v, ActuatorType: s.type })) });
+    });
+    if (v > 0) fsDev.moving = true;
+  }
+  // stop moving now (paused, seeking, a new video...); the next tick starts again from where the video is
+  function fsHalt(force) {
+    fsDev.target = -1;
+    if (!fsOpen() || (!fsDev.moving && !force)) return;
+    fsDev.devices.forEach(d => fsSend('StopDeviceCmd', { DeviceIndex: d.index }));
+    if (force) fsSend('StopAllDevices');
+    fsDev.moving = false; fsDev.vibe = 0;
+  }
+  function fsTick() {
+    const a = fsDev.script;
+    if (!a || !fsReady() || videoEl.paused || videoEl.ended) { fsUpdateTimer(); return; }
+    if (videoEl.seeking || videoEl.readyState < 3) { if (fsDev.target !== -1 || fsDev.moving) fsHalt(); return; } // loading: wait
+    const rate = videoEl.playbackRate || 1;
+    const t = videoEl.currentTime * 1000 + fsSettings.offset * rate; // Timing: moves go out this much early
+    const j = RHLogic.funscriptNext(a, t);
+    if (j === fsDev.target) return;
+    fsDev.target = j;
+    if (j >= a.length) { fsVibe(0); return; } // after the last move: stay put
+    fsMoveTo(a[j].pos, (a[j].at - t) / rate);
+    fsVibe(RHLogic.funscriptVibe(a, j, fsSettings.min, fsSettings.max));
+  }
+  function fsUpdateTimer() {
+    const run = !!fsDev.script && fsReady() && !videoEl.paused && !videoEl.ended;
+    if (run && !fsDev.timer) fsDev.timer = setInterval(fsTick, 15);
+    else if (!run && fsDev.timer) { clearInterval(fsDev.timer); fsDev.timer = null; fsHalt(); }
+  }
+  ['pause', 'ended', 'emptied', 'seeking'].forEach(ev => videoEl.addEventListener(ev, () => { fsHalt(); fsUpdateTimer(); }));
+  ['play', 'playing', 'seeked', 'ratechange'].forEach(ev => videoEl.addEventListener(ev, () => { fsDev.target = -1; fsUpdateTimer(); }));
+  window.addEventListener('beforeunload', () => { if (fsOpen()) fsSend('StopAllDevices'); });
+
+  // -- a new video: find and read its funscript --
+  function fsNewVideo(file) {
+    const token = ++fsDev.token;
+    fsDev.script = null; fsDev.scriptName = '';
+    fsHalt(); fsUpdateTimer(); fsUpdateBadge();
+    if (!fsSettings.enabled || !file) return;
+    const hit = fsFind(file);
+    if (!hit) return;
+    const key = watchKey(hit.file);
+    const use = actions => {
+      if (token !== fsDev.token) return; // another video started meanwhile
+      fsDev.script = actions; fsDev.scriptName = hit.file.name; fsDev.target = -1;
+      fsUpdateBadge(); fsUpdateTimer();
+    };
+    if (fsDev.cache.has(key)) { use(fsDev.cache.get(key)); return; }
+    Promise.resolve().then(() => hit.file.text()).then(text => {
+      const actions = RHLogic.parseFunscript(text);
+      if (fsDev.cache.size >= 40) fsDev.cache.delete(fsDev.cache.keys().next().value);
+      fsDev.cache.set(key, actions);
+      use(actions);
+    }).catch(e => {
+      logError('funscript ' + hit.file.name, e);
+      if (token !== fsDev.token || fsDev.failed.has(key)) return;
+      fsDev.failed.add(key);
+      showErrorToast("Couldn't use " + hit.file.name + ': ' + (e && /^it /.test(e.message) ? e.message : "it couldn't be read") + '.');
+    });
+  }
+
+  // -- the menu --
+  function fsUpdateBadge() {
+    const b = fsUi.badge;
+    if (!b) return;
+    if (!fsDev.script) { b.hidden = true; return; }
+    const live = fsReady();
+    b.hidden = false;
+    b.classList.toggle('off', !live);
+    b.title = live
+      ? 'This video has a funscript (' + fsDev.scriptName + '): your device follows it'
+      : 'This video has a funscript (' + fsDev.scriptName + '). Connect a device in the menu, under Devices, to use it';
+  }
+  function fsShowCount() {
+    const seen = new Set();
+    fsIndex.forEach(list => list.forEach(e => seen.add((typeof e.dir === 'string' ? e.dir : '') + '|' + e.file.name)));
+    fsUi.count.textContent = seen.size
+      ? 'Funscripts found in your folders: ' + seen.size + '.'
+      : 'No funscripts found in your folders yet.';
+  }
+  function fsRender() {
+    const st = fsDev.state, n = fsDev.devices.size;
+    let text;
+    if (st === 'connecting') text = 'Connecting\u2026';
+    else if (st === 'connected') {
+      text = 'Connected to ' + (fsDev.note || 'Intiface Central') + '. ';
+      text += n ? (n === 1 ? '1 device.' : n + ' devices.')
+        : fsDev.scanning ? 'Looking for devices\u2026 turn yours on.' : 'No devices found: turn yours on, then press Find devices.';
+    } else text = fsDev.note || 'Not connected.';
+    fsUi.status.textContent = text;
+    fsUi.connect.textContent = st === 'connected' || st === 'connecting' ? 'Disconnect' : 'Connect';
+    fsUi.scan.hidden = st !== 'connected';
+    fsUi.scan.disabled = fsDev.scanning;
+    fsUi.scan.textContent = fsDev.scanning ? 'Looking\u2026' : 'Find devices';
+    fsUi.devices.hidden = !n;
+    fsUi.devices.innerHTML = '';
+    fsDev.devices.forEach(d => {
+      const li = document.createElement('li');
+      li.textContent = d.name + ' ';
+      const kind = document.createElement('span');
+      kind.className = 'fs-dev-kind';
+      kind.textContent = d.linear.length ? '(follows each move)' : d.scalars.length ? '(vibrates with the moves)' : "(can't follow funscripts)";
+      li.appendChild(kind);
+      fsUi.devices.appendChild(li);
+    });
+  }
+  function fsShowSettings() {
+    fsUi.enabled.checked = fsSettings.enabled;
+    fsUi.url.value = fsSettings.url;
+    fsUi.auto.checked = fsSettings.auto;
+    fsUi.invert.checked = fsSettings.invert;
+    fsUi.offset.value = fsSettings.offset;
+    fsUi.min.value = fsSettings.min;
+    fsUi.max.value = fsSettings.max;
+    fsShowValues();
+  }
+  function fsShowValues() {
+    const o = fsSettings.offset;
+    fsUi.offsetVal.textContent = (o > 0 ? '+' : '') + o + ' ms';
+    fsUi.minVal.textContent = fsSettings.min + '%';
+    fsUi.maxVal.textContent = fsSettings.max + '%';
+  }
+  function fsNormalize(d) {
+    const out = Object.assign({}, FS_DEFAULTS);
+    if (!d || typeof d !== 'object') return out;
+    const num = (v, lo, hi, def) => { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def; };
+    ['enabled', 'invert', 'auto'].forEach(k => { if (typeof d[k] === 'boolean') out[k] = d[k]; });
+    if (typeof d.url === 'string' && d.url.trim()) out.url = d.url.trim().slice(0, 200);
+    out.offset = num(d.offset, -300, 500, 0);
+    out.min = num(d.min, 0, 100, 0);
+    out.max = num(d.max, 0, 100, 100);
+    return out;
+  }
+  function fsSave() { saveSetting('funscript-settings', JSON.stringify(fsSettings)); }
+  fsUi.enabled.addEventListener('change', () => {
+    fsSettings.enabled = fsUi.enabled.checked;
+    fsSave();
+    // the video playing now picks it up (or lets go of it) straight away
+    if (videoPanel.classList.contains('open') && videoNow.file) fsNewVideo(videoNow.file);
+    else if (!fsSettings.enabled) fsNewVideo(null);
+  });
+  const fsCleanUrl = v => { const u = String(v || '').trim() || FS_DEFAULTS.url; return /^wss?:\/\//i.test(u) ? u : 'ws://' + u; };
+  fsUi.url.addEventListener('change', () => { fsSettings.url = fsCleanUrl(fsUi.url.value); fsUi.url.value = fsSettings.url; fsSave(); });
+  fsUi.auto.addEventListener('change', () => { fsSettings.auto = fsUi.auto.checked; fsSave(); });
+  fsUi.invert.addEventListener('change', () => { fsSettings.invert = fsUi.invert.checked; fsDev.target = -1; fsSave(); });
+  [['offset', 'offset'], ['min', 'min'], ['max', 'max']].forEach(([el, key]) => {
+    fsUi[el].addEventListener('input', () => { fsSettings[key] = Math.round(Number(fsUi[el].value)) || 0; fsDev.target = -1; fsShowValues(); });
+    fsUi[el].addEventListener('change', fsSave);
+  });
+  fsUi.connect.addEventListener('click', () => {
+    if (fsDev.state === 'connected' || fsDev.state === 'connecting') { fsDisconnect(false); return; }
+    fsSettings.url = fsCleanUrl(fsUi.url.value);
+    fsUi.url.value = fsSettings.url;
+    fsSave();
+    fsConnect();
+  });
+  fsUi.scan.addEventListener('click', fsScan);
+  // Test the device: three strokes, slow to fast
+  function fsTestStop() { fsDev.testTimers.forEach(clearTimeout); fsDev.testTimers = []; }
+  fsUi.test.addEventListener('click', () => {
+    if (!fsOpen()) { showPuToast('Connect to Intiface Central first'); return; }
+    if (!fsReady()) { showPuToast('No device yet: turn yours on, then press Find devices'); return; }
+    if (fsDev.timer) { showPuToast('A video is moving the device right now'); return; }
+    fsTestStop();
+    const steps = [[100, 800], [0, 800], [100, 450], [0, 450], [100, 250], [0, 250]];
+    let at = 0, from = 0;
+    steps.forEach(([pos, ms]) => {
+      const prev = from;
+      fsDev.testTimers.push(setTimeout(() => {
+        fsMoveTo(pos, ms);
+        fsVibe(RHLogic.funscriptVibe([{ at: 0, pos: prev }, { at: ms, pos }], 1, fsSettings.min, fsSettings.max));
+      }, at));
+      at += ms; from = pos;
+    });
+    fsDev.testTimers.push(setTimeout(() => { fsDev.testTimers = []; fsHalt(true); }, at + 50));
+  });
+  fsUi.stop.addEventListener('click', () => { fsTestStop(); fsHalt(true); if (fsOpen()) showPuToast('Devices stopped'); });
+  loadSetting('funscript-settings').then(v => {
+    let d = null;
+    try { d = v ? JSON.parse(v) : null; } catch (e) { d = null; }
+    fsSettings = fsNormalize(d);
+    fsShowSettings();
+    fsShowCount();
+    if (fsSettings.enabled && fsSettings.auto) fsConnect();
+  }).catch(e => logError('funscript settings', e));
+  fsRender();
 
   // ---- Measure all videos now: work out every video's loudness ahead of time ----
   // Files up to 400 MB: the whole soundtrack is decoded (at a low sample rate, to save memory)
@@ -14949,7 +15518,7 @@ var RHLogic = (function () {
     for (let i = 0; i < fileEntries.length; i += 64) {
       const part = fileEntries.slice(i, i + 64);
       const batch = await Promise.all(part.map(e => e.getFile().catch(() => null)));
-      batch.forEach((f, j) => { if (f) out.push({ file: f, path: prefix + part[j].name }); });
+      batch.forEach((f, j) => { if (f) { out.push({ file: f, path: prefix + part[j].name }); fsNoteFile(f, dirHandle); } });
       if (booting) bootLoad.found(batch.length);
     }
     for (const d of dirs) await collectFilesWithPaths(d, prefix + d.name + '/', out);
@@ -15212,7 +15781,23 @@ var RHLogic = (function () {
     if (/^Monkey/i.test(kicker)) return POWERUPS.monkeysPaw.color;
     return null;
   }
+  // the pop-up's object, by its kicker: its map icon goes at the top
+  const POPUP_ICONS = [[/^Side quest/i, 'quest'], [/^Ladder/i, 'ladder'], [/^Chest/i, 'chest'], [/^Merchant/i, 'merchant'],
+    [/^Well/i, 'well'], [/^Letter/i, 'letter'], [/^Altar/i, 'altar']];
+  function setQuestIcon(kicker) {
+    const wrap = document.getElementById('questIcon');
+    const hit = POPUP_ICONS.find(([re]) => re.test(kicker));
+    wrap.innerHTML = '';
+    wrap.hidden = !hit;
+    if (!hit) return;
+    const pixel = document.documentElement.classList.contains('pixel');
+    const svg = markerIcon(hit[1], 64, pixel, false);
+    svg.setAttribute('class', '');
+    if (pixel) { svg.setAttribute('width', 60); svg.setAttribute('height', 60); } // 6 screen px per sprite pixel
+    wrap.appendChild(svg);
+  }
   function openQuestLayer() {
+    setQuestIcon(document.getElementById('questKicker').textContent || '');
     const col = popupColorFor(document.getElementById('questKicker').textContent || '');
     if (col) setPopupAccent(questLayer.style, col); else ['--pop-accent', '--pop-ink', '--pop-text'].forEach(k => questLayer.style.removeProperty(k));
     questLayer.classList.add('open');
@@ -15833,7 +16418,7 @@ var RHLogic = (function () {
   // Chest / merchant icons: drawn in their own layer so they sit in front of ladders
   // ---- Board marker icons, colored from each marker's swatch (lighter and darker shades of it) ----
   // Normal style: smooth filled "storybook" drawings. 8-bit style: 12x12 pixel sprites.
-  const MARKER_VAR = { chest: '--chest-color', merchant: '--merchant-color', well: '--well-color', letter: '--letter-color', altar: '--altar-color', quest: '--quest-border', questDone: '--quest-passed' };
+  const MARKER_VAR = { ladder: '--ladder-color', chest: '--chest-color', merchant: '--merchant-color', well: '--well-color', letter: '--letter-color', altar: '--altar-color', quest: '--quest-border', questDone: '--quest-passed' };
   const markerTones = v => ({
     B: 'var(' + v + ')',
     L: 'color-mix(in srgb, var(' + v + ') 55%, #fff)',
@@ -15900,6 +16485,17 @@ var RHLogic = (function () {
       '.oLBBBBDo.',
       'oDDDDDDDDo',
       'oooooooooo'],
+    ladder: [ // only shown in the ladder's pop-up (ladders are drawn on the board)
+      'oo......oo',
+      'oLo....oDo',
+      'oLooooooDo',
+      'oLLLLLLBDo',
+      'oLooooooDo',
+      'oLo....oDo',
+      'oLooooooDo',
+      'oLLLLLLBDo',
+      'oLooooooDo',
+      'oo......oo'],
     quest: [
       '.oo.oo.oo.',
       '.oLLLLLDo.',
@@ -15936,6 +16532,9 @@ var RHLogic = (function () {
       '<rect x="2.5" y="12" width="19" height="3" rx=".8" fill="' + t.L + '" stroke="' + t.O + '" stroke-width="1.4"/>' +
       '<rect x="5" y="15" width="14" height="5" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.4"/>' +
       '<rect x="3.5" y="20" width="17" height="2" fill="' + t.D + '" stroke="' + t.O + '" stroke-width="1"/>',
+    ladder: t => '<rect x="4.5" y="2" width="3" height="20" rx="1" fill="' + t.L + '" stroke="' + t.O + '" stroke-width="1.4"/>' +
+      '<rect x="16.5" y="2" width="3" height="20" rx="1" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.4"/>' +
+      [6, 11.5, 17].map(y => '<rect x="7.5" y="' + y + '" width="9" height="2.4" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.2"/>').join(''),
     quest: t => '<rect x="7" y="8" width="10" height="13" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.6"/>' +
       '<path d="M5.5 4H8v2h2V4h4v2h2V4h2.5v4.5h-13Z" fill="' + t.L + '" stroke="' + t.O + '" stroke-width="1.4" stroke-linejoin="round"/>' +
       '<rect x="10.8" y="10.5" width="2.4" height="3.2" rx="1.2" fill="' + t.O + '"/>' +
@@ -17101,6 +17700,7 @@ var RHLogic = (function () {
       settings: {
         cooldownSeconds: cooldownSeconds,
         videoWidthPx: Number(videoWidthInput.value) || 1400,
+        videoAdaptive: videoAdaptive,
         boardWidthPx: Number(boardWidthInput.value) || 460,
         knight: knightVariant,
         hideTitleOnPlay: hideTitleOnPlay,
@@ -17164,7 +17764,7 @@ var RHLogic = (function () {
     return {
       sound: all.sound,
       colors: all.colors,
-      settings: { videoWidthPx: all.settings.videoWidthPx, boardWidthPx: all.settings.boardWidthPx, hideTitleOnPlay: all.settings.hideTitleOnPlay, hideTitleOnBoard: all.settings.hideTitleOnBoard, boardRestNum: all.settings.boardRestNum, fullscreenEnabled: all.settings.fullscreenEnabled },
+      settings: { videoWidthPx: all.settings.videoWidthPx, videoAdaptive: all.settings.videoAdaptive, boardWidthPx: all.settings.boardWidthPx, hideTitleOnPlay: all.settings.hideTitleOnPlay, hideTitleOnBoard: all.settings.hideTitleOnBoard, boardRestNum: all.settings.boardRestNum, fullscreenEnabled: all.settings.fullscreenEnabled },
       videoFolders: all.videoFolders,
       dapfs: all.dapfs,
       randomVideoFolders: all.randomVideoFolders,
@@ -17299,7 +17899,8 @@ var RHLogic = (function () {
     if (data.settings) {
       const s = data.settings;
       if (typeof s.cooldownSeconds === 'number') { cooldownSeconds = s.cooldownSeconds; cooldownInput.value = cooldownSeconds; saveCooldownSetting(); }
-      if (typeof s.videoWidthPx === 'number') { videoWidthInput.value = s.videoWidthPx; applyVideoWidth(s.videoWidthPx); saveVideoWidthSetting(s.videoWidthPx); }
+      if (typeof s.videoWidthPx === 'number') { videoWidthInput.value = s.videoWidthPx; if (!videoAdaptive) applyVideoWidth(s.videoWidthPx); saveVideoWidthSetting(s.videoWidthPx); }
+      if (typeof s.videoAdaptive === 'boolean') setVideoAdaptive(s.videoAdaptive, true); // presets saved before it: left as it is
       if (typeof s.knight === 'string' && KNIGHT_VARIANTS[s.knight]) { drawKnight(s.knight); saveSetting('knight-variant', JSON.stringify({ key: s.knight })); }
       if (typeof s.boardWidthPx === 'number') saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(s.boardWidthPx) }));
       if (typeof s.hideTitleOnBoard === 'boolean') { applyHideTitleBoard(s.hideTitleOnBoard); saveSetting('hide-title-board', JSON.stringify({ enabled: s.hideTitleOnBoard })); }
@@ -20329,6 +20930,40 @@ var RHLogic = (function () {
     devMoveTo(n);
   }
   document.getElementById('devMoveBtn').addEventListener('click', devMoveFromInput);
+  // ---- Dev: open the object on the space you're on, as if you had just landed there ----
+  function devObjectsAt(n) {
+    const out = [];
+    if (laddersEnabled && ladders.some(l => l.bottom === n)) out.push('ladder');
+    try { if (sidequestsEnabled && questsOnBoard() && questSpaces().includes(n)) out.push('side quest'); } catch (e) { /* no quests */ }
+    if (chests.some(c => c.space === n && !c.opened)) out.push('chest');
+    if (merchants.some(m => m.space === n && !m.sold)) out.push('merchant');
+    if (letters.some(l => l.space === n && !l.read)) out.push('letter');
+    if (altars.some(a => a.space === n && !a.used)) out.push('altar');
+    if (wells.some(w => w.space === n)) out.push('well');
+    return out;
+  }
+  function devActivateObject() {
+    if (!devMode) { showPuToast('Turn dev mode on first'); return; }
+    if (busy || draftOpen || questLayer.classList.contains('open') || videoPanel.classList.contains('open')) { showPuToast('Dev: finish the turn first'); return; }
+    const here = devObjectsAt(position);
+    if (!here.length) { showPuToast('Dev: no object on ' + (position > 0 ? 'space ' + position : 'the start')); return; }
+    // a fresh turn on this space: each object can show once, nothing counts as passed on the way
+    busy = true;
+    rollBtn.disabled = true;
+    clearInterval(cooldownTimer);
+    waitingForRoll = false;
+    decisionLeft = null;
+    landedThisRound = [];
+    startQuestRound();
+    chestHandledThisTurn = merchantHandledThisTurn = wellHandledThisTurn = letterHandledThisTurn = altarHandledThisTurn = false;
+    // the same order as a real landing: the ladder first, then the rest after the space's video
+    if (here[0] === 'ladder') maybeOfferLadder() || afterRoundVideos();
+    else afterRoundVideos();
+    if (!questLayer.classList.contains('open') && !draftOpen && !videoPanel.classList.contains('open')) {
+      showPuToast('Dev: the ' + here.join(' and ') + ' here didn\u2019t open (turned off, or missing its videos or Cards)');
+    }
+  }
+  document.getElementById('devActivateBtn').addEventListener('click', devActivateObject);
   devMoveInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); devMoveFromInput(); } });
   function devTileMenu(n, x, y) {
     devPop.innerHTML = '';
@@ -20337,6 +20972,8 @@ var RHLogic = (function () {
     devPop.appendChild(h);
     const done = (msg) => { closeDevPop(); showPuToast('Dev: ' + msg); };
     devPop.appendChild(devButton('Move here', () => { devMoveTo(n); closeDevPop(); }));
+    const objsHere = devObjectsAt(n);
+    if (objsHere.length) devPop.appendChild(devButton('Move here and activate (' + objsHere.join(', ') + ')', () => { closeDevPop(); devMoveTo(n); devActivateObject(); }));
     const hasChest = chests.some(c => c.space === n);
     devPop.appendChild(devButton(hasChest ? 'Remove chest' : 'Add chest', () => {
       chests = hasChest ? chests.filter(c => c.space !== n) : chests.concat([{ space: n, opened: false }]).sort((a, b) => a.space - b.space);

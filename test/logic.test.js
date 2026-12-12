@@ -289,3 +289,43 @@ test('MP4 files: the video codec', () => {
   assert.equal(L.videoProblemShort('format', 'H.265 (HEVC)'), "H.265 (HEVC) video, which the game can't play");
   assert.match(L.videoProblemText('empty', 'a.mp4').title, /a\.mp4 is empty/);
 });
+
+test('funscripts: reading the file', () => {
+  const a = plain(L.parseFunscript('\uFEFF' + JSON.stringify({ actions: [{ at: 500, pos: 90 }, { at: 0, pos: 10 }, { at: 250, pos: 150 }, { at: 250, pos: 40 }, { at: -5, pos: 1 }, { at: 'x', pos: 2 }] })));
+  assert.deepEqual(a, [{ at: 0, pos: 10 }, { at: 250, pos: 40 }, { at: 500, pos: 90 }]); // sorted, one per time, bad moves left out
+  assert.deepEqual(plain(L.parseFunscript('{"inverted":true,"actions":[{"at":0,"pos":20},{"at":100,"pos":120}]}')), [{ at: 0, pos: 80 }, { at: 100, pos: 0 }]);
+  assert.throws(() => L.parseFunscript('nope'), /not valid JSON/);
+  assert.throws(() => L.parseFunscript('{"version":"1.0"}'), /no "actions" list/);
+  assert.throws(() => L.parseFunscript('{"actions":[]}'), /no moves/);
+});
+
+test('funscripts: which video a funscript belongs to', () => {
+  assert.equal(L.funscriptBase('Clip 42.funscript'), 'clip 42');
+  assert.equal(L.funscriptBase('Clip 42.mp4.funscript'), 'clip 42');
+  assert.equal(L.funscriptBase('clip 42.MP4'), 'clip 42');
+  assert.equal(L.funscriptBase('Clip 42.roll.funscript'), 'clip 42.roll'); // an extra axis: matches no video
+  assert.equal(L.isFunscriptName('a.FunScript'), true);
+  assert.equal(L.isFunscriptName('a.mp4'), false);
+});
+
+test('funscripts: following the video', () => {
+  const a = [{ at: 0, pos: 0 }, { at: 1000, pos: 100 }, { at: 1500, pos: 100 }, { at: 1600, pos: 0 }];
+  assert.equal(L.funscriptNext(a, -10), 0);
+  assert.equal(L.funscriptNext(a, 0), 1); // at a move: head for the next one
+  assert.equal(L.funscriptNext(a, 999), 1);
+  assert.equal(L.funscriptNext(a, 1000), 2);
+  assert.equal(L.funscriptNext(a, 5000), 4); // past the end
+  // positions inside the stroke range you picked
+  assert.equal(L.strokePosition(50, 0, 100, false), 0.5);
+  assert.equal(L.strokePosition(100, 20, 80, false), 0.8);
+  assert.equal(L.strokePosition(100, 20, 80, true), 0.2);
+  assert.equal(L.strokePosition(0, 80, 20, false), 0.2); // lowest and highest swapped
+  assert.equal(L.strokePosition(250, 0, 100, false), 1);
+  // vibrators: faster is stronger, a pause is off
+  assert.equal(L.funscriptVibe(a, 0, 0, 100), 0);
+  assert.equal(L.funscriptVibe(a, 1, 0, 100), 0.25); // 100 in 1 s
+  assert.equal(L.funscriptVibe(a, 2, 0, 100), 0); // holding still
+  assert.equal(L.funscriptVibe(a, 3, 0, 100), 1); // 100 in 0.1 s: full
+  assert.equal(L.funscriptVibe(a, 3, 0, 60), 0.6);
+  assert.equal(L.funscriptVibe(a, 1, 20, 100), 0.4);
+});

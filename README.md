@@ -24,18 +24,21 @@ A dice-board video game. Roll the die, move your knight across 100 spaces, and e
   - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
   - **Altars:** play 4 random rounds to pick any card in the game.
   - **Towers:** play one side quest.
+  - Each object's pop-up shows its icon at the top.
 - **Heroes:** seven knights with their own powers, from Ruiner's one-time "Ruined!" revive to Royal's 7-sided die. Most have to be unlocked by playing.
 - **Modifiers:** speed-ups, slow-downs, bursts and repeating captions.
-- **Display settings:** an 8-bit style (or the normal one), board size, and records like Longest Stretch, Marathon and Screen Time. A pixel-art landscape sits behind the board (meadow, forest, rock and tower sections, a moon and optional snow), colored from your own colors, or use your own picture. Darken it, and darken it further while a video plays. Color each board section, the checkpoints, objects, snow, ladders (wooden or rope) and more, with optional opacity sliders. Built-in color presets include Nightfall and Autumn.
+- **Display settings:** an 8-bit style (or the normal one), board size, and records like Longest Stretch, Marathon and Screen Time. A pixel-art landscape sits behind the board (meadow, forest, rock and tower sections, a moon and optional snow), colored from your own colors, or use your own picture. Darken it, and darken it further while a video plays. Color each board section, the checkpoints, objects, snow, ladders (wooden or rope) and more, with optional opacity sliders. Built-in color presets include Nightfall and Autumn. With **Adaptive size** on, the video grows and shrinks with the window, as big as fits with **I lost** still showing below it (when Fullscreen is off).
 - **Even video volume:** every video's loudness is measured (silence ignored) and brought to the same level, with a limiter that catches sudden loud spikes, so quiet and loud videos sound alike. Each video's level is remembered, and **Measure all videos now** works them all out ahead of time. It can be turned off with **Even out video volume** in the **Sound** menu.
 - **Turns and saving:** a wait between rolls with optional auto roll, and come back at your last checkpoint or on the exact space you left.
 - **Presets:** save, export and import both menu and game settings, or copy and paste them as text.
 - **Clear errors:** a video that can't play says why (moved or deleted, damaged or cut off, empty, or a codec like H.265 the game can't play) and what to do, with **Try another video** when the space has more. A video stuck loading says so after 15 seconds, with Try again and Skip. **Check videos** (Videos menu, and quietly when the game starts) finds files the game would skip, empty files and folders, videos with no space number and spaces with no video, and can open every video to find the ones that won't play. If something in the game breaks or can't be saved, a notice says so, with the details to copy.
+- **Funscripts:** put a `.funscript` next to a video with the same name (`42.mp4` and `42.funscript`). While that video plays, a device connected through [Intiface Central](https://intiface.com/central/) follows it. Strokers follow each move and vibrators get stronger on faster moves. This works for every video in the game. The **Devices** menu has the connection, a timing offset, the stroke range, flip, a test button and a stop button.
+- **Dev mode:** move to any space, then **Activate object** to open the ladder, chest, merchant, letter, altar, well or side quest you're standing on (or click a space and choose **Move here and activate**).
 - **Save backup:** one file with your hero unlocks, records, favorite and watched videos, the run you're on, presets and every setting. Restore it after a reinstall or on another PC (add your video folders again there).
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page:
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.1.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.1.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
@@ -112,7 +115,7 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 
 To make changes to the game itself, edit `index.html`. You can test it straight in a browser, with no build step.
 
-**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, the save backup file, and the error messages and video check) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
+**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, the save backup file, the error messages and video check, and funscripts) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
 
 ## Releases
 
