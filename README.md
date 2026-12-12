@@ -57,9 +57,9 @@ You can also play without installing anything: open `index.html` in Chrome or Ed
 
 Ready-to-play videos for the game:
 
-- **Full game, CG and 3D rounds (setup included):** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
+- **Full game, CG and 3D rounds (older version set-up):** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
 - **3D rounds only:** [Pixeldrain](https://pixeldrain.com/l/rcvRLaCy)
-- **CG rounds only (setup included):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
+- **CG rounds only (older version set-up):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
 
 > **Note:** the MEGA and Google Drive packs come with an older version of the game. For the newest version, download the app [above](#download) and play the pack's rounds in it.
 
