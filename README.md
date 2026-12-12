@@ -61,6 +61,8 @@ Ready-to-play videos for the game:
 - **3D rounds only:** [Pixeldrain](https://pixeldrain.com/l/rcvRLaCy)
 - **CG rounds only (setup included):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
 
+> **Note:** the MEGA and Google Drive packs come with an older version of the game. For the newest version, download the app [above](#download) and play the pack's rounds in it.
+
 ## Getting started
 
 1. Open the **cog** menu and add your video folders under **Videos and characters**. In the desktop app, **Select folders…** opens the Windows folder dialog so you can pick several folders at once (Ctrl or Shift + click), and **Add every folder inside a folder…** adds all the folders inside one (for example a `Rounds` folder). Folders picked this way open again by themselves the next time you start the app.
