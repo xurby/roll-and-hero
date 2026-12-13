@@ -1,6 +1,6 @@
 # Roll & Hero
 
-A dice-board video game. Roll the die, move your knight across 100 spaces, and every space you land on plays one of **your own videos**. Reach space 100 to win the run.
+FL game with side quests, invasions, modifiers, card mechanics, reward rounds, and more.
 
 **[Download the latest release (Windows and Linux)](https://github.com/xurby/roll-and-hero/releases/latest)**
 
@@ -57,11 +57,12 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 
 Ready-to-play videos for the game:
 
+- **Original FL:** [MEGA 1](https://mega.nz/folder/ckNSjADD#sh8KuJGzKGlYgKDv25kiFQ) · [MEGA 2](https://mega.nz/folder/EpNkjY7I#yNNrmuaoK_YlZq5weeuePA)
 - **Full game, CG and 3D rounds (older version set-up):** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
 - **3D rounds only:** [Pixeldrain](https://pixeldrain.com/l/rcvRLaCy)
 - **CG rounds only (older version set-up):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
 
-> **Note:** the MEGA and Google Drive packs come with an older version of the game. For the newest version, download the app [above](#download) and play the pack's rounds in it.
+> **Note:** the full-game MEGA pack and the Google Drive pack come with an older version of the game. For the newest version, download the app [above](#download) and play the pack's rounds in it.
 
 ## Getting started
 
