@@ -87,10 +87,18 @@
   .bg-section-layer.pix { image-rendering: pixelated; }
   @media (prefers-reduced-motion: reduce) { .bg-section-layer { transition: none; } }
   .bg-section-row { align-items: center; }
-  .bg-section-thumb { flex: none; width: 46px; height: 28px; border: 1px solid rgba(241,233,216,0.25); border-radius: 4px; background: rgba(0,0,0,0.3) center / cover no-repeat; }
+  .bg-section-thumb { flex: none; width: 46px; height: 28px; padding: 0; border: 1px solid rgba(241,233,216,0.25); border-radius: 4px; background: rgba(0,0,0,0.3) center / cover no-repeat; cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .bg-section-thumb:hover, .bg-section-thumb.open { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .bg-section-thumb:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .bg-section-name { flex: 1; min-width: 0; }
-  html.pixel .bg-section-thumb { border-radius: 0 !important; image-rendering: pixelated; }
-
+  .bg-section-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin: 2px 0 10px; padding: 6px; border: 1px solid rgba(241,233,216,0.15); border-radius: 6px; background: rgba(0,0,0,0.2); }
+  .bg-pick { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 3px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--ivory); cursor: pointer; font: 11px 'IBM Plex Mono', monospace; }
+  .bg-pick:hover { border-color: rgba(241,233,216,0.4); }
+  .bg-pick.on { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .bg-pick:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .bg-pick-img { display: block; aspect-ratio: 16 / 9; border-radius: 2px; background: rgba(0,0,0,0.3) center / cover no-repeat; }
+  .bg-pick-name { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.pixel .bg-section-thumb, html.pixel .bg-section-picker, html.pixel .bg-pick, html.pixel .bg-pick-img { border-radius: 0 !important; image-rendering: pixelated; }
   .app {
     max-width: 1700px;
     margin: 0 auto;
@@ -1836,6 +1844,8 @@
     margin: 0 0 10px;
   }
   .sq-help[hidden] { display: none; }
+  .sub-hint .sq-help-btn { width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; }
+  .library.hide-descriptions .sub-hint + .sq-help { display: none; }
   .sq-help p { margin: 0 0 8px; }
   .sq-help p:last-child { margin-bottom: 0; }
   .sq-tree {
@@ -1978,10 +1988,32 @@
   html.pixel .records-reset { top: 4px; right: 4px; padding: 0 !important; transition: none; }
   html.pixel .records-reset:hover { transform: none; color: var(--ivory); }
   .records-reset:hover { color: var(--ivory); }
+  /* Settings search at the top of the menu */
+  .menu-search { margin: 0 0 12px; }
+  .menu-search input { width: 100%; box-sizing: border-box; padding: 7px 10px 7px 30px; border-radius: 8px; border: 1px solid rgba(241,233,216,0.25); color: var(--ivory); font: 13px 'IBM Plex Sans', sans-serif;
+    background: rgba(0,0,0,0.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23f1e9d8' stroke-opacity='.6' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='M9.5 9.5L13 13'/%3E%3C/svg%3E") 10px center no-repeat; }
+  .menu-search input::placeholder { color: rgba(241,233,216,0.45); }
+  .menu-search input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .menu-search-status { display: block; margin-top: 5px; font: 11px 'IBM Plex Mono', monospace; color: rgba(241,233,216,0.55); }
+  .menu-search-status:empty { display: none; }
+  #library.searching .menu-favs { display: none; }
+  #library .search-miss { display: none !important; }
+  #library .search-hit { background: color-mix(in srgb, var(--blue) 30%, transparent) !important; box-shadow: 0 0 0 1px var(--blue) !important; border-radius: 4px; } /* !important: the 8-bit style frames its buttons and labels */
+  html.pixel .menu-search input, html.pixel #library .search-hit { border-radius: 0 !important; }
+  /* Run history (menu → Records) */
+  .run-history { max-height: 260px; overflow-y: auto; margin-top: 6px; border: 1px solid rgba(241,233,216,0.12); border-radius: 6px; }
+  .run-history table { width: 100%; border-collapse: collapse; font: 11px 'IBM Plex Mono', monospace; color: var(--ivory); }
+  .run-history th { position: sticky; top: 0; background: var(--felt-dark); text-align: left; font-weight: 600; color: rgba(241,233,216,0.6); padding: 5px 6px; border-bottom: 1px solid rgba(241,233,216,0.15); white-space: nowrap; }
+  .run-history td { padding: 4px 6px; border-top: 1px solid rgba(241,233,216,0.06); white-space: nowrap; }
+  .run-history .num { text-align: right; }
+  .run-history .rh-won { color: var(--gold-bright, #e6b422); }
+  .run-history .rh-quit { color: rgba(241,233,216,0.45); }
+  .run-history-empty { padding: 10px; font: 11px 'IBM Plex Mono', monospace; color: rgba(241,233,216,0.5); text-align: center; }
+  html.pixel .run-history { border-radius: 0; }
   .records-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 2px; text-align: center; }
   .records-grid .rec { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
   .records-grid .rec + .rec { border-left: 1px solid rgba(241,233,216,0.1); }
-  .records-grid .rl { color: rgba(241,233,216,0.65); font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; text-wrap: balance; overflow-wrap: anywhere; padding: 0 4px;
+  .records-grid .rl { color: rgba(241,233,216,0.65); font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; text-wrap: balance; overflow-wrap: normal; padding: 0 4px;
     flex: 1; display: flex; align-items: flex-end; justify-content: center; } /* a long name wraps onto two lines; the names sit on the numbers, so the numbers stay level */
   .records-grid .rb { color: var(--record-color, #e6b422); font: 700 22px 'Fraunces', serif; line-height: 1.1; }
   .records-grid .rc { color: rgba(241,233,216,0.5); font: 11px 'IBM Plex Mono', monospace; }
@@ -3788,6 +3820,7 @@
     color: #fff;
   }
 
+  .toggle-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .toggle {
     display: flex;
     align-items: center;
@@ -4513,6 +4546,10 @@
     <div class="library-top">
       <button class="reconnect-btn is-hidden" id="reconnectAllBtn" style="width:100%; min-width:0;">Reconnect all folders</button>
     </div>
+    <div class="menu-search" role="search">
+      <input type="search" id="menuSearchInput" placeholder="Search settings…" aria-label="Search settings" autocomplete="off" spellcheck="false">
+      <span class="menu-search-status" id="menuSearchStatus" aria-live="polite"></span>
+    </div>
 
 
     <!-- ===== Favorite presets ===== -->
@@ -4572,13 +4609,16 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Between runs<button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="betweenRunsHelp" title="How this option works">?</button></p>
-        <div class="sq-help" id="betweenRunsHelp" hidden><p>A <b>run</b> ends when you press <b>I lost</b> or reach 100. With this on, any main video you saw last run is skipped this run, so back-to-back runs don't repeat.</p><p>If a space has no other video, it still plays. Checkpoint, invasion, side quest, merchant and reward videos aren't affected.</p></div>
-        <p class="sub-hint">Stops a video you saw last run from playing again right away when you start another run. If a space has no other video, it can still play.</p>
-        <label class="toggle"><input type="checkbox" id="noRepeatLastRunInput" checked><span>Don't repeat last run's videos</span></label>
+        <div class="sq-help" id="betweenRunsHelp" hidden><p>A <b>run</b> ends when you press <b>I lost</b> or reach 100. With this on, any main video you saw last run is skipped this run, so back-to-back runs don't repeat.</p><p><b>Unwatched first</b>: when a space has videos you've never watched, it picks only from those. Once they're all watched, it picks from all of them again. <b>Clear watched videos</b> (in Records) starts it over.</p><p>If a space has no other video, it still plays. Checkpoint, invasion, side quest, merchant and reward videos aren't affected.</p></div>
+        <p class="sub-hint"><b>No last-run repeats</b> skips videos you saw last run. <b>Unwatched first</b> plays a space's unwatched videos before the rest.</p>
+        <div class="toggle-pair">
+          <label class="toggle"><input type="checkbox" id="noRepeatLastRunInput" checked title="Don't repeat last run's videos"><span>No last-run repeats</span></label>
+          <label class="toggle"><input type="checkbox" id="neverPlayedFirstInput" title="Play videos you've never watched first"><span>Unwatched first</span></label>
+        </div>
       </div>
       <div class="menu-sub">
         <p class="sub-title">Favorite videos</p>
-        <p class="sub-hint">How likely a video you hearted (&hearts;) is to play when you land on its space, next to that space's other videos. <b>Never</b>: it only plays when the space has nothing else.</p>
+        <p class="sub-hint">How likely a hearted (&hearts;) video is to play on its space, next to its other videos. <b>Never</b>: only when the space has nothing else.</p>
         <div class="cooldown-control" title="How likely a hearted video is to be picked for its space">
           <label for="favWeightInput">Chance</label>
           <input type="range" id="favWeightInput" min="0" max="7" step="1" value="3">
@@ -4669,7 +4709,8 @@
       <div class="vid-group vid-group-extra vid-group-chars">
       <div class="vid-group-head"><span class="vid-group-name">Characters</span><span class="vid-group-hint">Someone pops up with a line after good rolls</span></div>
       <div class="menu-sub">
-        <p class="sub-hint">Every few good rolls (<span class="good-roll-n">5</span> or more spaces, or a finished ladder), one of your characters shows up and says one of their lines, picked at random. They can also say something when you reach checkpoint 25, 50 or 75 (their <b>Checkpoints</b> lines; <b>{checkpoint}</b> becomes its number), and when an invasion ends (their <b>After an invasion</b> lines). Write one line per row. <b>Add folder</b> takes pictures with a .txt of the same name (like demon.png and demon.txt): the file name is the character's name and each row of the .txt is a line. In the .txt, rows after a <b>[checkpoint]</b> row are checkpoint lines, and rows after an <b>[invasion]</b> row are said when an invasion ends. Adding the same folder again updates those characters. In a line, <b>{space}</b> becomes your space and <b>{chance}</b> the invasion chance.</p>
+        <p class="sub-hint">Every few good rolls (<span class="good-roll-n">5</span>+ spaces or a finished ladder), a character pops up with one of their lines. One line per row.<button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="charHelp" title="Checkpoint lines, invasion lines and adding a folder">?</button></p>
+        <div class="sq-help" id="charHelp" hidden><p>They can also speak when you reach checkpoint 25, 50 or 75 (their <b>Checkpoints</b> lines; <b>{checkpoint}</b> becomes its number) and when an invasion ends (their <b>After an invasion</b> lines). In a line, <b>{space}</b> becomes your space and <b>{chance}</b> the invasion chance.</p><p><b>Add folder</b> takes pictures with a .txt of the same name (like demon.png and demon.txt): the file name is the character's name and each row of the .txt is a line. Rows after a <b>[checkpoint]</b> row are checkpoint lines, and rows after an <b>[invasion]</b> row are said when an invasion ends. Adding the same folder again updates those characters.</p></div>
         <div class="library-top menu-row">
           <label class="toggle">
             <input type="checkbox" id="charEnabledInput" checked>
@@ -4764,16 +4805,26 @@
     <details class="menu-section" data-section="records">
       <summary><span class="menu-title">Records</span><span class="menu-hint">The records shown under the board</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">Your best Between Checkpoints (rolls between two checkpoints), Longest Run (rolls in a run) and Watch Time (video time in a run). Hidden records are still kept.</p>
+        <p class="sub-hint">Your bests, in order below: rolls between two checkpoints, rolls in a run, videos played in a run and video time in a run. Hidden ones are still kept.</p>
         <div class="gp-stack">
           <label class="toggle"><input type="checkbox" id="recordsShowInput" checked><span>Show records</span></label>
           <label class="toggle"><input type="checkbox" class="rec-show" data-rec="segRolls" checked><span>Between Checkpoints</span></label>
           <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runRolls" checked><span>Longest Run</span></label>
+          <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runVideos" checked><span>Videos Watched</span></label>
           <label class="toggle"><input type="checkbox" class="rec-show" data-rec="runVideo"><span>Watch Time</span></label>
         </div>
         <div class="library-top menu-row" style="margin-top:8px">
           <button type="button" class="reconnect-btn" id="recordsResetSettingsBtn">Reset records</button>
           <button type="button" class="reconnect-btn" id="watchedResetBtn" title="Forget which videos you've watched (shown when you hover a space)">Clear watched videos</button>
+        </div>
+      </div>
+      <div class="menu-sub">
+        <p class="sub-title">Run history</p>
+        <p class="sub-hint">Your finished runs, newest first. Hover a line for the details. Runs with no rolls and dev mode runs aren't kept.</p>
+        <p class="library-coverage" id="runHistorySummary"></p>
+        <div class="run-history" id="runHistory"></div>
+        <div class="library-top menu-row" style="margin-top:8px">
+          <button type="button" class="reconnect-btn" id="runHistoryClearBtn">Clear history</button>
         </div>
       </div>
     </details>
@@ -4799,8 +4850,9 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Board music</p>
-        <p class="sub-hint">Music plays while you're on the board and stops while a video plays. Pick the game's own medieval chiptune (a tune for each part of the board: Meadow, Forest, Rock and Peak, and a calm one before a run starts), or a folder of your own music (mp3, m4a, ogg, wav, flac), played in random order.</p>
+        <p class="sub-hint">Plays on the board and stops during videos: the game's own chiptune, with a tune for each part of the board, or a folder of your own music in random order.</p>
         <label class="toggle"><input type="checkbox" id="soundMusicOnInput" checked><span>Music on the board</span></label>
+        <label class="toggle" title="Over the last 5 seconds of the wait between rolls the music gets faster and a little quieter, until you roll"><input type="checkbox" id="soundMusicBuildInput" checked><span>Music speeds up as the wait runs out</span></label>
         <div class="level-scan">
           <label for="musicSourceSelect">Music</label>
           <select id="musicSourceSelect">
@@ -4809,7 +4861,7 @@
           </select>
         </div>
         <div class="level-scan" id="musicFolderRow" hidden>
-          <button type="button" class="add-folder-btn" id="musicFolderBtn">+ Choose music folder</button>
+          <button type="button" class="add-folder-btn" id="musicFolderBtn" title="A folder of mp3, m4a, ogg, wav or flac files">+ Choose music folder</button>
           <button type="button" class="reconnect-btn" id="musicFolderRemoveBtn" hidden>Remove</button>
           <span class="library-coverage" id="musicFolderStatus">No folder chosen yet</span>
           <input type="file" id="musicFolderInput" webkitdirectory multiple hidden>
@@ -4821,13 +4873,13 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Video volume</p>
-        <p class="sub-hint">Makes quiet videos louder and loud ones quieter so they all play at about the same level. The first time a video plays it settles in a few seconds; after that the game remembers its level.</p>
+        <p class="sub-hint">Evens out loud and quiet videos. A new video settles in its first few seconds; after that the game remembers its level.</p>
         <label class="toggle" title="Evens out the volume between videos and catches sudden loud spikes"><input type="checkbox" id="soundNormalizeInput" checked><span>Even out video volume</span></label>
         <div class="level-scan">
           <button type="button" class="add-folder-btn" id="levelScanBtn">Measure all videos now</button>
           <span class="library-coverage" id="levelScanStatus"></span>
         </div>
-        <p class="sub-hint" id="levelScanHint">Measures every video you've added ahead of time, so they all start at the right volume the first time. It can take a few minutes; you can keep playing meanwhile.</p>
+        <p class="sub-hint" id="levelScanHint">Measures every video ahead of time, so each starts at the right volume. It takes a few minutes; you can keep playing.</p>
         <div class="level-scan">
           <label for="levelSampleSelect">Big videos</label>
           <select id="levelSampleSelect">
@@ -4837,7 +4889,7 @@
             <option value="24x3">Very thorough: 24 samples of 3 s (about 80 s each)</option>
           </select>
         </div>
-        <p class="sub-hint">Videos over 400 MB are measured by listening to short samples spread through them. More samples take longer but get the volume closer. Smaller videos are always measured in full.</p>
+        <p class="sub-hint">Videos over 400 MB are measured from short samples: more take longer but get closer. Smaller videos are measured in full.</p>
       </div>
       <div class="menu-sub">
         <p class="sub-title">Game sounds</p>
@@ -4871,6 +4923,10 @@
             <label class="toggle"><input type="checkbox" id="soundAlarmInput" checked><span>Alarm</span></label>
             <button class="add-folder-btn sound-test" data-test="alarm" aria-label="Play the alarm sound">▶</button>
           </div>
+          <div class="sound-item">
+            <label class="toggle" title="A sound of its own for each map object (chest, merchant, letter, altar and well) when you land on it and its pop-up opens"><input type="checkbox" id="soundObjectsInput" checked><span>Landing on a map object</span></label>
+            <button class="add-folder-btn sound-test" data-test="objects" aria-label="Play the map object sounds">▶</button>
+          </div>
         </div>
       </div>
     </details>
@@ -4880,13 +4936,13 @@
       <summary><span class="menu-title">Devices</span><span class="menu-hint">Funscripts: a device moves in time with your videos</span></summary>
       <div class="menu-sub">
         <p class="sub-title">Funscripts</p>
-        <p class="sub-hint">Put a <b>.funscript</b> in the same folder as a video, with the same name: <b>42.mp4</b> and <b>42.funscript</b>. While that video plays, your device follows it. This works for every video in the game: spaces, checkpoints, invasions, side quests and the rest. <b>Funscript</b> shows next to the video's name when it has one.</p>
-        <label class="toggle"><input type="checkbox" id="fsEnabledInput" checked><span>Play funscripts</span></label>
+        <p class="sub-hint">Put a <b>.funscript</b> next to a video with the same name (<b>42.mp4</b> and <b>42.funscript</b>): your device follows it while that video plays. Works for any video.</p>
+        <label class="toggle"><input type="checkbox" id="fsEnabledInput" checked title="Funscript shows next to a video's name when it has one"><span>Play funscripts</span></label>
         <p class="sub-hint" id="fsCount">No funscripts found in your folders yet.</p>
       </div>
       <div class="menu-sub">
         <p class="sub-title">Connect a device</p>
-        <p class="sub-hint">Devices connect through <b>Intiface Central</b> (free, from intiface.com). Open it, press <b>Start Server</b>, turn your device on, then press <b>Connect</b> here. Strokers (like The Handy or an OSR2) follow each move. Vibrators get stronger the faster the moves are.</p>
+        <p class="sub-hint">Open <b>Intiface Central</b> (free, from intiface.com), press <b>Start Server</b>, turn your device on, then press <b>Connect</b> here.</p>
         <div class="fs-row">
           <label for="fsUrlInput">Server</label>
           <input type="text" id="fsUrlInput" value="ws://127.0.0.1:12345" spellcheck="false" autocomplete="off" title="Intiface Central's server address (shown in Intiface under Settings)">
@@ -4901,7 +4957,7 @@
         <p class="sub-title">Movement</p>
         <div class="sound-grid fs-grid">
           <label for="fsOffsetInput">Timing</label>
-          <input type="range" id="fsOffsetInput" min="-300" max="500" step="10" value="0">
+          <input type="range" id="fsOffsetInput" title="Each move is sent this many milliseconds early" min="-300" max="500" step="10" value="0">
           <span class="sound-val" id="fsOffsetVal">0 ms</span>
           <label for="fsMinInput">Lowest</label>
           <input type="range" id="fsMinInput" min="0" max="100" step="1" value="0">
@@ -4910,7 +4966,7 @@
           <input type="range" id="fsMaxInput" min="0" max="100" step="1" value="100">
           <span class="sound-val" id="fsMaxVal">100%</span>
         </div>
-        <p class="sub-hint"><b>Timing</b>: if the device moves late, raise it (each move is sent that many milliseconds early). <b>Lowest</b> and <b>Highest</b> limit how far a stroker moves, or how weak and strong a vibrator gets.</p>
+        <p class="sub-hint">Strokers follow each move; vibrators get stronger with faster moves. <b>Timing</b>: raise it if the device lags. <b>Lowest</b> and <b>Highest</b> set the range.</p>
         <label class="toggle"><input type="checkbox" id="fsInvertInput"><span>Flip up and down</span></label>
         <div class="fs-row">
           <button type="button" class="reconnect-btn" id="fsTestBtn" title="A few strokes, slow to fast, to check the device works">Test the device</button>
@@ -4952,7 +5008,7 @@
           <summary class="color-group-title"><span>Background</span><span class="cg-note">picture, by section, darken</span></summary>
           <div class="cg-toggles">
             <label class="toggle snow-toggle" title="A picture behind the page: the pixel-art landscape (colored from your colors below), or your own picture"><input type="checkbox" id="bgLandInput" checked><span>Background picture</span></label>
-            <label class="toggle snow-toggle" title="A picture for each part of the board, fading in when you reach checkpoints 25, 50 and 75. A part without a picture uses the Picture below."><input type="checkbox" id="bgSectionsInput"><span>Background by section</span></label>
+            <label class="toggle snow-toggle" title="A picture for each part of the board, fading in when you reach checkpoints 25, 50 and 75. Click a part's picture below to pick a built-in one, or Choose… your own."><input type="checkbox" id="bgSectionsInput"><span>Background by section</span></label>
           </div>
           <div class="bg-image-row"><label for="bgImageSelect">Picture</label><select id="bgImageSelect" title="Which version of the landscape is shown"><option value="v4_6">Background 4.6</option><option value="b4">Background 4 (tower)</option><option value="b3">Background 3 (rock)</option><option value="b2">Background 2 (forest)</option><option value="v2_6">Background 2.6</option><option value="v3_6">Background 3.6</option><option value="custom">Your picture</option></select></div>
           <div class="library-top menu-row" id="bgCustomRow">
@@ -5035,7 +5091,7 @@
     <details class="menu-section" data-section="presets">
       <summary><span class="menu-title">Menu presets</span><span class="menu-hint">Save this menu's setup and switch between setups</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">One click switches Display, Sound, Colors, which video folders are on and the Favorite videos chance. Game settings has its own presets. ★ = pinned to a favorite slot.</p>
+        <p class="sub-hint">One click switches Display, Sound, Colors, which folders are on and the Favorite chance. ★ = pinned to a favorite slot.</p>
         <div class="color-preset-list mp-list" id="menuPresetList"></div>
         <div class="library-top menu-row mp-save-row">
           <input type="text" id="presetNameInput" placeholder="New preset name" maxlength="40">
@@ -5074,7 +5130,7 @@
     <details class="menu-section" data-section="backup">
       <summary><span class="menu-title">Save backup</span><span class="menu-hint">Keep your progress safe, or move it to another PC</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">One file with everything the game remembers: hero unlocks, records, favorite and watched videos, the run you're on, presets, colors and every setting. Your video folders aren't in it: on a new PC, add them again.</p>
+        <p class="sub-hint">One file with everything the game remembers: unlocks, records, watched videos, your run, presets and settings. Not your videos: on a new PC, add them again.</p>
         <div class="library-top menu-row">
           <button class="add-folder-btn" id="backupExportBtn" type="button" title="Save everything the game remembers to a file">Save backup file</button>
           <button class="reconnect-btn" id="backupImportBtn" type="button" title="Replace everything with a backup file (the game restarts)">Restore backup</button>
@@ -5324,7 +5380,7 @@
 
       <div class="menu-sub">
         <p class="sub-title">Speed changes</p>
-        <p class="sub-hint">A chance each round that the video speeds up, slows down, or bursts fast for a few moments. Optional intro clips named <b>Speed Up</b>, <b>Slow Down</b> or <b>Burst</b> play first.</p>
+        <p class="sub-hint">A chance each round that the video speeds up, slows down or bursts fast. Optional clips named <b>Speed Up</b>, <b>Slow Down</b> or <b>Burst</b> play first.</p>
         <div class="library-top menu-row">
           <input type="range" id="modifierChanceInput" min="0" max="100" value="20" aria-label="Speed change chance percent">
           <span class="library-coverage" id="modifierCoverage">20% chance</span>
@@ -5388,7 +5444,7 @@
     <details class="menu-section" data-section="invasions">
       <summary><span class="menu-title">Invasions</span><span class="menu-hint">Clips that interrupt a video partway through</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint">A clip from this folder can interrupt the video, then the video picks up where it stopped. With a max above 1, the chance is rolled again each time it picks back up. With <b>Between rolls</b> on, one can also cut into the wait between rolls; the countdown carries on after it.</p>
+        <p class="sub-hint">A clip can cut into the video, which then picks up where it stopped. With <b>Between rolls</b> on, one can also cut into the wait between rolls.</p>
         <div class="library-top menu-row">
           <label class="toggle">
             <input type="checkbox" id="randomVideoEnabledInput" checked>
@@ -5440,8 +5496,8 @@
             <label for="invasionCpStepInput">each</label>
           </div>
         </div>
-        <p class="sub-hint">Checkpoint increments: reaching checkpoint 25 adds the amount once, 50 twice and 75 three times (the first checkpoint, space 1, adds nothing). It stays while you're past that checkpoint.</p>
-        <p class="sub-hint">Hot streak: each good roll (<span class="good-roll-n">5</span> or more spaces, or a finished ladder) adds to the invasion chance, and each other roll takes one step back off. It drops to nothing when an invasion happens, or when you lose or win.</p>
+        <p class="sub-hint">Checkpoint increments: checkpoint 25 adds the amount once, 50 twice and 75 three times, while you're past it.</p>
+        <p class="sub-hint">Hot streak: each good roll (<span class="good-roll-n">5</span>+ spaces or a finished ladder) adds to the chance; other rolls take a step back. Resets on an invasion, a loss or a win.</p>
         <p class="sub-hint sq-where">Add the clips in the menu (cog) under <b>Videos and characters → Invasion clips</b>.</p>
       </div>
     </details>
@@ -5502,7 +5558,7 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Chests</p>
-        <p class="sub-hint">Land on a chest and, after that space's video, choose to open it or leave it. Opening shows you a random card to take or leave, plays an invasion clip, or sometimes both (the card first, then the invasion). Opened chests are gone for the rest of the run. Needs Cards on.</p>
+        <p class="sub-hint">After the space's video, open the chest or leave it. Inside: a card to take or leave, an invasion clip, or both. Opened chests are gone for the run. Needs Cards on.</p>
         <div class="library-top menu-row gp-row">
           <label class="toggle">
             <input type="checkbox" id="chestsEnabledInput" checked>
@@ -5536,7 +5592,7 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Merchant</p>
-        <p class="sub-hint">Land on the merchant and, after that space's video, he shows you 2 cards. Pick one and watch one extra video (a random merchant video) to get it, or leave him. Needs Cards on.</p>
+        <p class="sub-hint">After the space's video, he offers 2 cards. Pick one and watch a merchant video to get it, or leave him. Needs Cards on.</p>
         <div class="library-top menu-row gp-row">
           <label class="toggle">
             <input type="checkbox" id="merchantEnabledInput" checked>
@@ -5588,7 +5644,7 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Letters</p>
-        <p class="sub-hint">Land on a letter and, after that space's video, choose 1 of up to 3 side quests you haven't done this run. Finish it to win its reward. Needs side quest videos.</p>
+        <p class="sub-hint">After the space's video, pick 1 of up to 3 side quests you haven't done this run. Finish it to win its reward. Needs side quest videos.</p>
         <div class="library-top menu-row gp-row">
           <label class="toggle">
             <input type="checkbox" id="lettersEnabledInput" checked>
@@ -5609,7 +5665,7 @@
       </div>
       <div class="menu-sub">
         <p class="sub-title">Altars</p>
-        <p class="sub-hint">Land on an altar and, after that space's video, you can make an offering: 4 random rounds back to back, each with a 30% chance of an invasion. Finish all 4 and pick any card in the game. Needs Cards on.</p>
+        <p class="sub-hint">After the space's video, make an offering: 4 rounds back to back, each with a 30% invasion chance. Finish all 4 for any card you like. Needs Cards on.</p>
         <div class="library-top menu-row gp-row">
           <label class="toggle">
             <input type="checkbox" id="altarsEnabledInput" checked>
@@ -5641,7 +5697,8 @@
           <span class="library-coverage" id="cardPoolStatus">19 of 19 on</span>
           <button class="add-folder-btn" id="cardPoolAllBtn">Turn all on</button>
         </div>
-        <p class="sub-hint">Click a card to stop it from being offered. Type a weight under a card: 5–10 common (white glow), 3–4 rare (blue glow), 1–2 super rare (purple glow). The % is its chance to be in each 3-card pick. White cards are used once, blue cards are used once automatically, red cards stay for the run.</p>
+        <p class="sub-hint">Click a card to stop it from being offered. The weight under it sets how often it shows up; the % is its chance in each 3-card pick.<button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="cardPoolHelp" title="Weights and card colors">?</button></p>
+        <div class="sq-help" id="cardPoolHelp" hidden><p>Weights <b>5–10</b> are common (white glow), <b>3–4</b> rare (blue glow), <b>1–2</b> super rare (purple glow).</p><p>White cards are used once, blue cards are used once automatically, red cards stay for the run.</p></div>
         <div class="card-pool" id="cardPool"></div>
       </div>
     </details>
@@ -5720,7 +5777,8 @@
           <button type="button" class="add-folder-btn" id="devActivateBtn" title="Opens the object on the space you're on (ladder, chest, merchant, letter, altar, well or side quest), as if you had just landed there">Activate object</button>
         </div>
 
-        <p class="sub-hint" style="margin-top:6px">With dev mode on, click any space on the board to move there or to add and remove chests, merchants, wells and ladders. <b>Go</b> only moves you: <b>Activate object</b> then opens the object on that space. Click the item box under the board to give yourself any card or side quest reward. Every hero is open to try while dev mode is on. Nothing counts: videos aren't marked as watched or remembered for the next run, and records don't change.</p>
+        <p class="sub-hint" style="margin-top:6px">Click a space on the board to move there or to add and remove map objects. Nothing counts while dev mode is on.<button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="devHelp" title="What dev mode lets you do">?</button></p>
+        <div class="sq-help" id="devHelp" hidden><p>Click any space to move there or to add and remove chests, merchants, wells and ladders. <b>Go</b> only moves you: <b>Activate object</b> then opens the object on that space. Click the item box under the board to give yourself any card or side quest reward. Every hero is open to try.</p><p>Nothing counts: videos aren't marked as watched or remembered for the next run, and records don't change.</p></div>
       </div>
     </details>
   </div>
@@ -6092,7 +6150,7 @@ var RHLogic = (function () {
   // index.html is listed here, so a new setting can't be left out of backups by mistake.
   const BACKUP_KEYS = [
     // progress
-    'hero-unlocks', 'knight-variant', 'records', 'records-current', 'records-view',
+    'hero-unlocks', 'knight-variant', 'records', 'records-current', 'records-view', 'run-history',
     'favorite-videos', 'watched-videos', 'landed-spaces',
     // the run you're on
     'roguelike-run', 'sidequest-run', 'run-videos', 'exact-progress', 'checkpoint-position',
@@ -6108,7 +6166,7 @@ var RHLogic = (function () {
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
     // game settings
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
-    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'favorite-weight',
+    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight',
     'funscript-settings',
     'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
@@ -9984,7 +10042,7 @@ var RHLogic = (function () {
   const CLASSIC_BANDS = DEFAULT_BAND_HSL.map(hsl => hslToHex(hsl));
   // The starting colors (also what Reset colors goes back to): the "Default" preset
   const COLOR_DEFAULTS = {
-    bands: MOUNTAIN_BANDS.slice(), snow: '#f4f8fb', moon: '#f4f8fb', snowOn: true, snowFrom: 7, pixel: true, pixelIcons: false, objTint: false, bgLand: true, bgSections: true, bgImage: 'v4_6', bgDarken: 20, bgVideoDarken: 50, ladderStyle: 'wood',
+    bands: MOUNTAIN_BANDS.slice(), snow: '#f4f8fb', moon: '#f4f8fb', snowOn: true, snowFrom: 7, pixel: true, pixelIcons: false, objTint: false, bgLand: true, bgSections: true, bgSectionKeys: ['v4_6', 'b2', 'b3', 'b4'], bgImage: 'v4_6', bgDarken: 20, bgVideoDarken: 50, ladderStyle: 'wood',
     checkpoint: '#b6b6b6', finish: '#521e2b', passed: '#464545',
     quest: '#b6b6b6', questPassed: '#292929', ladder: '#683f0d', chest: '#e0a84b', merchant: '#71b86f', well: '#74a5d2',
     page: '#171716', panel: '#27211b', text: '#ececec', accent: '#872222',
@@ -10625,7 +10683,16 @@ var RHLogic = (function () {
     const bgLand = document.getElementById('bgLandInput');
     if (bgLand) bgLand.checked = colorSettings.bgLand !== false;
     const bgImageSel = document.getElementById('bgImageSelect');
-    if (bgImageSel) { bgImageSel.value = colorSettings.bgImage === 'custom' ? 'custom' : baseLandKey(); bgImageSel.disabled = colorSettings.bgLand === false; }
+    // with Background by section on, each part shows its own picture, so the Picture choice does nothing
+    const bySection = colorSettings.bgLand !== false && !!colorSettings.bgSections;
+    if (bgImageSel) {
+      bgImageSel.value = colorSettings.bgImage === 'custom' ? 'custom' : baseLandKey();
+      bgImageSel.disabled = colorSettings.bgLand === false || bySection;
+      bgImageSel.title = bySection ? 'Background by section is on: pick each part’s picture below' : 'Which version of the landscape is shown';
+    }
+    const bgCustomBtnEl = document.getElementById('bgCustomBtn');
+    if (bgCustomBtnEl) bgCustomBtnEl.disabled = bySection;
+    try { renderSectionRows(); } catch (e) { /* set up a little later during startup */ }
     const ladderStyleSel = document.getElementById('ladderStyleSelect');
     if (ladderStyleSel) ladderStyleSel.value = colorSettings.ladderStyle === 'wood' ? 'wood' : 'rope';
     const bgDarkenIn = document.getElementById('bgDarkenInput');
@@ -10668,6 +10735,7 @@ var RHLogic = (function () {
       if (typeof obj.objTint === 'boolean') d.objTint = obj.objTint;
       if (typeof obj.bgLand === 'boolean') d.bgLand = obj.bgLand;
       if (typeof obj.bgSections === 'boolean') d.bgSections = obj.bgSections;
+      if (Array.isArray(obj.bgSectionKeys)) obj.bgSectionKeys.forEach((v, i) => { const k = OLD_LAND_KEYS[v] || v; if (i < 4 && LAND_IMGS[k]) d.bgSectionKeys[i] = k; });
       if (obj.ladderStyle === 'rope' || obj.ladderStyle === 'wood') d.ladderStyle = obj.ladderStyle;
       if (typeof obj.bgDarken === 'number' && isFinite(obj.bgDarken)) d.bgDarken = Math.max(0, Math.min(90, Math.round(obj.bgDarken)));
       if (typeof obj.bgVideoDarken === 'number' && isFinite(obj.bgVideoDarken)) d.bgVideoDarken = Math.max(0, Math.min(90, Math.round(obj.bgVideoDarken)));
@@ -10939,7 +11007,11 @@ var RHLogic = (function () {
   // A part without your picture uses its built-in default (none yet: the illustrations go here), then the normal background.
   // built-in picture for each part (recolored like the landscape); null = the normal background
   const SECTION_BG_DEFAULTS = ['v4_6', 'b2', 'b3', 'b4']; // meadow (1–24), forest, rock, tower
-  const SECTION_BG_LABELS = { v4_6: 'Background 4.6', b2: 'Background 2', b3: 'Background 3', b4: 'Background 4' };
+  // the built-in pictures you can give a part, in the Picture list's order
+  const SECTION_BG_LABELS = { v4_6: 'Background 4.6', b4: 'Background 4 (tower)', b3: 'Background 3 (rock)', b2: 'Background 2 (forest)', v2_6: 'Background 2.6', v3_6: 'Background 3.6' };
+  // the built-in picture chosen for a part (1-4)
+  function sectionKey(sec) { const k = colorSettings.bgSectionKeys && colorSettings.bgSectionKeys[sec - 1]; return LAND_IMGS[k] ? k : SECTION_BG_DEFAULTS[sec - 1]; }
+  var bgSectionPickerOpen = 0; // which part's built-in pictures are showing (0 = none)
   const SECTION_NAMES = ['Meadow · spaces 1–24', 'Forest · spaces 25–49', 'Rock · spaces 50–74', 'Peak · spaces 75–100'];
   var bgSectionImgs = {};      // '1'..'4' -> picture (data URL)
   var bgSectionShown = null;   // the picture on the front layer
@@ -10952,7 +11024,7 @@ var RHLogic = (function () {
   function sectionLandKey() {
     if (!sectionBgOn()) return null;
     const sec = bgSectionOf(position);
-    return bgSectionImgs[sec] ? null : SECTION_BG_DEFAULTS[sec - 1];
+    return bgSectionImgs[sec] ? null : sectionKey(sec);
   }
   function applySectionBackground() {
     const root = document.documentElement;
@@ -10993,14 +11065,22 @@ var RHLogic = (function () {
       const sec = i + 1;
       const row = document.createElement('div');
       row.className = 'library-top menu-row bg-section-row';
-      const thumb = document.createElement('span');
-      thumb.className = 'bg-section-thumb';
+      // the picture: click it to pick one of the built-in pictures for this part
+      const thumb = document.createElement('button');
+      thumb.type = 'button';
+      thumb.className = 'bg-section-thumb' + (bgSectionPickerOpen === sec ? ' open' : '');
+      thumb.setAttribute('aria-expanded', String(bgSectionPickerOpen === sec));
+      thumb.title = 'Pick a built-in picture for ' + label;
       const url = sectionBgUrl(sec);
-      const defKey = SECTION_BG_DEFAULTS[i];
-      if (url || defKey) thumb.style.backgroundImage = 'url("' + (url || LAND_IMGS[defKey]) + '")';
+      const defKey = sectionKey(sec);
+      thumb.style.backgroundImage = 'url("' + (url || LAND_IMGS[defKey]) + '")';
+      thumb.addEventListener('click', () => {
+        bgSectionPickerOpen = bgSectionPickerOpen === sec ? 0 : sec;
+        renderSectionRows();
+      });
       const name = document.createElement('span');
       name.className = 'library-coverage bg-section-name';
-      name.textContent = label + (bgSectionImgs[sec] ? '' : defKey ? ' (' + SECTION_BG_LABELS[defKey] + ')' : ' (normal background)');
+      name.textContent = label + (bgSectionImgs[sec] ? ' (your picture)' : ' (' + SECTION_BG_LABELS[defKey] + ')');
       const pick = document.createElement('button');
       pick.type = 'button'; pick.className = 'add-folder-btn'; pick.textContent = 'Choose…';
       pick.title = 'Choose the picture for ' + label;
@@ -11016,6 +11096,40 @@ var RHLogic = (function () {
       });
       row.append(thumb, name, pick, remove);
       list.appendChild(row);
+      if (bgSectionPickerOpen !== sec) return;
+      // the built-in pictures; picking one replaces your own picture for this part
+      const picker = document.createElement('div');
+      picker.className = 'bg-section-picker';
+      picker.setAttribute('role', 'group');
+      picker.setAttribute('aria-label', 'Built-in pictures for ' + label);
+      Object.keys(SECTION_BG_LABELS).forEach(k => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        const chosen = !bgSectionImgs[sec] && k === defKey;
+        opt.className = 'bg-pick' + (chosen ? ' on' : '');
+        opt.setAttribute('aria-pressed', String(chosen));
+        opt.title = SECTION_BG_LABELS[k];
+        const pic = document.createElement('span');
+        pic.className = 'bg-pick-img';
+        pic.style.backgroundImage = 'url("' + LAND_IMGS[k] + '")';
+        const cap = document.createElement('span');
+        cap.className = 'bg-pick-name';
+        cap.textContent = SECTION_BG_LABELS[k].replace('Background ', '');
+        opt.append(pic, cap);
+        opt.addEventListener('click', () => {
+          const keys = SECTION_BG_DEFAULTS.map((d, j) => sectionKey(j + 1));
+          keys[sec - 1] = k;
+          colorSettings.bgSectionKeys = keys;
+          if (bgSectionImgs[sec]) { delete bgSectionImgs[sec]; saveSetting('bg-section-images', JSON.stringify(bgSectionImgs)); }
+          colorSettings.bgSections = true; // picking a picture switches it on
+          colorSettings.bgLand = true;
+          bgSectionPickerOpen = 0;
+          saveColors();
+          applyColors(); // also redraws these rows
+        });
+        picker.appendChild(opt);
+      });
+      list.appendChild(picker);
     });
   }
   document.getElementById('bgSectionInput').addEventListener('change', async (e) => {
@@ -11447,6 +11561,7 @@ var RHLogic = (function () {
 
   function updateBoardHighlight() {
     requestAnimationFrame(() => placeKnight(knightAt !== null));
+    try { noteRunPosition(); } catch (e) { /* at startup */ } // the run history's furthest space
     try { checkReachUnlocks(); } catch (e) { /* at startup */ }
     refreshCheckpointTiles(); // tilted: the checkpoints move with the route
     try { updateRandomVideoCoverage(); } catch (e) { /* at startup */ } // checkpoints can raise the invasion chance
@@ -11562,6 +11677,21 @@ var RHLogic = (function () {
     noRepeatLastRun = e.target.checked;
     saveSetting('no-repeat-last-run', JSON.stringify({ enabled: noRepeatLastRun }));
   });
+  // ---- Never played first: a space's videos you've never watched come before the ones you have ----
+  let neverPlayedFirst = false;
+  function neverPlayedOnly(candidates) {
+    if (!neverPlayedFirst) return candidates;
+    const fresh = candidates.filter(c => c.file && !isWatched(c.file));
+    return fresh.length ? fresh : candidates; // none left for this space: all of them again
+  }
+  (async () => {
+    try { const v = await loadSetting('never-played-first'); if (v) { const o = JSON.parse(v); if (typeof o.enabled === 'boolean') neverPlayedFirst = o.enabled; } } catch (e) { /* default off */ }
+    document.getElementById('neverPlayedFirstInput').checked = neverPlayedFirst;
+  })();
+  document.getElementById('neverPlayedFirstInput').addEventListener('change', (e) => {
+    neverPlayedFirst = e.target.checked;
+    saveSetting('never-played-first', JSON.stringify({ enabled: neverPlayedFirst }));
+  });
 
   function showVideoFor(n, retry) {
     if (!retry) turnVideos++; // Second Wind: each video in this turn ("Try another video" isn't a new one)
@@ -11569,6 +11699,7 @@ var RHLogic = (function () {
     let candidates = spaceLib(n);
     if (candidates && candidates.length && !isCheckpointSpace(n)) candidates = withoutLastRun(candidates);
     if (candidates && candidates.length) candidates = withoutBadVideos(candidates);
+    if (candidates && candidates.length) candidates = neverPlayedOnly(candidates);
     if (candidates && candidates.length) candidates = RHLogic.favoriteWeighted(candidates, c => isFavorite(c.file), RHLogic.FAV_STEPS[favWeightStep]);
     if (currentObjectUrl) {
       URL.revokeObjectURL(currentObjectUrl);
@@ -11602,6 +11733,7 @@ var RHLogic = (function () {
     currentMainLabel = label;
     setFavTarget(file);
     markWatched(file);
+    recordVideoPlayed();
     if (!isCheckpointSpace(n)) noteRunVideo(file);
     isPlayingMainVideo = !isCheckpointSpace(n);
     invasionTriggerTime = null;
@@ -11643,6 +11775,7 @@ var RHLogic = (function () {
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(invasionFile);
     videoEl.src = currentObjectUrl;
+    recordVideoPlayed();
     levelNewVideo(invasionFile);
     videoEl.playbackRate = 1;
     videoEl.play().catch(() => { /* autoplay may be blocked; user can press play */ });
@@ -13271,18 +13404,117 @@ var RHLogic = (function () {
     window.dispatchEvent(new Event('resize')); // knight, ladders, markers and the side panel follow
     return px;
   }
-  boardWidthInput.addEventListener('input', () => applyBoardWidth(boardWidthInput.value));
+  // The menu, board and Game settings sit in one centered row, so a bigger board would push the menu
+  // (and the slider under your mouse) sideways. While you change the size the menu stays put and the
+  // board grows to its right (a board too wide to fit beside it goes below it for now); once the mouse
+  // leaves the menu, the row is centered again.
+  const gameLayoutEl = document.querySelector('.game-layout');
+  const menuEl = document.getElementById('library');
+  let menuPinned = false, boardWidthDragging = false;
+  function pinMenu() {
+    if (menuPinned || !gameLayoutEl || !menuEl.classList.contains('open') || getComputedStyle(menuEl).display === 'none') return;
+    const left = menuEl.getBoundingClientRect().left - gameLayoutEl.getBoundingClientRect().left - (parseFloat(getComputedStyle(gameLayoutEl).paddingLeft) || 0);
+    menuPinned = true;
+    gameLayoutEl.style.justifyContent = 'flex-start';
+    menuEl.style.marginLeft = Math.max(0, left) + 'px';
+  }
+  function unpinMenu() {
+    if (!menuPinned || boardWidthDragging || menuEl.matches(':hover')) return;
+    menuPinned = false;
+    gameLayoutEl.style.justifyContent = '';
+    menuEl.style.marginLeft = '';
+    window.dispatchEvent(new Event('resize'));
+  }
+  boardWidthInput.addEventListener('pointerdown', () => { pinMenu(); boardWidthDragging = true; });
+  window.addEventListener('pointerup', () => { if (boardWidthDragging) { boardWidthDragging = false; unpinMenu(); } });
+  window.addEventListener('pointercancel', () => { if (boardWidthDragging) { boardWidthDragging = false; unpinMenu(); } });
+  menuEl.addEventListener('mouseleave', () => setTimeout(unpinMenu, 0));
+  menuEl.addEventListener('focusout', () => setTimeout(() => { if (!menuEl.contains(document.activeElement)) unpinMenu(); }, 0));
+  boardWidthInput.addEventListener('input', () => { pinMenu(); applyBoardWidth(boardWidthInput.value); });
   // or type the size: applied while typing once it's in range, and on Enter / leaving the box
   const boardWidthNumInput = document.getElementById('boardWidthNumInput');
   boardWidthNumInput.addEventListener('input', () => {
     const v = Number(boardWidthNumInput.value);
-    if (v >= 300 && v <= 1000) applyBoardWidth(v);
+    if (v >= 300 && v <= 1000) { pinMenu(); applyBoardWidth(v); }
   });
-  boardWidthNumInput.addEventListener('change', () => saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(boardWidthNumInput.value) })));
-  document.getElementById('boardWidthResetBtn').addEventListener('click', () => saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(460) })));
+  boardWidthNumInput.addEventListener('change', () => { pinMenu(); saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(boardWidthNumInput.value) })); });
+  document.getElementById('boardWidthResetBtn').addEventListener('click', () => { pinMenu(); saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(460) })); });
   boardWidthInput.addEventListener('change', () => saveSetting('board-width-px', JSON.stringify({ px: applyBoardWidth(boardWidthInput.value) })));
   (async () => {
     try { const v = await loadSetting('board-width-px'); if (v) { const o = JSON.parse(v); if (typeof o.px === 'number') applyBoardWidth(o.px); } } catch (e) { /* default 460 */ }
+  })();
+
+  // ---- Settings search (top of the menu): only the settings that match stay, their sections open ----
+  (function setupMenuSearch() {
+    const input = document.getElementById('menuSearchInput');
+    const status = document.getElementById('menuSearchStatus');
+    const lib = document.getElementById('library');
+    if (!input || !lib) return;
+    const BLOCK = '.menu-sub, .color-group';
+    const HIT = 'label, .sub-title, .vid-group-name, .color-group-title, .menu-title, button';
+    let savedOpen = null; // which parts were open before searching, put back when the search is cleared
+    const norm = s => (s || '').toLowerCase().replace(/\s+/g, ' ');
+    const textOf = el => norm(el.textContent + ' ' + (el.title || '') + ' ' + Array.from(el.querySelectorAll('[title]')).map(x => x.title).join(' '));
+    const matches = (el, words) => { const t = textOf(el); return words.every(w => t.includes(w)); };
+    // a section's settings: its .menu-sub / .color-group blocks; a wrapper holding blocks (like Main videos)
+    // shows when one of its blocks does, along with its own heading
+    function partsOf(section) {
+      const blocks = [], wrappers = [], heads = [];
+      (function walk(el, inWrapper) {
+        for (const c of el.children) {
+          if (c.tagName === 'SUMMARY') continue;
+          if (c.matches(BLOCK)) blocks.push(c);
+          else if (c.querySelector(BLOCK)) { wrappers.push(c); walk(c, true); }
+          else if (inWrapper) heads.push(c);
+          else blocks.push(c);
+        }
+      })(section, false);
+      return { blocks, wrappers, heads };
+    }
+    function reset() {
+      lib.querySelectorAll('.search-miss').forEach(e => e.classList.remove('search-miss'));
+      lib.querySelectorAll('.search-hit').forEach(e => e.classList.remove('search-hit'));
+    }
+    function run() {
+      const words = norm(input.value).trim().split(' ').filter(Boolean);
+      reset();
+      if (!words.length) {
+        lib.classList.remove('searching');
+        if (savedOpen) { savedOpen.forEach((open, d) => { d.open = open; }); savedOpen = null; }
+        status.textContent = '';
+        return;
+      }
+      if (!savedOpen) { savedOpen = new Map(); lib.querySelectorAll('details').forEach(d => savedOpen.set(d, d.open)); }
+      lib.classList.add('searching');
+      let shown = 0;
+      lib.querySelectorAll(':scope > details.menu-section').forEach(sec => {
+        const sum = sec.querySelector(':scope > summary');
+        const whole = !!sum && matches(sum, words); // the section's own name matches: all of it shows
+        const { blocks, wrappers, heads } = partsOf(sec);
+        let any = whole;
+        blocks.forEach(b => {
+          const hit = whole || matches(b, words);
+          if (!hit) { b.classList.add('search-miss'); return; }
+          any = true; shown++;
+          if (b.tagName === 'DETAILS') b.open = true;
+          b.querySelectorAll('details').forEach(d => { if (matches(d, words)) d.open = true; });
+        });
+        wrappers.slice().reverse().forEach(w => { if (!w.querySelector(BLOCK + ':not(.search-miss)')) w.classList.add('search-miss'); });
+        heads.forEach(h => { const w = h.parentElement; if (w && w.classList.contains('search-miss')) h.classList.add('search-miss'); });
+        if (!any) { sec.classList.add('search-miss'); return; }
+        sec.open = true;
+        sec.querySelectorAll(HIT).forEach(el => {
+          if (el.closest('.search-miss') || !words.every(w => norm(el.textContent + ' ' + (el.title || '')).includes(w))) return;
+          if (el.matches('label') && el.querySelector('.sub-title, .menu-title')) return;
+          el.classList.add('search-hit');
+        });
+      });
+      status.textContent = shown ? '' : 'No settings match \u201c' + input.value.trim() + '\u201d';
+    }
+    let t = null;
+    input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; run(); } });
+    input.addEventListener('search', run); // the little x in the box
   })();
 
   // ---- Checkpoints: remember progress in steps of 25 ----
@@ -13700,6 +13932,7 @@ var RHLogic = (function () {
   let rollWhenWaitEnds = false; // a pop-up's wait ran out: roll right away, even with auto roll off
   function finishCooldown(skipAutoRoll) {
     waitingForRoll = false;
+    musicBuildUp(0);
     waitInvadeAt = null;
     busy = false;
     rollBtn.disabled = false;
@@ -13750,9 +13983,11 @@ var RHLogic = (function () {
     rollBtn.textContent = 'Wait ' + cooldownLeft + 's';
     liveRegion.textContent = 'Next roll available in ' + cooldownLeft + ' seconds.';
     countdownTick(cooldownLeft);
+    musicBuildUp(cooldownLeft);
     cooldownTimer = setInterval(() => {
       cooldownLeft--;
       countdownTick(cooldownLeft);
+      musicBuildUp(cooldownLeft);
       if (waitInvadeAt !== null && cooldownLeft > 0 && cooldownLeft <= waitInvadeAt && startWaitInvasion()) return;
       if (cooldownLeft <= 0) {
         clearInterval(cooldownTimer);
@@ -13763,11 +13998,12 @@ var RHLogic = (function () {
     }, 1000);
   }
   // pause the wait (Monkey's Paw pop-up open) and pick it back up where it was
-  function pauseCooldown() { clearInterval(cooldownTimer); cooldownTimer = null; hideWaitTip(); }
+  function pauseCooldown() { clearInterval(cooldownTimer); cooldownTimer = null; hideWaitTip(); musicBuildUp(0); }
   // end the wait early without rolling (Wings used during the wait: its flight is the next turn)
   function cancelWaitBetweenRolls() {
     if (!waitingForRoll) return;
     hideWaitTip();
+    musicBuildUp(0);
     waitInvadeAt = null;
     clearInterval(cooldownTimer);
     cooldownTimer = null;
@@ -13873,11 +14109,11 @@ var RHLogic = (function () {
     // checkpoint cards come first: reaching a checkpoint and landing on a chest (or merchant, letter...)
     // shows the card draw, then that space's pop-up
     if (position !== 100 && !draftOpen && queueMilestoneDrafts()) { backToBoard(); openNextDraft(completeTurn); return; }
-    if (!chestHandledThisTurn && maybeOfferChest()) return; // the chest screen calls completeTurn() again
-    if (!merchantHandledThisTurn && maybeOfferMerchant()) return; // so does the merchant
-    if (!letterHandledThisTurn && maybeOfferLetter()) return;     // a letter: pick a side quest
-    if (!altarHandledThisTurn && maybeOfferAltar()) return;       // an altar: 4 rounds for any card
-    if (!wellHandledThisTurn && maybeOfferWell()) return;         // and the well
+    if (!chestHandledThisTurn && maybeOfferChest()) { playObjectSound('chest'); return; } // the chest screen calls completeTurn() again
+    if (!merchantHandledThisTurn && maybeOfferMerchant()) { playObjectSound('merchant'); return; } // so does the merchant
+    if (!letterHandledThisTurn && maybeOfferLetter()) { playObjectSound('letter'); return; }     // a letter: pick a side quest
+    if (!altarHandledThisTurn && maybeOfferAltar()) { playObjectSound('altar'); return; }       // an altar: 4 rounds for any card
+    if (!wellHandledThisTurn && maybeOfferWell()) { playObjectSound('well'); return; }         // and the well
     activeCues = null;
     lastCueText = null;
     hideSubtitleCard();
@@ -13896,6 +14132,7 @@ var RHLogic = (function () {
   let winChoiceTimer = null;
   function winRun() {
     unlockHero('royal');
+    if (!devMode) { current.wins = (current.wins || 0) + 1; noteRunPosition(); saveRecordsSoon(); } // for the run history
     triggerWinAnimation();
     liveRegion.textContent = 'You win! Space 100 reached.';
     exitFullscreenIfActive();
@@ -13956,6 +14193,7 @@ var RHLogic = (function () {
   }
   // New run: everything starts over (what winning always did before)
   function startNewRunAfterWin() {
+    noteRunEnd('won');
     coolInvasions();
     resetGoodRolls();
     liveRegion.textContent = 'A new run: back to the beginning.';
@@ -14336,7 +14574,7 @@ var RHLogic = (function () {
   });
 
   // ---- Sound settings (cog menu > Sound) ----
-  const soundSettings = { master: 100, video: 100, effects: 100, music: 25, dice: true, cards: true, items: true, checkpoint: true, countdown: true, alarm: true, splat: true, normalize: true, musicOn: true };
+  const soundSettings = { master: 100, video: 100, effects: 100, music: 25, dice: true, cards: true, items: true, checkpoint: true, countdown: true, alarm: true, splat: true, normalize: true, musicOn: true, musicBuild: true, objects: true };
   function effectsGain() { return (soundSettings.master / 100) * (soundSettings.effects / 100); }
   let videoLevel = null; // the video's sound path once volume leveling is on (see "Video volume leveling")
   function applyVideoVolume() {
@@ -14371,14 +14609,16 @@ var RHLogic = (function () {
     countdown: document.getElementById('soundCountdownInput'),
     alarm: document.getElementById('soundAlarmInput'),
     splat: document.getElementById('soundSplatInput'),
-    normalize: document.getElementById('soundNormalizeInput')
+    normalize: document.getElementById('soundNormalizeInput'),
+    musicBuild: document.getElementById('soundMusicBuildInput'),
+    objects: document.getElementById('soundObjectsInput')
   };
   function renderSoundSettings() {
     ['master', 'video', 'effects', 'music'].forEach(k => {
       soundInputs[k].value = soundSettings[k];
       document.getElementById('sound' + k[0].toUpperCase() + k.slice(1) + 'Val').textContent = soundSettings[k] + '%';
     });
-    ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn'].forEach(k => { soundInputs[k].checked = soundSettings[k]; });
+    ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn', 'musicBuild', 'objects'].forEach(k => { soundInputs[k].checked = soundSettings[k]; });
     // the slider on the video player mirrors Sound → Videos
     const vv = document.getElementById('videoVolumeInput');
     if (vv && document.activeElement !== vv) vv.value = soundSettings.video;
@@ -14409,7 +14649,7 @@ var RHLogic = (function () {
       const n = Number(obj[k]);
       if (obj[k] !== undefined && isFinite(n)) soundSettings[k] = Math.max(0, Math.min(100, Math.round(n)));
     });
-    ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn'].forEach(k => { if (typeof obj[k] === 'boolean') soundSettings[k] = obj[k]; });
+    ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn', 'musicBuild', 'objects'].forEach(k => { if (typeof obj[k] === 'boolean') soundSettings[k] = obj[k]; });
     renderSoundSettings();
   }
   function saveSoundSettings() { saveSetting('sound-settings', JSON.stringify(soundSettings)); }
@@ -14420,8 +14660,8 @@ var RHLogic = (function () {
     });
     soundInputs[k].addEventListener('change', saveSoundSettings);
   });
-  ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn'].forEach(k => {
-    soundInputs[k].addEventListener('change', () => { soundSettings[k] = soundInputs[k].checked; saveSoundSettings(); if (k === 'musicOn') musicUpdate(); });
+  ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn', 'musicBuild', 'objects'].forEach(k => {
+    soundInputs[k].addEventListener('change', () => { soundSettings[k] = soundInputs[k].checked; saveSoundSettings(); if (k === 'musicOn') musicUpdate(); if (k === 'musicBuild' && !soundSettings.musicBuild) musicBuildUp(0); });
   });
 
   // ---- Video volume leveling ----
@@ -14958,13 +15198,15 @@ var RHLogic = (function () {
   const MUSIC_BUILT = MUSIC_SONGS.map(musicBuild);
   const music = {
     playing: false, session: null, timer: null, songAt: 0, songStart: 0, idx: 0, pulse: null,
-    audio: null, list: [], pos: 0, fadeTimer: null, unlocked: false
+    audio: null, list: [], pos: 0, fadeTimer: null, unlocked: false,
+    rate: 1, duck: 1 // faster and quieter at the end of the wait between rolls (musicBuildUp)
   };
   let musicSource = 'chiptune';
   let musicFolder = null; // { name, handle?, needsReconnect? }
   let musicFiles = [];
   const MUSIC_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;
   const musicVolume = () => Math.max(0, Math.min(1, (soundSettings.master / 100) * (soundSettings.music / 100)));
+  const musicLevel = () => musicVolume() * (music.duck || 1); // what it plays at right now
   const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
   function musicPulseWave(ctx) { // a 25% pulse: the reedy flute of old consoles
     if (music.pulse) return music.pulse;
@@ -15020,14 +15262,15 @@ var RHLogic = (function () {
     if (zoneTune() !== music.idx) { chipStop(); music.playing = chipStart(); return; } // a new zone: its tune (a crossfade)
     const ahead = ctx.currentTime + 0.25;
     let b = MUSIC_BUILT[music.idx];
+    const st = b.song.step / (music.rate || 1); // seconds per step at the current speed
     while (true) {
       if (music.songAt >= b.ev.length) { // the end of the song: once more, or the next one
-        music.songStart += b.total * b.song.step; // the zone's tune again
+        music.songStart += b.total * st; // the zone's tune again
         music.songAt = 0;
       }
-      const e = b.ev[music.songAt], t = music.songStart + e.step * b.song.step;
+      const e = b.ev[music.songAt], t = music.songStart + e.step * st;
       if (t > ahead) break;
-      if (t >= ctx.currentTime - 0.02) musicNote(ctx, ses, e, Math.max(t, ctx.currentTime), b.song.step);
+      if (t >= ctx.currentTime - 0.02) musicNote(ctx, ses, e, Math.max(t, ctx.currentTime), st);
       music.songAt++;
     }
   }
@@ -15040,7 +15283,7 @@ var RHLogic = (function () {
     }
     const ses = ctx.createGain();
     ses.gain.setValueAtTime(0, ctx.currentTime);
-    ses.gain.linearRampToValueAtTime(musicVolume(), ctx.currentTime + 1.2);
+    ses.gain.linearRampToValueAtTime(musicLevel(), ctx.currentTime + 1.2);
     ses.connect(ctx.destination);
     music.session = ses;
     music.idx = zoneTune();
@@ -15111,7 +15354,7 @@ var RHLogic = (function () {
     const a = customAudio();
     if (!music.list.length || !a.getAttribute('src')) { shuffleMusic(); customLoad(music.list[0]); }
     a.volume = 0;
-    a.play().then(() => customFade(musicVolume())).catch(() => { /* waits for a click */ });
+    a.play().then(() => customFade(musicLevel())).catch(() => { /* waits for a click */ });
     showMusicNow();
     return true;
   }
@@ -15135,10 +15378,29 @@ var RHLogic = (function () {
       chipStop(); customStop();
     } else if (music.playing) { // already playing: follow the volume
       const ctx = sfxCtx();
-      if (music.session && ctx) music.session.gain.setTargetAtTime(musicVolume(), ctx.currentTime, 0.05);
-      if (music.audio && !music.audio.paused && !music.fadeTimer) music.audio.volume = musicVolume();
+      if (music.session && ctx) music.session.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 0.05);
+      if (music.audio && !music.audio.paused && !music.fadeTimer) music.audio.volume = musicLevel();
     }
     showMusicNow();
+  }
+  // The end of the wait between rolls: over its last 5 seconds the music speeds up (to 1.25x) and gets
+  // a little quieter, so the countdown beeps come through, until you roll. left: seconds left (0: back to normal)
+  const MUSIC_BUILD_SECS = 5;
+  function musicBuildUp(left) {
+    const k = soundSettings.musicBuild && left > 0 && left <= MUSIC_BUILD_SECS ? (MUSIC_BUILD_SECS + 1 - left) / MUSIC_BUILD_SECS : 0;
+    const rate = 1 + 0.25 * k, duck = 1 - 0.4 * k;
+    if (rate === music.rate && duck === music.duck) return;
+    const ctx = sfxCtx();
+    if (ctx && music.session && rate !== music.rate) { // the tune carries on from the same note, at the new speed
+      const now = ctx.currentTime;
+      music.songStart = now - (now - music.songStart) * music.rate / rate;
+    }
+    music.rate = rate; music.duck = duck;
+    if (ctx && music.session) music.session.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 0.25);
+    if (music.audio) {
+      try { music.audio.defaultPlaybackRate = rate; music.audio.playbackRate = rate; } catch (e) { /* fine */ }
+      if (!music.audio.paused && !music.fadeTimer) music.audio.volume = musicLevel();
+    }
   }
   // switching between the chiptune and your music while it plays
   function musicRestart(force) {
@@ -15415,6 +15677,7 @@ var RHLogic = (function () {
     else if (which === 'checkpoint') playCheckpointSound();
     else if (which === 'splat') playSplatSound();
     else if (which === 'countdown') { playCountdownBeep(3); setTimeout(() => playCountdownBeep(2), 1000); setTimeout(() => playCountdownBeep(1), 2000); }
+    else if (which === 'objects') ['chest', 'merchant', 'letter', 'altar', 'well'].forEach((k, i) => setTimeout(() => playObjectSound(k), i * 1700));
     else {
       if (soundTestAlarm && soundTestAlarm.stop) { try { soundTestAlarm.stop(); } catch (e) {} }
       soundTestAlarm = startAlarmSound(2.4);
@@ -15566,6 +15829,105 @@ var RHLogic = (function () {
     const t = ctx.currentTime + 0.01;
     if (n <= 1) { arcadeNote(ctx, t, 988, 0.16, 0.12); }
     else arcadeNote(ctx, t, 659, 0.09, 0.1);
+  }
+  // Landing on a map object: a sound of its own for each one, as its pop-up opens
+  function sfxTone(ctx, at, freq, len, vol, type, toFreq) { // a soft tone that fades away
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, at);
+    if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, at + len * 0.7);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g).connect(sfxOut(ctx));
+    o.start(at); o.stop(at + len + 0.03);
+  }
+  // Tearing paper, made fresh each time: a few small crackles, then a long, grainy rip that flutters
+  // as the fibres give way, swells at the end and stops dead
+  function playPaperRip(ctx, at) {
+    const sr = ctx.sampleRate, dur = 1.12, n = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    // loudness over time (seconds, level)
+    const env = [[0, 0], [0.12, 0], [0.15, 0.3], [0.23, 0.85], [0.25, 1], [0.31, 0.75], [0.34, 1], [0.37, 0.45],
+      [0.51, 0.75], [0.56, 0.5], [0.62, 0.72], [0.86, 0.58], [0.94, 0.68], [1.01, 0.95], [1.06, 0.85], [1.09, 0.45], [1.1, 0]];
+    let k = 0, flutter = 1, target = 1, nextFlip = 0, snap = 0;
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      while (k < env.length - 2 && s > env[k + 1][0]) k++;
+      const [t0, v0] = env[k], [t1, v1] = env[k + 1];
+      const e = s > t1 ? 0 : v0 + (v1 - v0) * Math.max(0, (s - t0) / (t1 - t0));
+      if (i >= nextFlip) { target = 0.3 + Math.random() * 0.95; nextFlip = i + Math.floor(sr * (0.004 + Math.random() * 0.014)); }
+      flutter += (target - flutter) * 0.004;
+      if (Math.random() < 260 / sr) snap = 1.5 + Math.random() * 3; // a fibre snapping
+      snap *= 0.993;
+      d[i] = (Math.random() * 2 - 1) * e * (flutter + snap);
+    }
+    for (let c = 0; c < 5; c++) { // small crackles before the tear starts
+      const p = Math.floor(sr * (0.02 + Math.random() * 0.1)), len = Math.floor(sr * 0.002);
+      for (let j = 0; j < len && p + j < n; j++) d[p + j] += (Math.random() * 2 - 1) * 0.35 * (1 - j / len);
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420; hp.Q.value = 0.7;
+    const lo = ctx.createBiquadFilter(); lo.type = 'peaking'; lo.frequency.value = 1000; lo.Q.value = 0.9; lo.gain.value = 5;
+    const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 3800; pk.Q.value = 0.9; pk.gain.value = 3;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.5;
+    const g = ctx.createGain(); g.gain.value = 0.044;
+    src.connect(hp).connect(lo).connect(pk).connect(lp).connect(g).connect(sfxOut(ctx));
+    src.start(at);
+  }
+  // The chest's creak: a short recording, decoded once the first time a chest opens
+  const CHEST_CREAK_MP3 = 'data:audio/mpeg;base64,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jYDszIDMAITFCEw4//tSxAsACnx1QHW3gAHKjuZDO6AARMGKDMDlCcYGClslKCIMWU3cs8AigfUUVRzF6GEao/VKcJwkAOdaXsLlC1e1WXCsioarYLWlVxZTN0b+8XRsEdxkwOZiydIiLIymgwSE4wdHIwdGIxIDwyCE8xbCo1cMQwqAYrBow+CkwoAQx4HsxjFcHShkEr4IAnYrHWKGLNlpy0yGBixSpKQ8yIsA1cq5dN0GQyUQgSgsULjRAiwXDF7su7j/tOTohz/NYQL+L9oqMSVDX5EFHplAIar/+1LEBYALoHVGGbyAAYEOqTc08ACbBm2EchxbWDS0004M1hAM8mnQpjogn0l9gFQQxxAJyZ75rDjgzJwdoaNoiCA6pbESla/7OgcoVQ0BqVgwS1lXKPr9Nay8yC3ivf8reS9/00ozABJsZTSak2wAAAAAAANE0PeIImxhVKihuQJpCYUJgJeTejCphJYFBoOhCIAYAAAnAiGNYaJew4hC0qJYnR9oaUZ5DoG6dkrAXQlwqzlNDQyRqoYh4nHPD80TTKX8Z59PagAIIAADSvk7lP/7UsQEgAuMczi5vAABcQ6nwzeQAIMEJDryA0IVFooyVIMIC2rBh0ENRgICNEDWAsQxIwcLBQYWQLILwUHJ5CIDcX9RhHnJKRsbgNQfFUMAPxRrvoXJg1s67wUeNUi5KT/apHqL/Lv0BmZCFqU3xrCzIbeBNaNlTA0RMwgTUSsx8vM3ODI4QxoZLJLndeBzUMN9owHoLMAdHYN5Nd0vAhCW9CLURn+cICCIYqxCQRiCvZJ1GnG+SyYxyHdgfn0mTnf92kkVAwADBmE0SyB5OaPC//tSxAYDykRrLF23gAk9DaQBvLy4CY2bQPmAKJgZgYGPBSXIlgDFJQVqHBw8n0zJB8mocwJoOILWGCF6dAcy6Q45i7LLAqzgYU0lky5K0+XXXCeoVsx/OUSxsxlD6flvgptLhGKhBp6UeI5rcmpuZnp9Sg7EeCLhlqQU2nkXHCoC6y5qukw0B6sSt7xrlbCtUUDA0U6b6iQ5DZjtJ6WcqjllHa4qXptxgQ9qBrR88C1aJg0MWpTBBhJwdnbgdNB36HnUcch0yHcD3tJXMhKTCZ3/+1LEEwPKaG0ODOHtSAAANIAAAAQ6xeUyBAATM0xgTCROTqf5r0TWFVKsMmMkMmFCnRWFRNLYiHFyJ0ZUeRDlFPFqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==';
+  let chestCreakBuf = null, chestCreakLoading = null;
+  function loadChestCreak(ctx) {
+    if (!chestCreakLoading) {
+      const bin = atob(CHEST_CREAK_MP3.slice(CHEST_CREAK_MP3.indexOf(',') + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      chestCreakLoading = ctx.decodeAudioData(bytes.buffer).then(b => (chestCreakBuf = b)).catch(() => null);
+    }
+    return chestCreakLoading;
+  }
+  function playObjectSound(kind) {
+    if (!soundSettings.objects) return;
+    const ctx = sfxCtx(); if (!ctx) return;
+    const t = ctx.currentTime + 0.02;
+    if (kind === 'chest') { // the lid creaks open, then coins
+      const play = (buf) => {
+        const at = ctx.currentTime + 0.02;
+        let coinsAt = at + 0.3;
+        if (buf) {
+          const src = ctx.createBufferSource(), g = ctx.createGain();
+          src.buffer = buf; g.gain.value = 0.35;
+          src.connect(g).connect(sfxOut(ctx)); src.start(at);
+          coinsAt = at + buf.duration - 0.06;
+        }
+        [[0, 2093], [0.08, 2637], [0.14, 2349], [0.24, 3136], [0.31, 2794]].forEach(([d, f]) => {
+          sfxTone(ctx, coinsAt + d, f, 0.26, 0.11, 'triangle');
+          sfxTick(ctx, coinsAt + d, { freq: 6500, q: 3, len: 0.03, vol: 0.12 });
+        });
+      };
+      if (chestCreakBuf) play(chestCreakBuf); else loadChestCreak(ctx).then(play);
+    } else if (kind === 'merchant') { // the shop bell: ding-ding
+      [[0, 1568], [0.16, 1319]].forEach(([d, f]) => {
+        sfxTone(ctx, t + d, f, 0.9, 0.12);
+        sfxTone(ctx, t + d, f * 2.76, 0.35, 0.034);
+        sfxTone(ctx, t + d, f * 5.4, 0.15, 0.016);
+      });
+    } else if (kind === 'letter') { // tearing open the letter
+      playPaperRip(ctx, t);
+    } else if (kind === 'altar') { // a low, holy chord that swells and fades, and a shimmer on top
+      [220, 277.18, 329.63, 440].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.077, t + 0.5);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+        o.connect(g).connect(sfxOut(ctx)); o.start(t); o.stop(t + 1.85);
+      });
+      sfxTone(ctx, t + 0.35, 1760, 1.0, 0.03);
+    } else if (kind === 'well') { // a drop falling into deep water, and its echo
+      [[0, 0.42], [0.32, 0.155], [0.58, 0.058]].forEach(([d, v]) => sfxTone(ctx, t + d, 380, 0.16, v, 'sine', 1100));
+    }
   }
   // I lost: a wet slap, a squelch, then a few drips
   function playSplatSound() {
@@ -15974,15 +16336,16 @@ var RHLogic = (function () {
 
   // ======================================================================
   // ---- Records: most rolls between two checkpoints, most rolls in a run,
-  // most video time in a run. Kept in this browser. ----
+  // most videos and most video time in a run. Kept in this browser. ----
   // ======================================================================
   const RECORD_DEFS = [
     { key: 'segRolls', label: 'Between Checkpoints', tip: 'Most rolls between two checkpoints', fmt: n => String(n), toast: n => n + ' rolls between checkpoints' },
     { key: 'runRolls', label: 'Longest Run', tip: 'Most rolls in one run (checkpoints don\'t end a run)', fmt: n => String(n), toast: n => 'Longest Run, ' + n + ' rolls' },
+    { key: 'runVideos', label: 'Videos Watched', tip: 'Most videos played in one run: space videos, invasions, side quests, merchants and rewards (a roll with no video adds nothing)', fmt: n => String(n), toast: n => 'Videos Watched, ' + n + ' in a run' },
     { key: 'runVideo', label: 'Watch Time', tip: 'Most time spent watching videos in one run', fmt: s => fmtDuration(s), toast: s => 'Watch Time, ' + fmtDuration(s) + ' of video in a run' }
   ];
-  let records = { segRolls: 0, runRolls: 0, runVideo: 0, dates: {} };
-  let current = { segRolls: 0, runRolls: 0, runVideo: 0 };
+  let records = { segRolls: 0, runRolls: 0, runVideos: 0, runVideo: 0, dates: {} };
+  let current = { segRolls: 0, runRolls: 0, runVideos: 0, runVideo: 0 };
   let recordToastShown = {}; // one "new record" message per record per run
   let recordsSaveTimer = null;
   function fmtDuration(sec) {
@@ -16015,6 +16378,11 @@ var RHLogic = (function () {
   }
   function recordRoll() {
     if (devMode) return; // dev mode doesn't count towards records
+    if (!current.runRolls) { // a run's first roll: where and when it starts (for the run history)
+      current.runStart = Date.now();
+      current.startPos = runSpaceNow();
+      current.maxPos = Math.max(current.maxPos || 0, current.startPos);
+    }
     current.segRolls++;
     current.runRolls++;
     checkRecord('segRolls');
@@ -16026,9 +16394,16 @@ var RHLogic = (function () {
     current.runRolls = Math.max(0, current.runRolls - 1);
     saveRecordsSoon();
   }
+  // one more video started in this run (not the video picking up again after an invasion, nor a modifier's intro clip)
+  function recordVideoPlayed() {
+    if (devMode) return;
+    current.runVideos = (current.runVideos || 0) + 1;
+    checkRecord('runVideos');
+  }
   function recordCheckpoint() { current.segRolls = 0; recordToastShown.segRolls = false; saveRecordsSoon(); renderRecords(); }
   function recordRunEnd() {
-    current = { segRolls: 0, runRolls: 0, runVideo: 0 };
+    logRun();
+    current = { segRolls: 0, runRolls: 0, runVideos: 0, runVideo: 0 };
     recordToastShown = {};
     saveRecordsSoon();
     renderRecords();
@@ -16045,14 +16420,14 @@ var RHLogic = (function () {
   });
   ['seeking', 'emptied', 'loadstart'].forEach(ev => videoEl.addEventListener(ev, () => { lastVideoT = null; }));
   // What's shown under the board (Game settings → Records). Watch Time starts hidden.
-  let recordsView = { show: true, segRolls: true, runRolls: true, runVideo: false };
+  let recordsView = { show: true, segRolls: true, runRolls: true, runVideos: true, runVideo: false };
   function renderRecords() {
     const grid = document.getElementById('recordsGrid');
     if (!grid) return;
     grid.innerHTML = '';
     const shown = RECORD_DEFS.filter(d => recordsView[d.key]);
     document.getElementById('recordsPanel').hidden = !recordsView.show || !shown.length;
-    grid.style.gridTemplateColumns = 'repeat(' + Math.max(1, shown.length) + ', minmax(0, 1fr))';
+    grid.style.gridTemplateColumns = 'repeat(' + Math.max(1, shown.length) + ', minmax(min-content, 1fr))'; // a column is never narrower than its longest word
     shown.forEach(d => {
       const box = document.createElement('div');
       box.className = 'rec';
@@ -16080,16 +16455,94 @@ var RHLogic = (function () {
     syncRecordsView();
   }));
   (async function loadRecordsView() {
-    try { const v = await loadSetting('records-view'); if (v) { const o = JSON.parse(v); ['show', 'segRolls', 'runRolls', 'runVideo'].forEach(k => { if (typeof o[k] === 'boolean') recordsView[k] = o[k]; }); } } catch (e) { /* defaults */ }
+    try { const v = await loadSetting('records-view'); if (v) { const o = JSON.parse(v); ['show', 'segRolls', 'runRolls', 'runVideos', 'runVideo'].forEach(k => { if (typeof o[k] === 'boolean') recordsView[k] = o[k]; }); } } catch (e) { /* defaults */ }
     syncRecordsView();
   })();
   (async function loadRecords() {
-    try { const v = await loadSetting('records'); if (v) { const o = JSON.parse(v); records = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideo: +o.runVideo || 0, dates: o.dates || {} }; } } catch (e) { /* none yet */ }
-    try { const v = await loadSetting('records-current'); if (v) { const o = JSON.parse(v); current = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideo: +o.runVideo || 0 }; } } catch (e) { /* none yet */ }
+    try { const v = await loadSetting('records'); if (v) { const o = JSON.parse(v); records = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideos: +o.runVideos || 0, runVideo: +o.runVideo || 0, dates: o.dates || {} }; } } catch (e) { /* none yet */ }
+    try { const v = await loadSetting('records-current'); if (v) { const o = JSON.parse(v); current = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideos: +o.runVideos || 0, runVideo: +o.runVideo || 0, runStart: +o.runStart || 0, startPos: +o.startPos || 0, maxPos: +o.maxPos || 0, wins: +o.wins || 0 }; } } catch (e) { /* none yet */ }
     renderRecords();
   })();
+  // ---- Run history: one line per finished run, newest first, kept in this browser ----
+  const RUN_HISTORY_MAX = 300;
+  let runHistory = [];
+  let runEndNote = null; // how the run is about to end, noted just before: { how: 'lost' | 'won' | 'quit', space }
+  function runSpaceNow() { try { return tiltOn() ? stepOf(position) : position; } catch (e) { return position; } }
+  function noteRunEnd(how) { runEndNote = { how, space: runSpaceNow() }; }
+  function noteRunPosition() { if (devMode) return; const p = runSpaceNow(); if (p > (current.maxPos || 0)) current.maxPos = p; }
+  function logRun() {
+    const how = runEndNote ? runEndNote.how : 'quit';
+    const end = runEndNote ? runEndNote.space : runSpaceNow();
+    runEndNote = null;
+    if (devMode || !current.runRolls) return; // nothing rolled, or dev mode: not a run to keep
+    runHistory.unshift({
+      at: Date.now(), start: current.runStart || 0, from: current.startPos || 0,
+      best: Math.max(current.maxPos || 0, end || 0), end: end || 0,
+      rolls: current.runRolls, videos: current.runVideos || 0, watch: Math.round(current.runVideo || 0),
+      wins: current.wins || 0, how
+    });
+    if (runHistory.length > RUN_HISTORY_MAX) runHistory.length = RUN_HISTORY_MAX;
+    saveSetting('run-history', JSON.stringify(runHistory));
+    renderRunHistory();
+  }
+  function renderRunHistory() {
+    const box = document.getElementById('runHistory');
+    const sum = document.getElementById('runHistorySummary');
+    if (!box) return;
+    box.innerHTML = '';
+    document.getElementById('runHistoryClearBtn').disabled = !runHistory.length;
+    if (!runHistory.length) {
+      sum.textContent = '';
+      const p = document.createElement('p'); p.className = 'run-history-empty'; p.textContent = 'No finished runs yet';
+      box.appendChild(p);
+      return;
+    }
+    const wins = runHistory.reduce((n, r) => n + (r.wins || 0), 0);
+    const avg = Math.round(runHistory.reduce((n, r) => n + r.rolls, 0) / runHistory.length);
+    sum.textContent = runHistory.length + (runHistory.length === 1 ? ' run' : ' runs') + ' \u00b7 furthest ' + Math.max(...runHistory.map(r => r.best))
+      + ' \u00b7 ' + avg + ' rolls on average' + (wins ? ' \u00b7 ' + wins + (wins === 1 ? ' win' : ' wins') : '');
+    const table = document.createElement('table');
+    const head = table.createTHead().insertRow();
+    [['Date', ''], ['Got to', ''], ['Rolls', 'num'], ['Videos', 'num'], ['Watch', 'num'], ['End', '']].forEach(([t, c]) => {
+      const th = document.createElement('th'); th.textContent = t; if (c) th.className = c; head.appendChild(th);
+    });
+    const body = table.createTBody();
+    const HOW = { lost: 'Lost', won: 'Won', quit: 'Quit' };
+    runHistory.forEach(r => {
+      const tr = body.insertRow();
+      const d = new Date(r.at);
+      const cell = (text, cls, title) => { const td = tr.insertCell(); td.textContent = text; if (cls) td.className = cls; if (title) td.title = title; return td; };
+      cell(d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), '', 'Ended ' + d.toLocaleString() + (r.start ? ' \u00b7 started ' + new Date(r.start).toLocaleString() : ''));
+      cell((r.from > 0 ? r.from + '\u2192' : '') + r.best + (r.wins ? ' \u2605' : ''), '',
+        (r.from > 0 ? 'Started on space ' + r.from + ', ' : '') + 'furthest space ' + r.best + (r.wins ? ' \u00b7 finished the board ' + (r.wins === 1 ? 'once' : r.wins + ' times') : ''));
+      cell(String(r.rolls), 'num');
+      cell(String(r.videos), 'num');
+      cell(fmtDuration(r.watch), 'num');
+      cell(HOW[r.how] || r.how, 'rh-' + r.how, r.how === 'won' ? 'Reached 100 and started a new run' : r.how === 'lost' ? 'Lost on space ' + r.end : 'Started a new run from space ' + r.end);
+    });
+    box.appendChild(table);
+  }
+  (async function loadRunHistory() {
+    try { const v = await loadSetting('run-history'); const a = v ? JSON.parse(v) : null; if (Array.isArray(a)) runHistory = a.filter(r => r && typeof r === 'object' && r.rolls > 0).slice(0, RUN_HISTORY_MAX); } catch (e) { /* none yet */ }
+    renderRunHistory();
+  })();
+  document.getElementById('runHistoryClearBtn').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!b.dataset.confirm) {
+      b.dataset.confirm = '1';
+      b.textContent = 'Click again to clear';
+      setTimeout(() => { delete b.dataset.confirm; b.textContent = 'Clear history'; }, 4000);
+      return;
+    }
+    delete b.dataset.confirm;
+    b.textContent = 'Clear history';
+    runHistory = [];
+    saveSetting('run-history', JSON.stringify(runHistory));
+    renderRunHistory();
+    showPuToast('Run history cleared');
+  });
   function resetAllRecords() {
-    records = { segRolls: 0, runRolls: 0, runVideo: 0, dates: {} };
+    records = { segRolls: 0, runRolls: 0, runVideos: 0, runVideo: 0, dates: {} };
     saveRecordsSoon();
     renderRecords();
     showPuToast('Records reset');
@@ -16839,6 +17292,7 @@ var RHLogic = (function () {
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(q.video);
     videoEl.src = currentObjectUrl;
+    recordVideoPlayed();
     levelNewVideo(q.video);
     videoEl.playbackRate = 1;
     videoPanel.classList.add('open', 'quest-playing');
@@ -17585,6 +18039,7 @@ var RHLogic = (function () {
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(file);
     videoEl.src = currentObjectUrl;
+    recordVideoPlayed();
     levelNewVideo(file);
     videoEl.playbackRate = 1;
     videoPanel.classList.add('open');
@@ -17846,6 +18301,7 @@ var RHLogic = (function () {
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(file);
     videoEl.src = currentObjectUrl;
+    recordVideoPlayed();
     levelNewVideo(file);
     videoEl.playbackRate = 1;
     videoPanel.classList.add('open', 'reward-playing');
@@ -17966,6 +18422,7 @@ var RHLogic = (function () {
     setFavTarget(null);
     currentObjectUrl = URL.createObjectURL(file);
     videoEl.src = currentObjectUrl;
+    recordVideoPlayed();
     levelNewVideo(file);
     videoEl.playbackRate = 1;
     videoPanel.classList.add('open', 'merchant-playing');
@@ -19572,11 +20029,17 @@ var RHLogic = (function () {
           saveSetting('game-presets-seeded', JSON.stringify({ v: 11 }));
         }
         if (!seeded) {
+          // nothing from Game settings saved yet: a brand new player
+          const firstStart = !(await loadSetting('cooldown-seconds')) && !(await loadSetting('modifier-settings')) && !(await loadSetting('subtitle-settings'));
           Object.keys(DEFAULT_GAME_PRESETS).forEach(n => { if (!gamePresets[n]) gamePresets[n] = JSON.parse(JSON.stringify(DEFAULT_GAME_PRESETS[n])); });
           DEFAULT_GAME_FAVORITES.forEach((n, i) => { if (n && !favs[i] && !favs.includes(n)) favs[i] = n; });
           savePresets();
           saveFavs();
           saveSetting('game-presets-seeded', JSON.stringify({ v: 11 }));
+          if (firstStart && gamePresets.Normal) { // start with the Normal game preset, as the menu starts with Default
+            applyPreset(gamePresets.Normal);
+            saveSetting('current-game-preset', JSON.stringify({ name: 'Normal' }));
+          }
         }
       } catch (e) { /* keep going without them */ }
       try { const v = await loadSetting('current-game-preset'); const n = v && JSON.parse(v).name; if (n && gamePresets[n]) lastLoaded = n; } catch (e) { /* none */ }
@@ -20269,6 +20732,7 @@ var RHLogic = (function () {
       playPhoenixAnimation();
       return;
     }
+    noteRunEnd('lost'); // the run ends here (for the run history)
     pickingVideo = false;
     boardEl.querySelectorAll('.tile.pickable').forEach(el => el.classList.remove('pickable'));
     exitFullscreenIfActive();
@@ -20490,6 +20954,7 @@ var RHLogic = (function () {
   });
 
   startPointGoBtn.addEventListener('click', () => {
+    noteRunEnd('quit');
     passQueue = null;
     stopVideoBreak();
     closeQuestLayer();
