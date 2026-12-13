@@ -9,7 +9,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 ## Features
 
 ### The Game
-- **Roll and watch:** load the original FL rounds, side quests, invasions and new rounds from the [round packs](#round-packs) below, plus the merchant rounds if you like. Then see how far you can go!
+- **Roll and watch:** load the new rounds and original FL rounds from the [round packs](#round-packs), side quests, invasions below, plus the merchant rounds if you like. Then see how far you can go!
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
 - **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 9 Sided Dice and more.
 - **Heroes:** seven knights, each with their own power.
@@ -47,7 +47,7 @@ Hover any space to see what's on it and which videos can play there.
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.3.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.3.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.4.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.4.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
@@ -58,6 +58,9 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 Ready-to-play videos for the game:
 
 - **Original FL:** [MEGA 1](https://mega.nz/folder/ckNSjADD#sh8KuJGzKGlYgKDv25kiFQ) · [MEGA 2](https://mega.nz/folder/EpNkjY7I#yNNrmuaoK_YlZq5weeuePA)
+- **Alternate rounds:** [MEGA](https://mega.nz/folder/wNByCbRK#z5B7Z82RTQvUIe64I_0Q8w)
+- **Remaster rounds:** [Google Drive 1](https://drive.google.com/file/d/1ff7Qhi4UWLVla5XFiw-gTgjAyRrdc9IB/view) · [Google Drive 2](https://drive.google.com/file/d/1CECGmg8cVzXQeah5vAoiPzJY0-sveMhx/view)
+- **Side quests:** [MEGA](https://mega.nz/folder/lwNUkCbY#6YiD7RwGKwmqKBKCP1vs3Q/folder/ZxF13Sab)
 - **Full game, CG and 3D rounds (older version set-up):** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
 - **3D rounds only:** [Pixeldrain](https://pixeldrain.com/l/rcvRLaCy)
 - **CG rounds only (older version set-up):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
