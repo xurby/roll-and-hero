@@ -157,7 +157,7 @@ test('rollDie: special dice and heroes', () => {
   assert.equal(L.rollDie(gf, g, () => 0.05), 1);
   assert.equal(L.rollDie(gf, g, () => 0.65), 3);
   assert.equal(L.rollDie(gf, g, () => 0.95), 10);
-  // 9 Sided Dice: the zero chance first, then the other faces
+  // 0-9 Dice: the zero chance first, then the other faces
   const n = { mode: 'nineSided', zeroChance: 0.25 }, nf = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   assert.equal(L.rollDie(nf, n, seq(0.1)), 0);
   assert.equal(L.rollDie(nf, n, seq(0.9, 0)), 1);
@@ -328,4 +328,42 @@ test('funscripts: following the video', () => {
   assert.equal(L.funscriptVibe(a, 3, 0, 100), 1); // 100 in 0.1 s: full
   assert.equal(L.funscriptVibe(a, 3, 0, 60), 0.6);
   assert.equal(L.funscriptVibe(a, 1, 20, 100), 0.4);
+});
+
+test('Remix: the video in 3 to 5 jumbled parts, the first part first, every second once', () => {
+  assert.equal(L.remixPlan(8, seeded(1)), null, 'too short to cut up');
+  const short = plain(L.remixPlan(12, seeded(3)));
+  assert.equal(short.length, 4); assert.deepEqual(short[3], { start: 9, end: 12 }, 'a 12 s video: 3 parts and its last 3 seconds');
+  for (const [duration, parts] of [[45, 3], [150, 4], [400, 5]]) {
+    for (let seed = 1; seed <= 200; seed++) {
+      const plan = plain(L.remixPlan(duration, seeded(seed)));
+      assert.equal(plan.length, parts + 1, 'the parts and a small last one');
+      assert.equal(plan[0].start, 0, 'the first part stays first');
+      const last = plan[plan.length - 1], tail = Math.min(12, Math.max(3, duration * 0.08));
+      assert.equal(last.end, duration, 'the video\'s ending plays last');
+      assert.ok(Math.abs(last.end - last.start - tail) < 1e-9, 'a small last part: 8%, 3 to 12 seconds');
+      plan.slice(0, -1).forEach(p => assert.ok(p.end - p.start > last.end - last.start, 'the last part is the smallest'));
+      plan.forEach((p, i) => { if (i > 0) assert.notEqual(p.start, plan[i - 1].end, 'every cut jumps: never two parts in their normal order'); });
+      const byStart = plan.slice().sort((a, b) => a.start - b.start);
+      byStart.forEach((p, i) => {
+        assert.ok(p.end > p.start);
+        if (i > 0) assert.equal(p.start, byStart[i - 1].end, 'no gap and no overlap');
+      });
+      assert.equal(byStart[byStart.length - 1].end, duration, 'as long as the video');
+    }
+  }
+});
+
+test('Dimensional switch: 1, 2 or 3 switches by length, in order, inside the video', () => {
+  assert.deepEqual(plain(L.dimensionSwitchPoints(10, seeded(1))), []);
+  for (const [duration, count] of [[40, 1], [120, 2], [600, 3]]) {
+    for (let seed = 1; seed <= 200; seed++) {
+      const pts = plain(L.dimensionSwitchPoints(duration, seeded(seed)));
+      assert.equal(pts.length, count);
+      pts.forEach((p, i) => {
+        assert.ok(p > 0.1 && p < 0.9, 'not right at the start or the end');
+        if (i > 0) assert.ok(p > pts[i - 1], 'in order');
+      });
+    }
+  }
 });

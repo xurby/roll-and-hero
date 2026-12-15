@@ -45,9 +45,32 @@ Hover any space to see what's on it and which videos can play there.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
+## Make it yours
+
+One board, four looks:
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/looks-picture.jpg" alt="The smooth style with an anime picture behind a see-through board"><br><sub><b>Your own picture</b> behind a see-through board, in the smooth style</sub></td>
+    <td width="50%"><img src="docs/looks-forest.jpg" alt="The 8-bit style in the pixel-art pine forest"><br><sub><b>8-bit style</b> in the pine forest, one of the pictures that change as you climb</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/looks-autumn.jpg" alt="The Autumn preset: golden and rust spaces, with the landscape repainted to match"><br><sub><b>The Autumn preset</b>: your board colors repaint the landscape too</sub></td>
+    <td width="50%"><img src="docs/looks-classic.jpg" alt="The Classic colors on a plain dark page"><br><sub><b>Classic colors</b> on a plain page, no picture at all</sub></td>
+  </tr>
+</table>
+
+What you can change:
+- **Style:** 8-bit (pixel fonts, chunky borders, a pixel die) or smooth.
+- **24 colors**, each with its own opacity: the four parts of the board, the special spaces, every map object, the page and the text.
+- **Backgrounds:** 8 pixel-art landscapes or your own picture. Or a different picture for each part of the board, fading in at checkpoints 25, 50 and 75.
+- **A living background:** shooting stars, fireflies, drifting seeds and falling snow.
+- **The board:** snow starting from any row, rope or wooden ladders, spaces colored by their objects, and a board that takes on the color of your section, or doesn't.
+- **Presets:** Default, Mountain, Classic, Nightfall and Autumn to start from, and as many of your own as you like.
+
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.4.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.4.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.5.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.5.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
