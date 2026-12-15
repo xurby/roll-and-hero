@@ -134,10 +134,36 @@ if (!app.requestSingleInstanceLock()) {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
 
-  function createWindow() {
+  // ---- First-start view (Developer menu): the game as a brand new player sees it ----
+  // The window opens again on its own empty storage, kept in memory only and wiped each
+  // time it's turned on. Your own saves aren't read or touched; turning it off brings them back.
+  const FRESH_PARTITION = 'rh-first-start';
+  let freshView = false;
+  const freshSessionReady = new WeakSet();
+  function freshSession() {
+    const ses = session.fromPartition(FRESH_PARTITION);
+    if (!freshSessionReady.has(ses)) { freshSessionReady.add(ses); setupSession(ses); ses.protocol.handle('rhfile', serveFile); }
+    return ses;
+  }
+  ipcMain.on('rh-fresh-view-info', e => { e.returnValue = freshView; });
+  ipcMain.on('rh-fresh-view', async (e, on) => {
+    on = !!on;
+    if (on === freshView) return;
+    if (on) { try { await freshSession().clearStorageData(); } catch (err) { /* starts from what's left */ } }
+    freshView = on;
+    const old = win, bounds = old && !old.isDestroyed() ? old.getBounds() : null;
+    const wasFull = !!(old && !old.isDestroyed() && old.isFullScreen()), wasMax = !!(old && !old.isDestroyed() && old.isMaximized());
+    createWindow(bounds);
+    if (wasMax) win.maximize();
+    if (wasFull) win.setFullScreen(true);
+    if (old && !old.isDestroyed()) old.close(); // closing lets the page save as usual
+  });
+
+  function createWindow(bounds) {
     win = new BrowserWindow({
-      width: 1440,
-      height: 960,
+      ...(bounds || {}),
+      width: bounds ? bounds.width : 1440,
+      height: bounds ? bounds.height : 960,
       minWidth: 760,
       minHeight: 600,
       title: 'Roll & Hero',
@@ -150,34 +176,36 @@ if (!app.requestSingleInstanceLock()) {
         sandbox: true,
         nodeIntegration: false,
         spellcheck: false,
+        ...(freshView ? { session: freshSession() } : {}),
         preload: path.join(__dirname, 'preload.js')
       }
     });
     // tell the page when the window enters or leaves fullscreen (F11, Esc, the menu...)
-    win.on('enter-full-screen', () => win.webContents.send('rh-fullscreen-changed', true));
-    win.on('leave-full-screen', () => { videoMadeFullscreen = false; win.webContents.send('rh-fullscreen-changed', false); });
+    const w0 = win;
+    w0.on('enter-full-screen', () => w0.webContents.send('rh-fullscreen-changed', true));
+    w0.on('leave-full-screen', () => { videoMadeFullscreen = false; w0.webContents.send('rh-fullscreen-changed', false); });
 
     // Links to websites open in the normal browser, never inside the app
-    win.webContents.setWindowOpenHandler(({ url }) => {
+    w0.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https?:/i.test(url)) shell.openExternal(url);
       return { action: 'deny' };
     });
-    win.webContents.on('will-navigate', (e, url) => {
+    w0.webContents.on('will-navigate', (e, url) => {
       if (!url.startsWith('file://')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); }
     });
 
     // If the game's page crashes, say so and offer to reload it (instead of a blank window)
-    win.webContents.on('render-process-gone', async (e, details) => {
-      if (!details || details.reason === 'clean-exit') return;
-      const r = await dialog.showMessageBox(win, {
+    w0.webContents.on('render-process-gone', async (e, details) => {
+      if (!details || details.reason === 'clean-exit' || w0 !== win) return; // a window being replaced is no crash
+      const r = await dialog.showMessageBox(w0, {
         type: 'error', title: 'Roll & Hero', message: 'The game stopped unexpectedly.',
         detail: 'Reason: ' + details.reason + (details.exitCode ? ' (code ' + details.exitCode + ')' : '') + '. Reload to keep playing: your saved progress comes back.',
         buttons: ['Reload', 'Quit'], defaultId: 0, cancelId: 1
       });
-      if (r.response === 0 && !win.isDestroyed()) win.reload(); else app.quit();
+      if (r.response === 0 && !w0.isDestroyed()) w0.reload(); else app.quit();
     });
 
-    win.loadFile(path.join(__dirname, 'index.html'));
+    w0.loadFile(path.join(__dirname, 'index.html'));
   }
 
   // The only permissions the game needs: folder access (your videos), fullscreen, and the
@@ -190,14 +218,18 @@ if (!app.requestSingleInstanceLock()) {
     return url.startsWith('file:');
   }
 
+  function setupSession(ses) {
+    ses.setPermissionRequestHandler((wc, permission, callback, details) =>
+      callback(ALLOWED_PERMISSIONS.has(permission) && isGamePage(wc, details && details.requestingUrl)));
+    ses.setPermissionCheckHandler((wc, permission, origin) =>
+      ALLOWED_PERMISSIONS.has(permission) && isGamePage(wc, origin));
+    ses.setDevicePermissionHandler(() => false); // no USB / serial / HID devices
+  }
+
   app.whenReady().then(() => {
     protocol.handle('rhfile', serveFile);
     // Folder access is remembered, so folders reconnect by themselves on the next start.
-    session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) =>
-      callback(ALLOWED_PERMISSIONS.has(permission) && isGamePage(wc, details && details.requestingUrl)));
-    session.defaultSession.setPermissionCheckHandler((wc, permission, origin) =>
-      ALLOWED_PERMISSIONS.has(permission) && isGamePage(wc, origin));
-    session.defaultSession.setDevicePermissionHandler(() => false); // no USB / serial / HID devices
+    setupSession(session.defaultSession);
 
     // A short menu (Alt shows it): reload, fullscreen, zoom, developer tools
     Menu.setApplicationMenu(Menu.buildFromTemplate([

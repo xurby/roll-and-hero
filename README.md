@@ -11,8 +11,8 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 ### The Game
 - **Roll and watch:** load the new rounds and original FL rounds from the [round packs](#round-packs), side quests, invasions below, plus the merchant rounds if you like. Then see how far you can go!
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
-- **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 9 Sided Dice and more.
-- **Heroes:** seven knights, each with their own power.
+- **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 0-9 Dice and more.
+- **Heroes:** knights with their own powers, and a secret one to find.
 - **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off. Turn on **Invasions between rolls** and one can even cut into the wait.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions that shake up a round.
 - **Rewards:** win the run and a reward video plays. Then **keep playing** around the board in the same run, or start a new one.
@@ -22,6 +22,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 - **Ladders:** climb 1 or 2 rows, but watch every video on the way.
 - **Chests:** open one for a random card… or an invasion.
 - **Merchants:** pick 1 of 2 cards, and watch one extra video to earn it.
+- **Traveling Merchant:** after a round she may stop by. Play another round for 1 of 2 cards, or let her grab a random card from your hand and pick one of hers. Skip chests and merchants and she comes more often.
 - **Wells:** rest for 10 seconds, but you might fall to the row below.
 - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
 - **Altars:** play 4 random rounds to take any card in the game.
@@ -45,9 +46,7 @@ Hover any space to see what's on it and which videos can play there.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
-## Make it yours
-
-One board, four looks:
+## Make it look how you want it to
 
 <table>
   <tr>
@@ -68,9 +67,17 @@ What you can change:
 - **The board:** snow starting from any row, rope or wooden ladders, spaces colored by their objects, and a board that takes on the color of your section, or doesn't.
 - **Presets:** Default, Mountain, Classic, Nightfall and Autumn to start from, and as many of your own as you like.
 
+### Share a way to play
+
+A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters and altars are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
+
+- **FL Classic**, **Casual** and **Normal** come with the app.
+- Make your own in **Game settings**, then share it with **Export file** or **Copy as text** (under **Share & back up**).
+- Friends load it with **Import file** or **Paste text** and play the game the way you set it up. Your repeating captions come with it. Intro video clips are files on your PC, so they stay behind.
+
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.5.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.5.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.6.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.6.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.

@@ -374,7 +374,8 @@
   .video-panel.merchant-playing #chopsticksVideoBtn,
   .video-panel.merchant-playing #magicWatchVideoBtn,
   .video-panel.merchant-playing #fastForwardVideoBtn,
-  .video-panel.merchant-playing #handSlippedVideoBtn { display: none !important; }
+  .video-panel.merchant-playing #handSlippedVideoBtn,
+  .video-panel.merchant-playing #swapVideoBtn { display: none !important; }
 
   /* Snow caps on top of every square (Colors → Snow on the squares) */
   .board.snowy .tile::before {
@@ -687,6 +688,10 @@
   .sound-item:has(input:not(:checked)) .sound-test { opacity: 0.4; }
 
   #randomVideoMaxInput { width: 44px; }
+  .first-start-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9900; display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 6px 12px; background: rgba(20, 18, 16, 0.92); color: #f1e7d0; border: 2px solid #c9a227; border-radius: 6px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .first-start-bar button { font: inherit; padding: 4px 10px; background: #c9a227; color: #1a1408; border: 0; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .first-start-bar button:disabled { opacity: 0.6; cursor: default; }
   #randomVideoChanceInput {
     width: 70px;
     accent-color: var(--blue);
@@ -772,6 +777,15 @@
   .lose-btn.win-mode:hover { background: #f2c94c; }
   .video-panel.reward-playing .video-footer-items { display: none !important; }
   .frost-swatch { background: #d8f1ff !important; box-shadow: inset 0 0 0 2px #5f8fb0; }
+  /* the comet that unlocks the Demon: flies across the top of the screen, click to catch */
+  .comet { position: fixed; left: 0; top: 0; z-index: 8500; padding: 14px; cursor: pointer; transform-origin: 50% 50%;
+           filter: drop-shadow(0 0 4px rgba(127,246,255,0.9)) drop-shadow(0 0 12px rgba(142,68,232,0.6)); outline: none; }
+  .comet svg { display: block; image-rendering: pixelated; animation: comet-shimmer 0.5s steps(2) infinite; }
+  .comet:hover svg, .comet:focus-visible svg { filter: brightness(1.35); }
+  @keyframes comet-shimmer { 50% { filter: brightness(1.2); } }
+  .comet-burst { position: fixed; z-index: 8501; width: 0; height: 0; pointer-events: none; }
+  .comet-burst i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; }
+  .comet-swatch { background: linear-gradient(135deg, #ffe27a 0 30%, #7ff6ff 30% 60%, #8e44e8 60%) !important; box-shadow: inset 0 0 0 2px #1b2250; }
 
   .blood-splash {
     position: fixed;
@@ -1377,6 +1391,9 @@
     transition: background 0.15s ease;
   }
   .help-btn:hover { background: var(--blue); }
+  /* Colors → "Records and top buttons too": they take the board's section color */
+  html.felt-extras .top-controls .help-btn:not(:hover), html.felt-extras .top-controls .sidebar-toggle:not([aria-expanded="true"]):not([aria-pressed="true"]):not(:hover) { background: var(--section-felt, var(--felt-dark)); }
+  html.felt-extras .records-panel, html.felt-extras.pixel .records-panel { background: var(--section-felt, var(--felt-dark)) !important; }
   .rogue-btn[aria-pressed="true"] { border-color: #d32f2f; box-shadow: 0 0 0 1px #d32f2f, 0 6px 16px rgba(0,0,0,0.3); }
   .rogue-btn[aria-pressed="false"] { opacity: 0.7; }
   .help-btn.is-hidden { display: none; }
@@ -1561,6 +1578,7 @@
   .tile.pickable { cursor: pointer; outline: 2px dashed var(--gold-bright); outline-offset: -2px; }
   .tile.pickable:hover { filter: brightness(1.5); }
 
+  /* Chopsticks in the player: a copy of the board (same order, colors and felt) to pick a space from */
   .chop-picker {
     position: absolute;
     inset: 0;
@@ -1569,41 +1587,67 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 12px;
-    background: rgba(8, 8, 8, 0.88);
+    gap: 8px;
+    padding: 10px;
+    background: rgba(8, 8, 8, 0.82);
     overflow: auto;
+    container-type: size;
+    --chop-board: min(94cqw, 520px, calc(100cqh - 112px));
   }
   .chop-picker[hidden] { display: none; }
   .chop-title {
     margin: 0;
     font-family: 'IBM Plex Sans', sans-serif;
-    font-weight: 600;
-    font-size: clamp(12px, 1.4vw, 16px);
+    font-weight: 700;
+    font-size: clamp(16px, 3.2cqh, 24px);
+    letter-spacing: 0.02em;
     color: var(--ivory);
     text-align: center;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  }
+  .chop-sub {
+    margin: -4px 0 0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: clamp(11px, 1.9cqh, 13px);
+    color: rgba(241,233,216,0.7);
+    text-align: center;
+  }
+  .chop-board {
+    width: var(--chop-board);
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: calc(var(--chop-board) * 0.035);
+    border-radius: 14px;
+    background: linear-gradient(160deg, var(--felt-color, var(--felt-top, var(--felt))), var(--felt-color-dark, var(--felt-dark)));
+    box-shadow: 0 14px 36px var(--shadow, rgba(0,0,0,0.5)), inset 0 0 0 1px rgba(206, 206, 206, 0.25);
   }
   .chop-grid {
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 4px;
-    width: min(100%, 520px);
+    gap: calc(var(--chop-board) * 0.008);
   }
-  .chop-cell {
-    aspect-ratio: 1;
+  .chop-cell.tile {
     min-width: 0;
     padding: 0;
-    border: 1px solid rgba(241,233,216,0.25);
-    border-radius: 4px;
-    background: var(--tile-color, rgba(241,233,216,0.08));
-    color: var(--ivory);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: clamp(8px, 1.1vw, 12px);
+    border: none;
+    font-size: clamp(8px, calc(var(--chop-board) * 0.026), 18px);
     cursor: pointer;
+    font-weight: inherit;
   }
-  .chop-cell:hover:not(:disabled), .chop-cell:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
-  .chop-cell:disabled { opacity: 0.2; cursor: not-allowed; }
-  .chop-cell.is-current { box-shadow: inset 0 0 0 2px var(--ivory); }
+  .chop-cell.tile:hover:not(:disabled), .chop-cell.tile:focus-visible {
+    outline: 2px solid var(--gold-bright); outline-offset: -2px;
+    transform: scale(1.12); z-index: 3; filter: brightness(1.25);
+  }
+  .chop-cell.tile:disabled { opacity: 0.32; cursor: not-allowed; }
+  .chop-cell.tile.is-playing { box-shadow: inset 0 0 0 2px var(--ivory); }
+  .chop-cell.tile.is-playing::after {        /* a small play mark on the space whose video is on screen */
+    content: ''; position: absolute; right: 7%; bottom: 7%;
+    border-style: solid; border-width: 0.32em 0 0.32em 0.5em; border-color: transparent transparent transparent var(--ivory);
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.6));
+  }
+  html.pixel .chop-title { font-family: 'Press Start 2P', monospace; font-size: 16px; line-height: 1.4; }
+  html.pixel .chop-board { border-radius: 0; box-shadow: 0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 0 0 2px rgba(255,255,255,0.08), 8px 8px 0 4px rgba(0,0,0,0.35); }
+  html.pixel .chop-cell.tile { font-size: clamp(8px, calc(var(--chop-board) * 0.026), 16px) !important; }
   .chop-cancel {
     font-family: 'IBM Plex Sans', sans-serif;
     font-weight: 600;
@@ -1920,31 +1964,13 @@
   .sq-row .sq-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sq-row .sq-state { font-size: 10.5px; color: rgba(241,233,216,0.6); white-space: nowrap; }
   .sq-row.missing .sq-state { color: #ff8a80; }
-  /* Side quest spaces: a frame that gently glows (white by default), grey once passed or done.
+  /* Side quest spaces: a steady frame (white by default), grey once passed or done.
      Colors are set in the cog menu > Colors > Board. */
   .tile.quest {
     outline: 2px solid var(--quest-border, #ffffff);
     outline-offset: -2px;
   }
-  /* The glow is drawn once on its own layer and only its opacity is animated: the graphics
-     card can fade that by itself, instead of the page repainting the shadow every frame. */
-  .tile.quest::after {
-    content: '';
-    position: absolute;
-    top: 0; right: 0; bottom: 0; left: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: 0 0 9px 1px color-mix(in srgb, var(--quest-border, #ffffff) 70%, transparent);
-    opacity: 0;
-    animation: questGlow 2.2s ease-in-out infinite;
-  }
-  @keyframes questGlow {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 1; }
-  }
   .tile.quest.visited, .tile.quest.quest-done { outline-color: var(--quest-passed, #8a8a8a); box-shadow: none; }
-  .tile.quest.visited::after, .tile.quest.quest-done::after { display: none; }
-  @media (prefers-reduced-motion: reduce) { .tile.quest::after { animation: none; } }
   .quest-layer {
     position: fixed;
     inset: 0;
@@ -2112,6 +2138,8 @@
   }
   /* the pop-up's frame: holds the card and its themed pixel corners, which hang a little past its edge */
   .quest-frame { position: relative; width: min(560px, 100%); animation: panelIn 0.3s ease; }
+  /* three cards side by side (the Traveling Merchant) */
+  #questLayer.wide .quest-frame, #questLayer.wide .quest-card { width: min(780px, 100%); }
   .quest-frame > .quest-card { width: 100%; animation: none; }
   .pop-corners { position: absolute; inset: 0; pointer-events: none; }
   .pop-corners[hidden] { display: none; }
@@ -2127,6 +2155,19 @@
   .quest-icon img.ludo-pic { width: 182px; height: 250px; image-rendering: pixelated; filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.45)); }
   /* her reward pop-up also holds two cards: there only the upper half of her picture shows, at full size, so it fits without scrolling */
   .quest-icon img.ludo-pic.half { height: 125px; object-fit: cover; object-position: top; }
+  /* the Traveling Merchant: her picture at 3 screen px per pixel (her sprite is smaller than the Ludopath Demon's) */
+  .quest-icon img.traveler-pic { width: 147px; height: 276px; image-rendering: pixelated; filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.45)); }
+  .quest-icon img.traveler-pic.half { height: 138px; object-fit: cover; object-position: top; } /* with her cards: the upper half */
+  /* the card she took, to the right of her picture */
+  .quest-icon.with-took { align-items: center; gap: 22px; }
+  .trav-took { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 112px; padding: 8px 8px 10px; box-sizing: border-box;
+    background: rgba(0,0,0,0.28); border: 2px solid var(--pop-accent, #8f9e3f); border-radius: 10px; transform: rotate(4deg); }
+  html.pixel .trav-took { border-radius: 0; }
+  .trav-took-label { margin: 0; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  .trav-took-art { width: 64px; height: 64px; border-radius: 8px; background-repeat: no-repeat; background-position: center; background-size: 70%; image-rendering: pixelated; }
+  .trav-took-name { margin: 0; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.2; }
+  /* her pop-ups: no "Traveling Merchant · space n" line */
+  #questLayer.no-kicker #questKicker { display: none; }
   .ludo-bets { display: grid; gap: 8px; margin: 4px 0 2px; }
   .ludo-bets button { text-align: left; }
   .ludo-bets button small { display: block; font-weight: 400; opacity: 0.85; font-size: 12px; margin-top: 2px; }
@@ -2245,7 +2286,8 @@
   .video-panel.quest-playing #chopsticksVideoBtn,
   .video-panel.quest-playing #magicWatchVideoBtn,
   .video-panel.quest-playing #fastForwardVideoBtn,
-  .video-panel.quest-playing #handSlippedVideoBtn { display: none !important; }
+  .video-panel.quest-playing #handSlippedVideoBtn,
+  .video-panel.quest-playing #swapVideoBtn { display: none !important; }
   .video-break {
     position: absolute;
     inset: 0;
@@ -4894,8 +4936,8 @@ html.pad .keys-hint .no-pad { display: none; }
           </div>
           <div class="cooldown-control" title="Not a fan: how likely a thumbs-down video is to be picked for its space. Give a thumbs-down with the button over the video, or press N while it plays">
             <label for="notFanWeightInput" class="like-icon like-notfan" aria-label="Not a fan chance"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></label>
-            <input type="range" id="notFanWeightInput" min="0" max="3" step="1" value="0">
-            <span id="notFanWeightLabel">Never</span>
+            <input type="range" id="notFanWeightInput" min="0" max="3" step="1" value="2">
+            <span id="notFanWeightLabel">½ as likely</span>
           </div>
         </div>
       </div>
@@ -5278,6 +5320,7 @@ html.pad .keys-hint .no-pad { display: none; }
             <label class="toggle snow-toggle" title="Pixel fonts, square chunky borders and pixel switches across the whole site"><input type="checkbox" id="pixelStyleInput" checked><span>8-bit style</span></label>
             <label class="toggle snow-toggle" title="Spaces with a chest, merchant, well, letter, side quest or ladder end take on that object's color"><input type="checkbox" id="objTintInput"><span>Objects color their space</span></label>
             <label class="toggle snow-toggle" title="The panel behind the board takes the color of the section you're in (Meadow, Forest, Rock, Peak). Off: it keeps your Panel background color the whole run"><input type="checkbox" id="feltBySectionInput" checked><span>Board takes the section's color</span></label>
+            <label class="toggle snow-toggle" title="With Board takes the section's color on: the records under the board and the buttons above it take the section's color too"><input type="checkbox" id="feltExtrasInput" checked><span>Records and top buttons too</span></label>
           </div>
           <div class="bg-image-row"><label for="ladderStyleSelect">Ladders</label><select id="ladderStyleSelect" title="How the ladders on the board are drawn"><option value="rope">Rope</option><option value="wood">Wooden</option></select></div>
           <div class="library-top menu-row snow-row" title="Where the snow starts on the board. All the way left turns it off.">
@@ -5648,8 +5691,8 @@ html.pad .keys-hint .no-pad { display: none; }
           <p class="sub-hint caption-preview" id="repeatCaptionPreview"></p>
           <div class="library-top menu-row">
             <button class="add-folder-btn" id="repeatCaptionAddBtn">+ Add caption</button>
-            <label class="toggle" title="On: you can give this caption an intro video. Off: the caption scrolls across the screen with an alarm before the video.">
-              <input type="checkbox" id="repeatCaptionVideoIntroInput" checked>
+            <label class="toggle" title="Off: before the round, the caption scrolls across a flashing red screen with an alarm sound (the alarm animation). On: no alarm; instead a video clip of your own plays first (a file you pick after adding the caption, with + Intro clip).">
+              <input type="checkbox" id="repeatCaptionVideoIntroInput">
               <span>Video intro</span>
             </label>
           </div>
@@ -6030,6 +6073,19 @@ html.pad .keys-hint .no-pad { display: none; }
         </div>
         <p class="sub-hint" id="ludoNow"></p>
       </div>
+      <div class="menu-sub">
+        <p class="sub-title">Traveling Merchant</p>
+        <p class="sub-hint">After a round she may stop by: <b class="hl">play another round for a card</b> (pick 1 of 2), or <b class="hl">trade</b>: she grabs a random card from your hand and you pick one of hers. Every chest and merchant you walk past or leave makes her more likely; once she shows up, it goes back to the start.</p>
+        <div class="library-top menu-row">
+          <label class="toggle">
+            <input type="checkbox" id="travelerEnabledInput" checked>
+            <span>On</span>
+          </label>
+          <input type="range" id="travelerChanceInput" min="0" max="50" value="5" aria-label="Traveling Merchant chance percent" title="Her chance after each round, before the chests and merchants you walked past or left add to it">
+          <span class="library-coverage" id="travelerCoverage">5% chance</span>
+        </div>
+        <p class="sub-hint" id="travelerNow"></p>
+      </div>
     </details>
     <!-- ===== Game presets ===== -->
     <details class="menu-section" data-section="gamepresets">
@@ -6081,7 +6137,7 @@ html.pad .keys-hint .no-pad { display: none; }
         <details class="color-group mp-group">
           <summary class="color-group-title"><span>What's in a game preset</span></summary>
           <ul class="mp-info">
-            <li><b>Saved:</b> wait between rolls, auto roll and checkpoint saving; repeating captions, speed changes, video cuts and their alarms; the Ludopath Demon; invasions; side quests, ladders, chests, merchants, wells, letters and altars; cards (on/off, which are off, their weights).</li>
+            <li><b>Saved:</b> wait between rolls, auto roll and checkpoint saving; repeating captions, speed changes, video cuts and their alarms; the Ludopath Demon; the Traveling Merchant; invasions; side quests, ladders, chests, merchants, wells, letters and altars; cards (on/off, which are off, their weights).</li>
             <li><b>Not saved:</b> your folders and videos (cog menu), where you are on the board and your items this run. Where map objects sit is saved only with <b>Save object positions</b> on.</li>
           </ul>
         </details>
@@ -6094,6 +6150,10 @@ html.pad .keys-hint .no-pad { display: none; }
         <label class="toggle">
           <input type="checkbox" id="devModeInput">
           <span>Dev mode</span>
+        </label>
+        <label class="toggle" id="firstStartViewRow" hidden title="Opens the game as a brand new player sees it: default settings, no progress, no folders. Your own game isn't touched; turn this off to get it back.">
+          <input type="checkbox" id="firstStartViewInput">
+          <span>Remove my changes (first-start view)</span>
         </label>
         <div class="library-top menu-row">
           <button type="button" class="add-folder-btn" id="devStartTourBtn" title="The short tour new players see the first time they open the game">Show first-start tour</button>
@@ -6112,6 +6172,8 @@ html.pad .keys-hint .no-pad { display: none; }
             <option value="remix">Remix</option>
             <option value="dimension">Dimensional switch</option>
             <option value="ludo">Ludopath Demon</option>
+            <option value="traveler">Traveling Merchant</option>
+            <option value="comet">A comet (now)</option>
           </select>
         </div>
 
@@ -6147,8 +6209,9 @@ html.pad .keys-hint .no-pad { display: none; }
         <span class="video-break-num" id="videoBreakNum">10</span>
       </div>
       <div class="chop-picker" id="chopPicker" hidden>
-        <p class="chop-title">Chopsticks: pick a space to watch its video instead</p>
-        <div class="chop-grid" id="chopGrid"></div>
+        <p class="chop-title">Pick a video</p>
+        <p class="chop-sub">Chopsticks: pick a space to watch its video instead</p>
+        <div class="chop-board" id="chopBoard"><div class="chop-grid" id="chopGrid"></div></div>
         <button class="chop-cancel" id="chopCancelBtn">Cancel</button>
       </div>
       <div class="video-fallback" id="videoFallback">
@@ -6178,6 +6241,7 @@ html.pad .keys-hint .no-pad { display: none; }
       <button class="video-pu-btn" id="magicWatchVideoBtn" title="Pause the round for 10 seconds"><span class="pu-swatch"></span><span class="pu-label">Magic Watch</span></button>
       <button class="video-pu-btn" id="fastForwardVideoBtn" title="Skip 1 minute ahead"><span class="pu-swatch"></span><span class="pu-label">Fast Forward</span></button>
       <button class="video-pu-btn quest-btn" id="ringVideoBtn" title="Pause the video for 10 seconds (once per round)"><span class="pu-swatch"></span><span class="pu-label">Ring of Time</span></button>
+      <button class="video-pu-btn quest-btn" id="swapVideoBtn" title="Demon: swap this video for another one you haven't seen this run (once per run)"><span class="pu-swatch comet-swatch"></span><span class="pu-label">Swap</span></button>
       <button class="video-pu-btn quest-btn" id="frostVideoBtn" title="Frost: a 10 second rest, recharged at every checkpoint"><span class="pu-swatch frost-swatch"></span><span class="pu-label">Frost rest</span></button>
       <button class="video-pu-btn quest-btn" id="clawsVideoBtn" title="Take a 10 second break (once per round)"><span class="pu-swatch"></span><span class="pu-label">Monster Claws</span></button>
       </div>
@@ -6553,7 +6617,7 @@ var RHLogic = (function () {
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
     'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight', 'not-a-fan-weight',
     'funscript-settings',
-    'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings', 'ludopath-settings',
+    'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings', 'ludopath-settings', 'traveler-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
     'altar-settings', 'altar-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
     'letter-settings', 'letter-layout', 'merchant-settings', 'merchant-layout', 'well-settings', 'well-layout',
@@ -10259,10 +10323,15 @@ var RHLogic = (function () {
   function applyFeltForPosition(n) {
     let on = true;
     try { on = colorSettings.feltBySection !== false; } catch (e) { /* the board is drawn before the color settings exist */ }
+    let extras = true;
+    try { extras = colorSettings.feltExtras !== false; } catch (e) { /* not loaded yet */ }
     const hsl = on ? tileRangeHSL(n) : null;
+    const rootEl = document.documentElement;
+    rootEl.classList.toggle('felt-extras', !!hsl && extras); // the records and the buttons above the board too
     if (!hsl) {
       boardWrapEl.style.removeProperty('--felt-color');
       boardWrapEl.style.removeProperty('--felt-color-dark');
+      rootEl.style.removeProperty('--section-felt');
       return;
     }
     const [h, s, l] = hsl;
@@ -10272,6 +10341,7 @@ var RHLogic = (function () {
     const a = colorAlpha('colorPanel');
     boardWrapEl.style.setProperty('--felt-color', 'hsla(' + h + ', ' + s + '%, ' + topLightness + '%, ' + a + ')');
     boardWrapEl.style.setProperty('--felt-color-dark', 'hsla(' + h + ', ' + s + '%, ' + bottomLightness + '%, ' + a + ')');
+    rootEl.style.setProperty('--section-felt', 'hsla(' + h + ', ' + s + '%, ' + topLightness + '%, ' + a + ')'); // the board's lighter top: the darker end is near black
   }
 
   const tileEls = {};
@@ -10441,7 +10511,7 @@ var RHLogic = (function () {
   const CLASSIC_BANDS = DEFAULT_BAND_HSL.map(hsl => hslToHex(hsl));
   // The starting colors (also what Reset colors goes back to): the "Default" preset
   const COLOR_DEFAULTS = {
-    bands: MOUNTAIN_BANDS.slice(), snow: '#f4f8fb', moon: '#f4f8fb', snowOn: true, snowFrom: 7, pixel: true, objTint: false, feltBySection: true, bgLand: true, bgSections: true, bgSectionKeys: ['v4_9', 'b2p', 'b3', 'b4'], bgImage: 'v4_9', bgDarken: 20, bgVideoDarken: 50, ladderStyle: 'wood',
+    bands: MOUNTAIN_BANDS.slice(), snow: '#f4f8fb', moon: '#f4f8fb', snowOn: true, snowFrom: 7, pixel: true, objTint: false, feltBySection: true, feltExtras: true, bgLand: true, bgSections: true, bgSectionKeys: ['v4_9', 'b2p', 'b3', 'b4'], bgImage: 'v4_9', bgDarken: 20, bgVideoDarken: 50, ladderStyle: 'wood',
     checkpoint: '#b6b6b6', finish: '#521e2b', passed: '#464545',
     quest: '#b6b6b6', questPassed: '#292929', ladder: '#683f0d', chest: '#e0a84b', merchant: '#71b86f', well: '#74a5d2',
     page: '#171716', panel: '#27211b', text: '#ececec', accent: '#872222',
@@ -11312,6 +11382,8 @@ var RHLogic = (function () {
     if (objTint) objTint.checked = !!colorSettings.objTint;
     const feltBySection = document.getElementById('feltBySectionInput');
     if (feltBySection) feltBySection.checked = colorSettings.feltBySection !== false;
+    const feltExtras = document.getElementById('feltExtrasInput');
+    if (feltExtras) { feltExtras.checked = colorSettings.feltExtras !== false; feltExtras.disabled = colorSettings.feltBySection === false; }
     const bgLand = document.getElementById('bgLandInput');
     if (bgLand) bgLand.checked = colorSettings.bgLand !== false;
     const bgImageSel = document.getElementById('bgImageSelect');
@@ -11359,6 +11431,7 @@ var RHLogic = (function () {
       if (typeof obj.snowFrom === 'number') d.snowFrom = Math.max(1, Math.min(10, Math.round(obj.snowFrom)));
       if (typeof obj.objTint === 'boolean') d.objTint = obj.objTint;
       if (typeof obj.feltBySection === 'boolean') d.feltBySection = obj.feltBySection;
+      if (typeof obj.feltExtras === 'boolean') d.feltExtras = obj.feltExtras;
       if (typeof obj.bgLand === 'boolean') d.bgLand = obj.bgLand;
       if (typeof obj.bgSections === 'boolean') d.bgSections = obj.bgSections;
       if (Array.isArray(obj.bgSectionKeys)) obj.bgSectionKeys.forEach((v, i) => { const k = OLD_LAND_KEYS[v] || v; if (i < 4 && LAND_IMGS[k]) d.bgSectionKeys[i] = k; });
@@ -11802,6 +11875,11 @@ var RHLogic = (function () {
     applyColors();
     saveColors();
   });
+  document.getElementById('feltExtrasInput').addEventListener('change', (e) => {
+    colorSettings.feltExtras = e.target.checked;
+    applyColors();
+    saveColors();
+  });
   document.getElementById('feltBySectionInput').addEventListener('change', (e) => {
     colorSettings.feltBySection = e.target.checked;
     applyColors();
@@ -12076,7 +12154,16 @@ var RHLogic = (function () {
   const KNIGHT_COLORS = { K: '#1b1b22', S: '#cdd4dc', s: '#96a0aa', d: '#5f6872', V: '#111114', R: '#d63a3a', r: '#8f2020', B: '#2f5fb8', Y: '#e6b422', W: '#eaf0f5', H: '#7a4b26' };
   const knightEl = document.getElementById('knight');
   // Knight looks (Game settings → Hero): new colors, and some swap the plume for horns, a crown or a feather
-  const KNIGHT_VARIANTS = {"classic":{"name":"Classic","colors":{},"ability":"No special power."},"gold":{"name":"Golden","colors":{"S":"#f2c94c","s":"#c9952a","d":"#8a5a1c","R":"#f4f4f4","r":"#b8b8b8","B":"#c62828","Y":"#f4f4f4"},"ability":"Rolls a 6 twice as often.","unlock":"Roll a 6 three times in a row."},"dark":{"name":"Dark","colors":{"S":"#4a4a58","s":"#33333f","d":"#22222b","V":"#e53935","B":"#5e35b1","Y":"#b0b0c0","D":"#e8dcc0","W":"#b9b9c9"},"patch":{"0":"....D.....D.....","1":"....DD...DD..K..","2":".....DD.DD..KWK."},"ability":"Starts every run with Devil's Dice.","unlock":"Get Devil's Dice once."},"ice":{"name":"Frost","colors":{"S":"#d8f1ff","s":"#9cc9e6","d":"#5f8fb0","R":"#4fc3f7","r":"#0288d1","B":"#e3f2fd","Y":"#4fc3f7","V":"#0d2a40"},"ability":"Pause a video for a 10-second rest. It recharges at every checkpoint.","unlock":"Rest at a well more than 3 times in one run."},"royal":{"name":"Royal","colors":{"S":"#e1e5ea","s":"#a8b0ba","d":"#6b7480","B":"#6a1b9a","Y":"#f2c230","R":"#f2c230"},"patch":{"0":"................","1":".....Y.Y.Y...K..","2":".....YYYYY..KWK."},"ability":"Your die has a 7th side.","unlock":"Reach space 100."},"crimson":{"name":"Crimson","colors":{"S":"#e57373","s":"#c62828","d":"#7f1d1d","R":"#f2c230","r":"#b8860b","B":"#3a3a44","Y":"#f2c230"},"patch":{"10":"KKKKKKKSSKKKHHHK","11":"KBBBBBKSSSsKKHK.","12":"KBBYBBKSSssdKSK.","13":"KBYYYBKYYYYdKK..","14":"KBBYBBKSSsdK....","15":"KBBBBBKSsKsdK...","16":".KBBBKKdK.KdK...","17":"..KBK.KsK.KsK...","18":"...K.KKdK.KdKK.."},"ability":"Starts every run with a Shield (needs Cards on).","unlock":"Use 2 Shields in one run."},"ruiner":{"name":"Ruiner","patch":{"0":"......d.d.......","1":".....dsd.s...K..","2":"......sdd...KWK."},"colors":{"S":"#a7a7ad","s":"#7c7c84","d":"#55555c","B":"#6b6b72","Y":"#a7a7ad","V":"#1a1a1a","W":"#c9c9cf"},"ability":"Once per run, I lost becomes Ruined!: you stay where you are and keep going.","unlock":"Reach space 50."},"edge":{"name":"Edge","colors":{"S":"#46586a","s":"#33424f","d":"#222c35","V":"#4dd0e1","R":"#4dd0e1","r":"#00838f","B":"#263238","Y":"#4dd0e1","W":"#e0f7fa","H":"#37474f"},"patch":{"0":"......r.r.......","1":".....rR.Rr...K..","2":"......rRr...KWK."},"ability":"4 Edges per run: once per video, press Edge instead of I lost and the video just keeps playing.","unlock":"Reach space 25."}};
+  const KNIGHT_VARIANTS = {"classic":{"name":"Classic","colors":{},"ability":"No special power."},"gold":{"name":"Golden","colors":{"S":"#f2c94c","s":"#c9952a","d":"#8a5a1c","R":"#f4f4f4","r":"#b8b8b8","B":"#c62828","Y":"#f4f4f4"},"ability":"Rolls a 6 twice as often.","unlock":"Roll a 6 three times in a row."},"dark":{"name":"Dark","colors":{"S":"#4a4a58","s":"#33333f","d":"#22222b","V":"#e53935","B":"#5e35b1","Y":"#b0b0c0","D":"#e8dcc0","W":"#b9b9c9"},"patch":{"0":"....D.....D.....","1":"....DD...DD..K..","2":".....DD.DD..KWK."},"ability":"Starts every run with Devil's Dice.","unlock":"Get Devil's Dice once."},"ice":{"name":"Frost","colors":{"S":"#d8f1ff","s":"#9cc9e6","d":"#5f8fb0","R":"#4fc3f7","r":"#0288d1","B":"#e3f2fd","Y":"#4fc3f7","V":"#0d2a40"},"ability":"Pause a video for a 10-second rest. It recharges at every checkpoint.","unlock":"Rest at a well more than 3 times in one run."},"royal":{"name":"Royal","colors":{"S":"#e1e5ea","s":"#a8b0ba","d":"#6b7480","B":"#6a1b9a","Y":"#f2c230","R":"#f2c230"},"patch":{"0":"................","1":".....Y.Y.Y...K..","2":".....YYYYY..KWK."},"ability":"Your die has a 7th side.","unlock":"Reach space 100."},"crimson":{"name":"Crimson","colors":{"S":"#e57373","s":"#c62828","d":"#7f1d1d","R":"#f2c230","r":"#b8860b","B":"#3a3a44","Y":"#f2c230"},"patch":{"10":"KKKKKKKSSKKKHHHK","11":"KBBBBBKSSSsKKHK.","12":"KBBYBBKSSssdKSK.","13":"KBYYYBKYYYYdKK..","14":"KBBYBBKSSsdK....","15":"KBBBBBKSsKsdK...","16":".KBBBKKdK.KdK...","17":"..KBK.KsK.KsK...","18":"...K.KKdK.KdKK.."},"ability":"Starts every run with a Shield (needs Cards on).","unlock":"Use 2 Shields in one run."},"ruiner":{"name":"Ruiner","patch":{"0":"......d.d.......","1":".....dsd.s...K..","2":"......sdd...KWK."},"colors":{"S":"#a7a7ad","s":"#7c7c84","d":"#55555c","B":"#6b6b72","Y":"#a7a7ad","V":"#1a1a1a","W":"#c9c9cf"},"ability":"Once per run, I lost becomes Ruined!: you stay where you are and keep going.","unlock":"Reach space 50."},"edge":{"name":"Edge","colors":{"S":"#46586a","s":"#33424f","d":"#222c35","V":"#4dd0e1","R":"#4dd0e1","r":"#00838f","B":"#263238","Y":"#4dd0e1","W":"#e0f7fa","H":"#37474f"},"patch":{"0":"......r.r.......","1":".....rR.Rr...K..","2":"......rRr...KWK."},"ability":"4 Edges per run: once per video, press Edge instead of I lost and the video just keeps playing.","unlock":"Reach space 25."},"comet":{"name":"Demon","colors":{"K":"#000000","H":"#eb3d82","h":"#870e3e","F":"#f7dbaf","E":"#5f742a","e":"#939d4d","f":"#f3a67d","P":"#5f6077","p":"#3d3747","W":"#fff9ea"},"patch":{"0":"..KKK.....KKK....","1":"..KPpKKKKKPpK....","2":"...KPpHHHHpK..KK.","3":"...KHHhHHHhhKKHHK","4":"...KHHHhHhhhKKHhK","5":"...KHhhFEehhK.fK.","6":"...KhfFFFfhKKFK..","7":"....KFFFFhhKFfK..","8":"...KKKPppKKppK...","9":"..KHWKHWFFffK....","10":"..KhHKhHFKfK.....","11":"..KKKKKKKfK......","12":".KFffKFFfFK......","13":".KfKKFFpfFfK.....","14":"..K.KFffFffK.....","15":"....KPpPppK......","16":"....KPpKPpK......","17":"....KPpKPppK.....","18":"....KPpKKppK.....","19":"...KpppKpppK.....","20":"....KKK.KKK......"},"ability":"Once per run, Swap: trade the video that's playing for another one you haven't seen this run.","unlock":"Click a comet when one flies across the sky.","secret":true}};
+  // how many rows a hero's picture has: 20 like the knight, more when its picture is taller
+  function heroRows(key) {
+    const v = KNIGHT_VARIANTS[key] || KNIGHT_VARIANTS.classic;
+    return Math.max(KNIGHT_PIXELS.length, ...Object.keys(v.patch || {}).map(i => Number(i) + 1));
+  }
+  function heroCols(key) { // 16 like the knight, more when its picture is wider
+    const v = KNIGHT_VARIANTS[key] || KNIGHT_VARIANTS.classic;
+    return Math.max(16, ...Object.values(v.patch || {}).map(r => r.length));
+  }
   function knightSvgMarkup(key) {
     const v = KNIGHT_VARIANTS[key] || KNIGHT_VARIANTS.classic;
     const rows = KNIGHT_PIXELS.slice();
@@ -12123,12 +12210,14 @@ var RHLogic = (function () {
     showPuToast('New hero unlocked: ' + KNIGHT_VARIANTS[k].name + '! Pick it in Game settings → Hero');
     playCardSound(true);
   }
+  // a secret hero's unlock isn't told (the hero is still shown, locked)
+  const heroUnlockHint = v => (v.secret ? "it's a secret" : v.unlock);
   function refreshHeroPicker() {
     document.querySelectorAll('.hero-pick').forEach(b => {
       const k = b.dataset.knight, v = KNIGHT_VARIANTS[k], open = heroUnlocked(k);
       b.classList.toggle('locked', !open);
       b.setAttribute('aria-pressed', String(k === knightVariant));
-      b.title = v.name + (open ? ': ' + v.ability : ' (locked). Unlock: ' + v.unlock);
+      b.title = v.name + (open ? ': ' + v.ability : ' (locked). Unlock: ' + heroUnlockHint(v));
     });
     const v = KNIGHT_VARIANTS[knightVariant];
     const info = document.getElementById('heroInfo');
@@ -12137,7 +12226,10 @@ var RHLogic = (function () {
   function drawKnight(key) {
     knightVariant = KNIGHT_VARIANTS[key] && heroUnlocked(key) ? key : 'classic';
     const svg = document.getElementById('knightSvg');
-    svg.setAttribute('viewBox', '0 0 16 20');
+    const hr = heroRows(knightVariant), hc = heroCols(knightVariant);
+    svg.setAttribute('viewBox', '0 0 ' + hc + ' ' + hr);
+    const boot = document.getElementById('bootKnight'); // the loading screen's walker
+    if (boot) { boot.setAttribute('viewBox', '0 0 ' + hc + ' ' + hr); boot.style.width = (hc * 2) + 'px'; boot.style.height = (hr * 2) + 'px'; }
     svg.innerHTML = knightSvgMarkup(knightVariant);
     try { bootLoad.setKnight(svg.innerHTML); } catch (e) { /* no loading screen */ }
     refreshHeroPicker();
@@ -12153,9 +12245,12 @@ var RHLogic = (function () {
       b.dataset.knight = k;
       b.title = KNIGHT_VARIANTS[k].name;
       b.setAttribute('aria-label', KNIGHT_VARIANTS[k].name);
-      b.innerHTML = '<svg viewBox="0 0 16 20" width="32" height="40" shape-rendering="crispEdges" aria-hidden="true">' + knightSvgMarkup(k) + '</svg><span>' + KNIGHT_VARIANTS[k].name + '</span><i class="hero-lock" aria-hidden="true"></i>';
+      // all the same size, feet on one line, each centered
+      const tallest = Math.max(...Object.keys(KNIGHT_VARIANTS).map(heroRows)), r = heroRows(k);
+      const widest = Math.max(...Object.keys(KNIGHT_VARIANTS).map(heroCols)), c = heroCols(k);
+      b.innerHTML = '<svg viewBox="' + (c - widest) / 2 + ' ' + (r - tallest) + ' ' + widest + ' ' + tallest + '" width="' + widest * 2 + '" height="' + tallest * 2 + '" shape-rendering="crispEdges" aria-hidden="true">' + knightSvgMarkup(k) + '</svg><span>' + KNIGHT_VARIANTS[k].name + '</span><i class="hero-lock" aria-hidden="true"></i>';
       b.addEventListener('click', () => {
-        if (!heroUnlocked(k)) { showPuToast(KNIGHT_VARIANTS[k].name + ' is locked. Unlock: ' + KNIGHT_VARIANTS[k].unlock); return; }
+        if (!heroUnlocked(k)) { showPuToast(KNIGHT_VARIANTS[k].name + ' is locked. Unlock: ' + heroUnlockHint(KNIGHT_VARIANTS[k])); return; }
         drawKnight(k);
         if (heroUnlocks.has(k)) saveSetting('knight-variant', JSON.stringify({ key: k })); // a hero borrowed in dev mode isn't remembered
         if (typeof applyHeroStart === 'function') applyHeroStart();
@@ -12177,7 +12272,8 @@ var RHLogic = (function () {
     if (!tile || !tile.offsetWidth) return;
     // 8-bit style: exactly 2 screen px per knight pixel, like everything else
     const pixel = document.documentElement.classList.contains('pixel');
-    const w = pixel ? 32 : tile.offsetWidth * 0.8, h = w * 20 / 16;
+    const pp = pixel ? 2 : tile.offsetWidth * 0.8 / 16; // screen px per hero pixel
+    const w = pp * heroCols(knightVariant), h = pp * heroRows(knightVariant);
     knightEl.style.width = w + 'px';
     knightEl.style.height = h + 'px';
     let x = tile.offsetLeft + (tile.offsetWidth - w) / 2;
@@ -12286,7 +12382,7 @@ var RHLogic = (function () {
   }
   notFanBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleNotFan(); notFanBtn.blur(); });
   // how likely a Not a fan video is to be picked: steps 0-3 of RHLogic.FAV_STEPS (Never, ¼, ½, Normal)
-  let notFanStep = 0; // Never
+  let notFanStep = 2; // ½: half as likely
   const notFanWeightInput = document.getElementById('notFanWeightInput');
   const clampNotFanStep = v => Math.max(0, Math.min(3, Math.round(Number(v)) || 0));
   function showNotFanWeight() {
@@ -12301,7 +12397,7 @@ var RHLogic = (function () {
   }
   notFanWeightInput.addEventListener('change', () => setNotFanWeight(notFanWeightInput.value));
   (async () => {
-    try { const v = await loadSetting('not-a-fan-weight'); if (v) { const o = JSON.parse(v); if (typeof o.step === 'number') notFanStep = clampNotFanStep(o.step); } } catch (e) { /* Never */ }
+    try { const v = await loadSetting('not-a-fan-weight'); if (v) { const o = JSON.parse(v); if (typeof o.step === 'number') notFanStep = clampNotFanStep(o.step); } } catch (e) { /* ½ */ }
     showNotFanWeight();
   })();
   (async () => {
@@ -13900,7 +13996,7 @@ var RHLogic = (function () {
       const isAlarm = rc.introMode === 'alarm';
       const modeSw = document.createElement('label');
       modeSw.className = 'toggle cap-intro-mode';
-      modeSw.title = 'On: play an intro video if you pick one. Off: the caption scrolls across the screen with an alarm.';
+      modeSw.title = 'Off: before the round, the caption scrolls across a flashing red screen with an alarm sound (the alarm animation). On: no alarm; instead a video clip of your own plays first (pick the file with + Intro clip).';
       const modeCb = document.createElement('input');
       modeCb.type = 'checkbox';
       modeCb.checked = !isAlarm;
@@ -14889,7 +14985,7 @@ var RHLogic = (function () {
   var remixPlan = null, remixIdx = 0, remixDone = false, remixRaf = null;
   var dimPlan = null;         // { points, idx, used, baseDur, last }
   var dimSwitching = false;   // the next video is loading: the round's timings carry over
-  var devForceNext = '';      // dev mode: 'remix' | 'dimension' | 'ludo' for the next landing
+  var devForceNext = '';      // dev mode: 'remix' | 'dimension' | 'ludo' for the next landing, 'traveler' after the next round
   const cutChanceInput = document.getElementById('cutChanceInput');
   const remixEnabledInput = document.getElementById('remixEnabledInput');
   const dimensionEnabledInput = document.getElementById('dimensionEnabledInput');
@@ -14936,6 +15032,14 @@ var RHLogic = (function () {
   }
   function clearDevForce() { devForceNext = ''; const sel = document.getElementById('devForceSelect'); if (sel) sel.value = ''; }
   document.getElementById('devForceSelect').addEventListener('change', (e) => {
+    if (e.target.value === 'comet') { // not for a landing: a comet right away, to look at
+      e.target.value = devForceNext || '';
+      if (!devMode) { showPuToast('Turn dev mode on for this to count'); return; }
+      const menu = document.querySelector('.menu-panel.open, #menuPanel.open');
+      showPuToast('A comet is coming: look at the top of the screen');
+      setTimeout(() => spawnComet(true), menu ? 600 : 300);
+      return;
+    }
     devForceNext = e.target.value;
     if (devForceNext && !devMode) showPuToast('Turn dev mode on for this to count');
   });
@@ -15355,6 +15459,7 @@ var RHLogic = (function () {
   const WAIT_TIP_CHANCE = 0.4;
   const WAIT_TIPS = [
     'Walk past merchants and chests too often and the <b>Ludopath Demon</b> shows up with a bet. Finish her round and she pays you a card.',
+    'Every chest and merchant you skip makes the <b>Traveling Merchant</b> more likely. She grabs a random card of yours for one of hers, or gives you one for another round.',
     'Don\u2019t like the background image? Change it in <b>Color and background</b>, under <b>Background picture</b>!',
     'Deathgrip is the worst enemy of any good run.',
     'Too hard? Increase the resting time: <b>Wait between rolls</b>, in Game settings.',
@@ -15604,6 +15709,7 @@ var RHLogic = (function () {
     const watched = videoWatchedToEnd(); // before the cut's plan is cleared (Remix's end counts)
     clearCutPlans();
     activeCutType = null;
+    if (travelerRound) { travelerRound = false; travelerRoundOver(watched); return; } // the Traveling Merchant's round: her card, or nothing
     if (ludoBet && ludoBet.space != null && ludoRoundOver(watched)) return; // the Ludopath Demon's bet: another round, or her pay
     afterMainVideo();
   }
@@ -15633,6 +15739,7 @@ var RHLogic = (function () {
     if (!letterHandledThisTurn && maybeOfferLetter()) { playObjectSound('letter'); return; }     // a letter: pick a side quest
     if (!altarHandledThisTurn && maybeOfferAltar()) { playObjectSound('altar'); return; }       // an altar: 4 rounds for any card
     if (!wellHandledThisTurn && maybeOfferWell()) { playObjectSound('well'); return; }         // and the well
+    if (!travelerHandledThisTurn && maybeOfferTraveler()) return;                               // the Traveling Merchant
     activeCues = null;
     lastCueText = null;
     hideSubtitleCard();
@@ -17581,6 +17688,10 @@ var RHLogic = (function () {
   rollBtn.addEventListener('click', () => {
     if (busy || draftOpen || pickingVideo || preRunQuests) return;
     if (wantsStartQuestPick()) { openStartQuestPicker(); return; }
+    if (position === 0 && current.runRolls === 0) { // a new run starts: the menu and Game settings get out of the way
+      if (libraryEl.classList.contains('open')) closeSidebar();
+      if (gamePanelEl.classList.contains('open')) setGamePanelOpen(false);
+    }
     waitingForRoll = false;
     hideWaitTip();
     busy = true;
@@ -17593,6 +17704,7 @@ var RHLogic = (function () {
     chestHandledThisTurn = false;
     decisionLeft = null;
     merchantHandledThisTurn = false;
+    travelerHandledThisTurn = false;
     wellHandledThisTurn = false;
     letterHandledThisTurn = false;
     altarHandledThisTurn = false;
@@ -17778,6 +17890,7 @@ var RHLogic = (function () {
       heroItems: obj && obj.heroItems && typeof obj.heroItems === 'object' ? { devilsDice: !!obj.heroItems.devilsDice, shield: !!obj.heroItems.shield } : {},
       frostUsed: !!(obj && obj.frostUsed),
       ruinedUsed: !!(obj && obj.ruinedUsed),
+      swapUsed: !!(obj && obj.swapUsed),
       edgesUsed: Math.max(0, Math.min(4, Number(obj && obj.edgesUsed) || 0)),
       rests: Math.max(0, Number(obj && obj.rests) || 0),
       shieldsUsed: Math.max(0, Number(obj && obj.shieldsUsed) || 0),
@@ -17844,6 +17957,8 @@ var RHLogic = (function () {
     }
     const fb = document.getElementById('frostVideoBtn');
     if (fb) fb.classList.toggle('show', knightVariant === 'ice' && !questRun.frostUsed);
+    const sb = document.getElementById('swapVideoBtn');
+    if (sb) sb.classList.toggle('show', knightVariant === 'comet' && !questRun.swapUsed);
   }
   function questHas(key) { return questRun.items.includes(key); }
   let sixStreak = 0; // Golden's unlock: 6, 6, 6 in a row
@@ -18692,6 +18807,7 @@ var RHLogic = (function () {
     if (/^Altar/i.test(kicker)) return c.altar || '#b39ddb';
     if (/^Monkey/i.test(kicker)) return POWERUPS.monkeysPaw.color;
     if (/^Ludopath/i.test(kicker)) return '#c9a227';
+    if (/^Traveling/i.test(kicker)) return '#8f9e3f';
     return null;
   }
   // the pop-up's object, by its kicker: its map icon goes at the top
@@ -18701,6 +18817,16 @@ var RHLogic = (function () {
     const wrap = document.getElementById('questIcon');
     const hit = POPUP_ICONS.find(([re]) => re.test(kicker));
     wrap.innerHTML = '';
+    wrap.classList.remove('with-took');
+    if (/^Traveling/i.test(kicker)) { // the Traveling Merchant: her picture
+      const img = document.createElement('img');
+      img.className = 'traveler-pic';
+      img.alt = 'The Traveling Merchant';
+      img.src = TRAVELER_IMG;
+      wrap.appendChild(img);
+      wrap.hidden = false;
+      return;
+    }
     if (/^Ludopath/i.test(kicker)) { // the Ludopath Demon: her picture
       const img = document.createElement('img');
       img.className = 'ludo-pic';
@@ -18743,7 +18869,7 @@ var RHLogic = (function () {
       art: ['.....O......', '....OYO.....', '....OWO.....', 'OOOOYWYOOOO.', 'OYYYYWYYYYO.', '.OYYYYYYGO..', '..OYYYYYGO..', '..OYYOYYGO..', '.OYYO.OYGO..', '.OYO...OGO..', 'OOO.....OOO.'] },
   };
   const POPUP_CORNERS = [[/^Chest/i, 'chest'], [/^Merchant/i, 'pouch'], [/^Well/i, 'well'], [/^Letter/i, 'letter'],
-    [/^Altar/i, 'altar'], [/^Ladder/i, 'ladder'], [/^Side quest/i, 'scroll'], [/^Ludopath/i, 'ludo'],
+    [/^Altar/i, 'altar'], [/^Ladder/i, 'ladder'], [/^Side quest/i, 'scroll'], [/^Ludopath/i, 'ludo'], [/^Traveling/i, 'pouch'],
     [/^Monkey/i, 'paw'], [/run complete/i, 'win']];
   const cornerSvgCache = {};
   function cornerSvg(key, corner) {
@@ -18779,6 +18905,7 @@ var RHLogic = (function () {
   }
   function closeQuestLayer() {
     pauseDecisionTimer();
+    questLayer.classList.remove('wide', 'no-kicker');
     document.getElementById('questPickList').hidden = true;
     document.getElementById('questPickList').classList.remove('altar-list');
     questLayer.classList.remove('open');
@@ -19647,7 +19774,7 @@ var RHLogic = (function () {
     actions.innerHTML = '';
     actions.append(
       questButton('Open', true, () => { closeQuestLayer(); ludoDeal(); openChest(c); }),
-      questButton('Leave it', false, () => { closeQuestLayer(); ludoSnub(); completeTurn(); })
+      questButton('Leave it', false, () => { closeQuestLayer(); ludoSnub(); travelerSnub(); completeTurn(); })
     );
     openQuestLayer();
     armDecisionTimer(); // the Wait between rolls runs while you decide
@@ -20088,7 +20215,7 @@ var RHLogic = (function () {
     merchantCardsEl.hidden = false;
     const actions = document.getElementById('questActions');
     actions.innerHTML = '';
-    actions.append(questButton('Leave', false, () => { closeMerchant(); ludoSnub(); showPuToast('You left the merchant'); completeTurn(); }));
+    actions.append(questButton('Leave', false, () => { closeMerchant(); ludoSnub(); travelerSnub(); showPuToast('You left the merchant'); completeTurn(); }));
     openQuestLayer();
     armDecisionTimer(); // the Wait between rolls runs while you decide
     if (!soundSettings.objects) playCardSound(false); // otherwise the object's own sound plays
@@ -20363,7 +20490,9 @@ var RHLogic = (function () {
   // you've passed that hasn't played this run (any from those spaces if they've all played).
   // null: nothing else anywhere, the same video again.
   var ludoNextVideo = null; // { space, pick: { file, folderName } } for showVideoFor
-  function ludoSecondVideo(space) {
+  function ludoSecondVideo(space) { return otherVideoFor(space); }
+  // (also the Demon's Swap)
+  function otherVideoFor(space) {
     const playedRun = c => runVideoSets.current.has(watchKey(c.file));
     const same = dimensionChoices(space).filter(c => c.file && c.file !== currentMainFile);
     if (same.length) {
@@ -20415,6 +20544,235 @@ var RHLogic = (function () {
     playCardSound(true);
   }
   // dice rattling in a cup, then a coin chime
+  // ======================================================================
+  // ---- The Traveling Merchant: after a round she may stop by. Another round for a card
+  // (pick 1 of 2), or a trade: she grabs a random card from your hand, you pick one of hers. Every chest and merchant you
+  // walk past or leave makes her more likely; once she shows up it goes back to her base chance.
+  // ======================================================================
+  const TRAVELER_IMG = 'data:image/gif;base64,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';
+  const TRAVELER_STEP = 10, TRAVELER_MAX = 60; // % per chest or merchant walked past or left; her highest chance
+  var travelerEnabled = true, travelerChance = 5, travelerHeat = 0;
+  var travelerHandledThisTurn = false;
+  var travelerRound = false; // her extra round is playing
+  const travelerEnabledInput = document.getElementById('travelerEnabledInput');
+  const travelerChanceInput = document.getElementById('travelerChanceInput');
+  // her lines: bubbly, cheerful, always selling
+  const TRAVELER_HELLO = [
+    'Hiii! Yoo-hoo, over here! Fresh cards, still warm from the road\u266a',
+    'Ta-daa! Your favorite merchant is here! Let\u2019s make a deal, deal, deal!',
+    'Oof, this bag is SO heavy\u2026 help a girl out and take something? Hehe\u266a',
+    'Ooh, a customer! Don\u2019t be shy, I don\u2019t bite\u2026 much! Ehehe\u266a'
+  ];
+  const TRAVELER_SKIPPED_HELLO = [
+    'You walked RIGHT past that chest! Lucky for you, I deliver\u266a',
+    'Skipping the other merchants? Aww, you were saving yourself for me! \u2661',
+    'No chests, no shops\u2026 you look SO card-hungry! Good thing I\u2019m here\u266a'
+  ];
+  // after you pick Trade: she grabs one of your cards at random ({card} = its name)
+  const TRAVELER_GRAB = [
+    'Eeny, meeny, miny\u2026 THIS one! Ooh, {card}, shiny! Mine now\u266a',
+    '*rummage rummage* Gotcha! {card} is coming with me\u2026 hehe!',
+    'No peeking! \u2026Oh, {card}! Great pick, me! \u2606',
+    'Into the bag you go, {card}! Bye-byeee\u266a'
+  ];
+  const TRAVELER_PAY = [
+    'Yaaay, you did it! A deal\u2019s a deal, pick your prize\u266a',
+    'Woohoo! You finished it! Go on, take your pick! \u2606',
+    'Look at you go! Okay okay, one card, any card (of these two)\u266a'
+  ];
+  const TRAVELER_NO_CARD = [
+    'Awww, you didn\u2019t finish it? No card, then! See you down the road\u266a',
+    'Hmph! Half a round, zero cards! Byeee\u2026 for now! \u2606',
+    'Pfft, quitter! Hehe, just kidding. But still no card\u266a'
+  ];
+  const TRAVELER_BYE = [
+    'Aww, okay! Toodles\u266a',
+    'Your loss, cutie! Byeee! \u2606',
+    'Fine, fine! I\u2019ll be around\u2026 I always am\u266a'
+  ];
+  const travelerLine = (list, card) => list[Math.floor(Math.random() * list.length)].replace('{card}', card || '');
+  var travelerSkipped = 0; // chests and merchants walked past or left since she last came
+  function travelerChanceNow() { return Math.min(TRAVELER_MAX, travelerChance + travelerHeat); }
+  function updateTravelerStatus() {
+    document.getElementById('travelerCoverage').textContent = travelerChance + '% chance';
+    travelerChanceInput.disabled = !travelerEnabled;
+    const extra = travelerChanceNow() - travelerChance;
+    document.getElementById('travelerNow').textContent = !travelerEnabled ? '' : !powerupsEnabled ? 'She needs Cards on.'
+      : 'Right now: ' + travelerChanceNow() + '%' + (extra > 0 ? ' (+' + extra + '% for the chests and merchants you skipped)' : '') + '.';
+  }
+  function saveTravelerSettings() { saveSetting('traveler-settings', JSON.stringify({ enabled: travelerEnabled, chance: travelerChance })); }
+  function setTravelerSettings(o, save) {
+    if (typeof o.enabled === 'boolean') travelerEnabled = o.enabled;
+    if (typeof o.chance === 'number' && isFinite(o.chance)) travelerChance = Math.max(0, Math.min(50, Math.round(o.chance)));
+    travelerEnabledInput.checked = travelerEnabled;
+    travelerChanceInput.value = travelerChance;
+    updateTravelerStatus();
+    if (save) saveTravelerSettings();
+  }
+  travelerEnabledInput.addEventListener('change', () => setTravelerSettings({ enabled: travelerEnabledInput.checked }, true));
+  travelerChanceInput.addEventListener('input', () => setTravelerSettings({ chance: Number(travelerChanceInput.value) }, true));
+  document.getElementById('powerupsEnabledInput').addEventListener('change', () => setTimeout(updateTravelerStatus, 0));
+  (async function loadTravelerSettings() {
+    try { const v = await loadSetting('traveler-settings'); if (v) setTravelerSettings(JSON.parse(v), false); else updateTravelerStatus(); } catch (e) { updateTravelerStatus(); }
+  })();
+  function travelerSnub(n) { travelerHeat += TRAVELER_STEP * (n || 1); travelerSkipped += n || 1; updateTravelerStatus(); }
+  // chests and merchants this roll walked past without stopping (still closed / unsold)
+  function travelerWalkedPast() {
+    const from = questRound && typeof questRound.start === 'number' ? questRound.start : position;
+    let n = 0;
+    if (chestsEnabled && powerupsEnabled) chests.forEach(c => { if (!c.opened && passedOnRoute(c.space, from, position, false)) n++; });
+    if (merchantActive()) merchants.forEach(m => { if (!m.sold && passedOnRoute(m.space, from, position, false)) n++; });
+    if (n) travelerSnub(n);
+  }
+  function travelerCards() { // the cards you hold: one entry per card
+    const out = [];
+    Object.keys(run.once).forEach(k => { for (let i = 0; i < run.once[k]; i++) out.push(k); });
+    run.persist.forEach(k => out.push(k));
+    return out.filter(k => POWERUPS[k]);
+  }
+  function takeCard(k) {
+    if (run.once[k]) { run.once[k]--; if (!run.once[k]) delete run.once[k]; }
+    else run.persist = run.persist.filter(x => x !== k);
+    saveRun();
+    renderPowerups();
+  }
+  // At the end of the turn (after the round and any chest, merchant... on the space)
+  function maybeOfferTraveler() {
+    travelerHandledThisTurn = true;
+    travelerWalkedPast();
+    const forced = devMode && devForceNext === 'traveler';
+    if (!forced && (!travelerEnabled || !powerupsEnabled)) return false;
+    if (ludoBet || position < 1 || position >= 100 || !draftPool().length) return false;
+    if (forced) clearDevForce();
+    else if (Math.random() * 100 >= travelerChanceNow()) return false;
+    travelerHeat = 0; // she came: back to her base chance
+    updateTravelerStatus();
+    offerTraveler();
+    playObjectSound('merchant');
+    return true;
+  }
+  function travelerPopup(title, desc) {
+    document.getElementById('questKicker').textContent = 'Traveling Merchant \u00b7 space ' + position;
+    document.getElementById('questTitle').textContent = title;
+    document.getElementById('questThumbWrap').hidden = true;
+    document.getElementById('questItem').hidden = true;
+    document.getElementById('questDesc').innerHTML = desc;
+    merchantCardsEl.innerHTML = '';
+    merchantCardsEl.hidden = true;
+    questLayer.classList.remove('wide');
+    questLayer.classList.add('no-kicker'); // the kicker still picks her picture, colors and corners
+    const took = document.querySelector('#questIcon .trav-took');
+    if (took) { took.remove(); document.getElementById('questIcon').classList.remove('with-took'); }
+    const actions = document.getElementById('questActions');
+    actions.innerHTML = '';
+    return actions;
+  }
+  function travelerLeave() { closeMerchant(); completeTurn(); }
+  function travelerSayBye() { showPuToast('Traveling Merchant: \u201c' + travelerLine(TRAVELER_BYE) + '\u201d'); travelerLeave(); }
+  function offerTraveler() {
+    backToBoard(); // close the video first, then her pop-up over the board
+    const lines = travelerSkipped > 0 && Math.random() < 0.7 ? TRAVELER_SKIPPED_HELLO : TRAVELER_HELLO;
+    travelerSkipped = 0;
+    const hello = travelerLine(lines);
+    const canRound = spaceHasVideo(position);
+    const mine = travelerCards();
+    const tradeText = 'she grabs a random card from your hand and you pick one of hers.';
+    const what = canRound && mine.length ? 'Play <b>another round</b> for 1 of 2 cards, or <b>trade</b>: ' + tradeText
+      : canRound ? 'Play <b>another round</b> and pick 1 of 2 cards.'
+      : mine.length ? '<b>Trade</b>: ' + tradeText : '';
+    const actions = travelerPopup('A traveling merchant', '\u201c' + hello + '\u201d' + (what ? '<br>' + what : ''));
+    if (canRound) {
+      const round = questButton('Another round for a card', true, () => { closeMerchant(); startTravelerRound(); });
+      round.title = 'Another video plays (one you haven\u2019t seen this run, if there is one). Watch it to the end and pick 1 of 2 cards';
+      actions.append(round);
+    }
+    if (mine.length) {
+      const trade = questButton('Trade a card', true, () => travelerTrade());
+      trade.title = 'She takes a random card from your hand (no backing out!), then you pick one of hers';
+      actions.append(trade);
+    }
+    if (!canRound && !mine.length) { // nothing to deal with: she gives up
+      actions.append(questButton('Continue', true, travelerLeave));
+      document.getElementById('questDesc').innerHTML = '\u201c' + hello + '\u201d<br>\u201cWait\u2026 your hands are empty?! Aww. Next time, okay?\u266a\u201d';
+    } else actions.append(questButton('No thanks', false, travelerSayBye));
+    openQuestLayer();
+    armDecisionTimer(); // the Wait between rolls runs while you decide
+  }
+  // Trade: she grabs a random card from your hand (each card you hold as likely), then you pick one of hers
+  function travelerTrade() {
+    const mine = travelerCards();
+    if (!mine.length) { travelerLeave(); return; }
+    const given = mine[Math.floor(Math.random() * mine.length)];
+    const pool = draftPool().filter(k => k !== given);
+    if (!pool.length) { showPuToast('She has nothing to trade for it'); travelerLeave(); return; }
+    takeCard(given);
+    const offer = weightedSample(pool, Math.min(3, pool.length));
+    const actions = travelerPopup('Pick one of hers', '\u201c' + travelerLine(TRAVELER_GRAB, POWERUPS[given].name) + '\u201d');
+    // the card she took, to the right of her picture
+    const icon = document.getElementById('questIcon');
+    const took = document.createElement('div');
+    took.className = 'trav-took';
+    const lab = document.createElement('p'); lab.className = 'trav-took-label'; lab.textContent = 'She took';
+    const art = document.createElement('span'); art.className = 'trav-took-art'; paintSwatch(art, given); art.style.backgroundSize = '70%';
+    const nm = document.createElement('p'); nm.className = 'trav-took-name'; nm.textContent = POWERUPS[given].name;
+    took.append(lab, art, nm);
+    took.title = POWERUPS[given].name + ': ' + (POWERUPS[given].desc || '').replace(/[*~]/g, '');
+    icon.appendChild(took);
+    icon.classList.add('with-took');
+    offer.forEach(k => merchantCardsEl.appendChild(merchantCardEl(k, () => {
+      const replaced = grantCard(k);
+      closeMerchant();
+      showPuToast('Traded ' + POWERUPS[given].name + ' for ' + POWERUPS[k].name + (replaced && replaced !== k ? ' (it replaced your ' + POWERUPS[replaced].name + ')' : ''));
+      playCardSound(POWERUPS[k].kind === 'persist');
+      completeTurn();
+    })));
+    merchantCardsEl.hidden = false;
+    questLayer.classList.toggle('wide', merchantCardsEl.children.length > 2);
+    const pic = document.querySelector('#questIcon img.traveler-pic');
+    if (pic) pic.classList.add('half'); // the cards need the room
+    playCardSound(false);
+    armDecisionTimer();
+  }
+  // Another round: a video for this space you haven't seen this run (or one from a space you passed)
+  function startTravelerRound() {
+    travelerRound = true;
+    turnVideos++;
+    const other = otherVideoFor(position);
+    if (other) {
+      ludoNextVideo = other;
+      showPuToast('The merchant\u2019s round' + (other.space !== position ? ', from space ' + other.space : '') + ': watch it to the end for a card');
+      maybeShowSubtitleThenPlay(other.space);
+    } else {
+      showPuToast('The merchant\u2019s round: watch it to the end for a card');
+      maybeShowSubtitleThenPlay(position);
+    }
+  }
+  function travelerRoundOver(watched) {
+    backToBoard();
+    if (!watched) {
+      const actions = travelerPopup('No card', '\u201c' + travelerLine(TRAVELER_NO_CARD) + '\u201d');
+      actions.append(questButton('Continue', true, travelerLeave));
+      openQuestLayer();
+      return;
+    }
+    const pool = draftPool();
+    if (!pool.length) { showPuToast('She has no cards left to give'); completeTurn(); return; }
+    const offer = weightedSample(pool, Math.min(2, pool.length));
+    const actions = travelerPopup('Pick a card', '\u201c' + travelerLine(TRAVELER_PAY) + '\u201d');
+    offer.forEach(k => merchantCardsEl.appendChild(merchantCardEl(k, () => {
+      const replaced = grantCard(k);
+      closeMerchant();
+      showPuToast('You got ' + POWERUPS[k].name + (replaced && replaced !== k ? ' (it replaced your ' + POWERUPS[replaced].name + ')' : ''));
+      playCardSound(POWERUPS[k].kind === 'persist');
+      completeTurn();
+    })));
+    merchantCardsEl.hidden = false;
+    openQuestLayer();
+    const pic = document.querySelector('#questIcon img.traveler-pic');
+    if (pic) pic.classList.add('half'); // like the Ludopath Demon's pay: only her upper half, so the cards fit
+    playCardSound(false);
+  }
+
   function playLudoSound() {
     if (!soundSettings.objects) { playCardSound(false); return; }
     if (effectsGain() <= 0) return;
@@ -20974,6 +21332,7 @@ var RHLogic = (function () {
         cutAlarm: cutAlarmEnabled
       },
       ludopath: { enabled: ludoEnabled, chance: ludoChance },
+      traveler: { enabled: travelerEnabled, chance: travelerChance },
       settings: {
         cooldownSeconds: cooldownSeconds,
         videoWidthPx: Number(videoWidthInput.value) || 1400,
@@ -21183,6 +21542,7 @@ var RHLogic = (function () {
     }
 
     if (data.ludopath) setLudoSettings(data.ludopath, true); // presets saved before her: left as she is
+    if (data.traveler) setTravelerSettings(data.traveler, true); // the Traveling Merchant (same)
     if (data.sound) { setSoundSettings(data.sound); saveSoundSettings(); }
     if (typeof data.favoriteWeight === 'number') setFavWeight(data.favoriteWeight); // presets saved before it: left as it is
     if (typeof data.notFanWeight === 'number') setNotFanWeight(data.notFanWeight);
@@ -21776,7 +22136,7 @@ var RHLogic = (function () {
   })();
 
   // ---- Default game presets that come with the app ----
-  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true}}},"Casual":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":0,"autoRollEnabled":false},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":true,"chance":100,"max":3,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":100},"repeatCaptions":[{"id":"rc1792650500630f6a0f30626ae58","text":"Death Grip","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc17926505376203eac2a68f6cce8","text":"Hold Breath","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc1792650757335c31f2484dc6878","text":"Just Tip","mode":"random","interval":30,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650838135bdb75edea64318","text":"Massage Balls","mode":"random","interval":30,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650999265ad279650a91868","text":"Both Hands","mode":"constant","interval":10,"count":6,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":true,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":10,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":6,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":1,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":5,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}}};
+  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true}}},"Casual":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":0,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":true,"chance":100,"max":3,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":100},"repeatCaptions":[{"id":"rc1792650500630f6a0f30626ae58","text":"Death Grip","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc17926505376203eac2a68f6cce8","text":"Hold Breath","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc1792650757335c31f2484dc6878","text":"Just Tip","mode":"random","interval":30,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650838135bdb75edea64318","text":"Massage Balls","mode":"random","interval":30,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650999265ad279650a91868","text":"Both Hands","mode":"constant","interval":10,"count":6,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":true,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":10,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":6,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":5,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}}};
   const DEFAULT_GAME_FAVORITES = ["FL Classic", "Casual", "Normal", null, null];
 
   // ---- Game presets + their 5 favorite slots (top of Game settings) ----
@@ -22044,6 +22404,28 @@ var RHLogic = (function () {
           if (changed) savePresets();
           saveSetting('game-presets-seeded', JSON.stringify({ v: 12 }));
         }
+        // v13: the built-in Casual rolls by itself (Auto roll on)
+        if (seeded && JSON.parse(seeded).v < 13) {
+          const c = gamePresets['Casual'];
+          if (c) { c.settings = c.settings || {}; c.settings.autoRollEnabled = true; savePresets(); }
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 13 }));
+        }
+        // v14: up to 2 invasions per video in the built-in Normal (3 in Casual), where still lower;
+        // the setting in use changes too if that preset is the one loaded
+        if (seeded && JSON.parse(seeded).v < 14) {
+          const MAX = { Normal: 2, Casual: 3 };
+          Object.keys(MAX).forEach(n => { const rv = gamePresets[n] && gamePresets[n].randomVideo; if (rv && !(rv.max >= MAX[n])) rv.max = MAX[n]; });
+          savePresets();
+          try {
+            const cur = await loadSetting('current-game-preset'); const cn = cur && JSON.parse(cur).name;
+            if (MAX[cn]) {
+              const raw = await loadSetting('random-video-settings'), rv = raw ? JSON.parse(raw) : null;
+              if (rv && typeof rv.max === 'number' && rv.max < MAX[cn]) { rv.max = MAX[cn]; await saveSetting('random-video-settings', JSON.stringify(rv)); }
+              if (randomVideoMax < MAX[cn]) { randomVideoMax = MAX[cn]; randomVideoMaxInput.value = randomVideoMax; }
+            }
+          } catch (e) { /* none loaded */ }
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 14 }));
+        }
         if (!seeded) {
           // nothing from Game settings saved yet: a brand new player
           const firstStart = !(await loadSetting('cooldown-seconds')) && !(await loadSetting('modifier-settings')) && !(await loadSetting('subtitle-settings'));
@@ -22051,7 +22433,7 @@ var RHLogic = (function () {
           DEFAULT_GAME_FAVORITES.forEach((n, i) => { if (n && !favs[i] && !favs.includes(n)) favs[i] = n; });
           savePresets();
           saveFavs();
-          saveSetting('game-presets-seeded', JSON.stringify({ v: 12 }));
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 14 }));
           if (firstStart && gamePresets.Normal) { // start with the Normal game preset, as the menu starts with Default
             applyPreset(gamePresets.Normal);
             saveSetting('current-game-preset', JSON.stringify({ name: 'Normal' }));
@@ -22545,16 +22927,17 @@ var RHLogic = (function () {
     const rows = KNIGHT_PIXELS.slice();
     if (v.patch) Object.keys(v.patch).forEach(i => { rows[Number(i)] = v.patch[i]; });
     const colors = Object.assign({}, KNIGHT_COLORS, v.colors);
-    const px = Math.max(6, Math.floor(Math.min(W / 3.4, H / 2.7) / 20));
-    const ox = Math.round(W / 2 - 8 * px), oy = Math.round(H * 0.53 - 10 * px);
-    const floor = oy + 20 * px;
+    const R = rows.length;
+    const px = Math.max(6, Math.floor(Math.min(W / 3.4, H / 2.7) / R));
+    const ox = Math.round(W / 2 - Math.max(...rows.map(r => r.length)) / 2 * px), oy = Math.round(H * 0.53 - R / 2 * px);
+    const floor = oy + R * px;
     const blocks = [];
     rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = colors[row[x]]; if (c) blocks.push({ hx: ox + x * px, hy: oy + y * px, c, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, rest: false }); } });
     // where each block lands in the rubble pile
     const pileW = 12 * px;
     blocks.forEach(b => {
       b.landX = W / 2 + (Math.random() - 0.5) * pileW * (0.5 + Math.random());
-      b.delay = (1 - (b.hy - oy) / (20 * px)) * 0.1 + Math.random() * 0.06; // the legs give way first
+      b.delay = (1 - (b.hy - oy) / (R * px)) * 0.1 + Math.random() * 0.06; // the legs give way first
     });
     const dust = [];
     const puff = (x, y, n) => { for (let i = 0; i < n; i++) dust.push({ x, y, vx: (Math.random() - 0.5) * 3.2, vy: -Math.random() * 1.8, r: px * (0.3 + Math.random() * 0.6), life: 0, max: 40 + Math.random() * 40 }); };
@@ -22607,7 +22990,7 @@ var RHLogic = (function () {
         // pulled back together, bottom row first
         const rt = Math.min(1, (t - T_REBUILD) / (T_DONE - T_REBUILD));
         blocks.forEach(b => {
-          const order = 1 - (b.hy - oy) / (20 * px);           // 0 at the feet, 1 at the plume
+          const order = 1 - (b.hy - oy) / (R * px);           // 0 at the feet, 1 at the plume
           const lt = Math.max(0, Math.min(1, (rt - order * 0.45) / 0.55));
           const e = back(lt);
           const x = b.fx + (b.hx - b.fx) * e, y = b.fy + (b.hy - b.fy) * e - Math.sin(lt * Math.PI) * 4 * px;
@@ -22771,6 +23154,7 @@ var RHLogic = (function () {
     activeCutType = null;
     clearCutPlans();
     ludoBet = null; // the run is over: so is the bet
+    travelerRound = false;
     showEverything();
     finishCooldown(true);
 
@@ -23054,6 +23438,7 @@ var RHLogic = (function () {
     activeCutType = null;
     clearCutPlans();
     ludoBet = null; // the run is over: so is the bet
+    travelerRound = false;
     showEverything();
     finishCooldown(true);
 
@@ -23627,6 +24012,7 @@ var RHLogic = (function () {
     chestHandledThisTurn = false;
     decisionLeft = null;
     merchantHandledThisTurn = false;
+    travelerHandledThisTurn = false;
     wellHandledThisTurn = false;
     letterHandledThisTurn = false;
     altarHandledThisTurn = false;
@@ -23957,6 +24343,7 @@ var RHLogic = (function () {
     activeCutType = null;
     clearCutPlans();
     if (ludoBet) { ludoBet = null; showPuToast('The Ludopath Demon\u2019s bet is off'); } // Extra Life, Hand Slipped...: the round didn't finish
+    if (travelerRound) { travelerRound = false; showPuToast('The Traveling Merchant\u2019s deal is off'); }
     showEverything();
   }
 
@@ -23986,6 +24373,7 @@ var RHLogic = (function () {
   // ---- Chopsticks inside the video player: swap the playing video ----
   const chopPicker = document.getElementById('chopPicker');
   const chopGrid = document.getElementById('chopGrid');
+  const chopBoard = document.getElementById('chopBoard');
   let chopWasPlaying = false;
   let currentVideoSpace = null; // the space whose video is on screen
 
@@ -23994,9 +24382,17 @@ var RHLogic = (function () {
     chopWasPlaying = !videoEl.paused;
     videoEl.pause();
     chopGrid.innerHTML = '';
-    for (let n = 1; n <= 100; n++) {
+    // the board's felt (it follows the section you're in) and its order: 100 top left, snaking down to 1
+    ['--felt-color', '--felt-color-dark'].forEach(p => {
+      const v = boardWrapEl.style.getPropertyValue(p);
+      if (v) chopBoard.style.setProperty(p, v); else chopBoard.style.removeProperty(p);
+    });
+    renderRows.flat().forEach(n => {
       const cell = document.createElement('button');
-      cell.className = 'chop-cell' + (n === currentVideoSpace ? ' is-current' : '');
+      cell.type = 'button';
+      cell.className = 'chop-cell tile' + (n === currentVideoSpace ? ' is-playing' : '');
+      const t = tileEls[n];   // look like that space does on the board: passed, landed, checkpoint, finish, you
+      if (t) ['skippable', 'win-space', 'visited', 'landed', 'current'].forEach(k => { if (t.classList.contains(k)) cell.classList.add(k); });
       cell.textContent = String(n);
       const c = tileRangeColor(n);
       if (c) cell.style.setProperty('--tile-color', c);
@@ -24010,8 +24406,9 @@ var RHLogic = (function () {
         cell.title = n === currentVideoSpace ? 'Space ' + n + ' (playing now)' : 'Watch space ' + n + ' instead';
         cell.addEventListener('click', () => chooseChopSpace(n));
       }
+      if (n === position) cell.title += ' (you are here)';
       chopGrid.appendChild(cell);
-    }
+    });
     chopPicker.hidden = false;
     const first = chopGrid.querySelector('.chop-cell:not(:disabled)');
     if (!first) { chopPicker.hidden = true; if (chopWasPlaying) videoEl.play().catch(() => {}); showPuToast('Chopsticks: no other space has a video yet'); return; }
@@ -24035,6 +24432,119 @@ var RHLogic = (function () {
     showVideoFor(n);
     showPuToast('Chopsticks: now playing space ' + n);
   }
+
+  // ---- The Demon's Swap: once per run, trade the space's video for another one ----
+  // Same pick as the Ludopath Demon's Double round: another video for this space that hasn't
+  // played this run, or else one from a space you've passed that hasn't played this run.
+  document.getElementById('swapVideoBtn').addEventListener('click', () => {
+    if (knightVariant !== 'comet' || questRun.swapUsed) return;
+    if (!videoPanel.classList.contains('open') || !isPlayingMainVideo || rewardPlaying || currentVideoSpace == null) {
+      showPuToast('Swap works on a space\'s own video'); return;
+    }
+    const other = otherVideoFor(currentVideoSpace);
+    if (!other) { showPuToast('Swap: there\'s no other video to swap to yet'); return; }
+    questRun.swapUsed = true;
+    saveQuestRun();
+    updateHeroBits();
+    closeChopPicker(false);
+    // replace what's on screen, like Chopsticks: you stay on your space and the turn ends after this video
+    pendingResume = null;
+    pendingMainPosition = null;
+    invasionTriggerTime = null;
+    invasionTriggered = false;
+    ludoNextVideo = other;
+    showVideoFor(other.space, true);
+    showPuToast('Swap! ' + (other.space !== position ? 'A video from space ' + other.space : 'Another video for this space') + ' (once per run)');
+  });
+
+  // ---- A comet: now and then, when you're back on the board after a video, a comet crosses the top
+  // of the screen. Click it to unlock the Demon. Only while that hero is still locked (and not in
+  // dev mode, where nothing counts; Developer → Next landing → Comet shows one to look at).
+  const COMET_CHANCE = 0.2;        // each time the player closes and you're back on the board
+  const COMET_MS = 9000;            // how long it takes to cross: slow enough to catch
+  let cometEl = null, cometAnim = null;
+  function cometSvg() {
+    const W = 36, H = 9, px = [];
+    const put = (x, y, c, a) => px.push('<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"' + (a < 1 ? ' fill-opacity="' + a.toFixed(2) + '"' : '') + '/>');
+    const tail = (x, y, x0, x1, amax) => { // fades from purple far back to cyan near the head
+      const f = (x - x0) / (x1 - x0);
+      put(x, y, f < 0.45 ? '#8e44e8' : f < 0.8 ? '#5fb6ff' : '#7ff6ff', Math.max(0.08, f * amax));
+    };
+    for (let x = 0; x < 30; x++) tail(x, 4, 0, 30, 0.95);
+    for (let x = 10; x < 31; x++) { tail(x, 3, 10, 31, 0.7); tail(x, 5, 10, 31, 0.7); }
+    for (let x = 21; x < 31; x++) { tail(x, 2, 21, 31, 0.45); tail(x, 6, 21, 31, 0.45); }
+    [[6, 2], [13, 7], [17, 1], [25, 8], [3, 6]].forEach(([x, y]) => put(x, y, '#d6f6ff', 0.55)); // a few loose sparks
+    // the head: a hot white core with a gold rim and a cyan glow
+    [[30, 3], [30, 5], [31, 2], [31, 6], [32, 2], [32, 6], [33, 3], [33, 5]].forEach(([x, y]) => put(x, y, '#7ff6ff', 0.9));
+    [[31, 3], [32, 3], [31, 5], [32, 5], [33, 4], [30, 4]].forEach(([x, y]) => put(x, y, '#ffe27a', 1));
+    [[31, 4], [32, 4]].forEach(([x, y]) => put(x, y, '#fffbe8', 1));
+    put(34, 4, '#ffe27a', 0.6);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 3 + '" height="' + H * 3 + '" shape-rendering="crispEdges" aria-hidden="true">' + px.join('') + '</svg>';
+  }
+  function cometOnBoard() {
+    return !videoPanel.classList.contains('open') && !document.hidden && !document.querySelector('.quest-layer.open');
+  }
+  function removeComet() {
+    if (cometAnim) { try { cometAnim.cancel(); } catch (e) { /* already done */ } cometAnim = null; }
+    if (cometEl) { cometEl.remove(); cometEl = null; }
+  }
+  function spawnComet(force) {
+    if (cometEl) return;
+    if (!force && (heroUnlocks.has('comet') || devMode || !cometOnBoard())) return;
+    const W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
+    const y0 = H * (0.05 + Math.random() * 0.15), y1 = y0 + H * (0.06 + Math.random() * 0.12);
+    const x0 = dir > 0 ? -140 : W + 40, x1 = dir > 0 ? W + 40 : -140;
+    const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+    const el = document.createElement('div');
+    el.className = 'comet';
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.title = 'A comet! Click it';
+    el.setAttribute('aria-label', 'A comet is flying by. Click it');
+    el.innerHTML = cometSvg();
+    el.addEventListener('click', catchComet);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); catchComet(); } });
+    document.body.appendChild(el);
+    cometEl = el;
+    cometAnim = el.animate([
+      { transform: 'translate(' + x0 + 'px, ' + y0 + 'px) rotate(' + ang + 'deg)' },
+      { transform: 'translate(' + x1 + 'px, ' + y1 + 'px) rotate(' + ang + 'deg)' }
+    ], { duration: COMET_MS, easing: 'linear' });
+    cometAnim.onfinish = removeComet;
+  }
+  function cometBurst(x, y) { // a little pop of pixel sparks where you caught it
+    const box = document.createElement('div');
+    box.className = 'comet-burst';
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('i'), a = i / 10 * Math.PI * 2, d = 34 + Math.random() * 26;
+      s.style.background = ['#ffe27a', '#7ff6ff', '#fffbe8', '#8e44e8'][i % 4];
+      box.appendChild(s);
+      s.animate([{ transform: 'translate(-50%, -50%)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px), calc(-50% + ' + Math.sin(a) * d + 'px))', opacity: 0 }],
+        { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 700);
+  }
+  function catchComet() {
+    if (!cometEl) return;
+    const r = cometEl.getBoundingClientRect();
+    cometBurst(r.left + r.width / 2, r.top + r.height / 2);
+    removeComet();
+    if (devMode) { showPuToast('You caught the comet! (Dev mode: it doesn\'t unlock anything)'); return; }
+    if (heroUnlocks.has('comet')) { showPuToast('You caught the comet! Make a wish'); return; }
+    unlockHero('comet'); // "New hero unlocked: Demon!" and its sound
+  }
+  // back on the board after a video: a small chance of a comet; a video opening sends it away
+  let cometPanelWasOpen = videoPanel.classList.contains('open');
+  new MutationObserver(() => {
+    const open = videoPanel.classList.contains('open');
+    if (open === cometPanelWasOpen) return; // some other class changed
+    cometPanelWasOpen = open;
+    if (open) { removeComet(); return; }
+    if (heroUnlocks.has('comet') || devMode || Math.random() >= COMET_CHANCE) return;
+    setTimeout(() => spawnComet(false), 1200);
+  }).observe(videoPanel, { attributes: true, attributeFilter: ['class'] });
 
   chopsticksVideoBtn.addEventListener('click', openChopPicker);
   document.getElementById('chopCancelBtn').addEventListener('click', () => closeChopPicker(true));
@@ -24242,6 +24752,29 @@ var RHLogic = (function () {
     if (save) saveSetting('dev-mode', JSON.stringify({ on }));
   }
   devModeInput.addEventListener('change', () => setDevMode(devModeInput.checked, true));
+  // "Remove my changes": the desktop app opens the game again on empty storage (a new player's
+  // first start). Your saves aren't read or changed, and come back when it's turned off.
+  (function setupFirstStartView() {
+    const desk = window.rhDesktop;
+    if (!desk || typeof desk.setFirstStartView !== 'function') return; // desktop app only
+    const row = document.getElementById('firstStartViewRow'), input = document.getElementById('firstStartViewInput');
+    row.hidden = false;
+    input.checked = !!desk.firstStartView;
+    input.addEventListener('change', () => {
+      showPuToast(input.checked ? 'Opening the game as a new player sees it…' : 'Back to your own game…');
+      setTimeout(() => desk.setFirstStartView(input.checked), 250);
+    });
+    if (!desk.firstStartView) return;
+    const bar = document.createElement('div');
+    bar.className = 'first-start-bar';
+    bar.innerHTML = '<span><b>First-start view:</b> what a new player sees. Your own game is untouched.</span>';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = 'Back to my game';
+    back.addEventListener('click', () => { back.disabled = true; desk.setFirstStartView(false); });
+    bar.appendChild(back);
+    document.body.appendChild(bar);
+  })();
   (async () => { try { const v = await loadSetting('dev-mode'); if (v && JSON.parse(v).on) setDevMode(true, false); } catch (e) {} })();
   function closeDevPop() { devPop.hidden = true; devPop.innerHTML = ''; }
   function openDevPop(x, y) {
