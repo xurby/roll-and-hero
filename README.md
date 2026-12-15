@@ -46,7 +46,7 @@ Hover any space to see what's on it and which videos can play there.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
-## Make it look how you want it to
+## Change the look
 
 <table>
   <tr>
@@ -67,7 +67,9 @@ What you can change:
 - **The board:** snow starting from any row, rope or wooden ladders, spaces colored by their objects, and a board that takes on the color of your section, or doesn't.
 - **Presets:** Default, Mountain, Classic, Nightfall and Autumn to start from, and as many of your own as you like.
 
-### Share a way to play
+## Share your unique game settings
+
+Found a rule you particularly like? Export it as a file so other people can play with it too.
 
 A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters and altars are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
 
