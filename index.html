@@ -6,6 +6,7 @@
 <title>Roll &amp; Hero</title>
 <style>
   :root{
+  --curse-color: #d0213a; /* cursed spaces: the skull */
     --felt: #313131;
     --felt-dark: #302b26;
     --gold: #a3a3a3;
@@ -401,13 +402,71 @@
   .mp-list { margin: 8px 0 8px; }
   .mp-list:empty::before { content: 'No presets yet: type a name below and press Save.'; font-size: 11.5px; color: rgba(241,233,216,0.5); }
   .mp-list .mp-star { color: var(--gold-bright); font-size: 11px; margin-left: -2px; }
-  .mp-save-row input { flex: 1; min-width: 0; }
-  .mp-group { margin-top: 8px; }
-  .mp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .mp-tools .reconnect-btn { width: 100%; margin: 0; }
-  .mp-info { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.45; color: rgba(241,233,216,0.75); }
-  .mp-info li + li { margin-top: 4px; }
-  .gp-pos-row { margin-top: 2px; }
+  /* header row: "Presets", then Export / Import / Copy / Paste icons and the ? */
+  .mp-head { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .mp-icons { flex: 1; display: flex; gap: 6px; }
+  .mp-icons .mp-help-btn { margin-left: auto; }
+  .mp-icon {
+    width: 30px; height: 26px; padding: 0; border: none; border-radius: 999px; cursor: pointer;
+    display: inline-grid; place-items: center; flex: none;
+    background: var(--gold-bright); color: var(--gold-ink, #1a1a1a);
+    font: 700 13px 'IBM Plex Sans', sans-serif;
+  }
+  .mp-icon:hover { transform: translateY(-1px); }
+  .mp-icon.mp-icon-word { width: auto; padding: 0 11px 0 9px; display: inline-flex; gap: 6px; font: 600 11px 'IBM Plex Sans', sans-serif; }
+  .mp-icon svg { display: block; }
+  .mp-icon .ico-px { display: none; width: 20px; height: 20px; fill: currentColor; }
+  .mp-icon .ico-sm { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mp-icon .ico-sm .ico-fill { fill: var(--gold-bright); }
+  html.pixel .mp-icon { width: 34px; height: 30px; }
+  html.pixel .mp-icon.mp-icon-word { width: auto; }
+  html.pixel .mp-icon .ico-px { display: block; }
+  html.pixel .mp-icon .ico-sm { display: none; }
+  .mp-help-btn[aria-expanded="true"] { background: var(--ivory); }
+  /* the ? bubble: what a preset saves (ticks) and what it doesn't (crosses) */
+  .mp-help {
+    position: absolute; z-index: 35; top: calc(100% + 8px); left: 0; right: 0;
+    padding: 9px 12px; border-radius: 8px;
+    background: var(--felt-dark); border: 1px solid rgba(241,233,216,0.45); box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 11.5px; line-height: 1.4; color: var(--ivory);
+  }
+  .mp-help[hidden] { display: none; }
+  .mp-help::before {
+    content: ''; position: absolute; right: 9px; top: -7px;
+    border: 6px solid transparent; border-top: 0; border-bottom: 7px solid rgba(241,233,216,0.45);
+  }
+  .mp-help-title { margin: 0 0 5px; font-weight: 700; }
+  .mp-help ul { list-style: none; margin: 0; padding: 0; }
+  .mp-help li { position: relative; padding-left: 18px; }
+  .mp-help li + li { margin-top: 2px; }
+  .mp-help li::before { position: absolute; left: 0; top: 0; }
+  .mp-help li.y::before { content: '✓'; color: #8fd16a; }
+  .mp-help li.n::before { content: '✕'; color: #e88a7a; }
+  html.pixel .mp-help { border: 2px solid var(--ivory); box-shadow: 4px 4px 0 #000; }
+  html.pixel .mp-help::before { border-bottom-color: var(--ivory); top: -9px; }
+  /* save box: name + Save new, then (game) Save map layout + Save into <name> */
+  .mp-savebox {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); align-items: center; gap: 8px 6px;
+    margin-top: 8px; padding: 8px; border: 1px solid rgba(241,233,216,0.14); border-radius: 10px; background: rgba(0,0,0,0.18);
+  }
+  html.pixel .mp-savebox { border-width: 2px; }
+  .mp-savebox #presetNameInput, .mp-savebox #gamePresetNameInput { min-width: 0; width: 100%; box-sizing: border-box; }
+  .mp-savebox .mp-save-btn { width: 100%; max-width: 144px; justify-self: stretch; margin: 0; }
+  .mp-save-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .mp-save-left .toggle { flex: none; }
+  .mp-save-left .pos-picker { min-width: 0; }
+  .mp-save-left .pos-picker > summary { max-width: 100%; box-sizing: border-box; }
+  .mp-save-left .pos-picker > summary { padding-right: 18px; }
+  .mp-save-left .pos-picker > summary::after { right: 5px; }
+  .mp-save-left .pos-picker-list { left: auto; right: 0; }
+  /* Save into <name>: a long name is cut with … (the hover tip has it in full) */
+  .mp-savebox .save-current-btn { display: flex; justify-content: center; gap: 0.35em; }
+  .mp-save-pre { flex: none; }
+  .mp-save-name { color: #9b1c1c; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* preset chips: the one you have on is red; long names are cut with … */
+  .mp-list .color-preset { max-width: 100%; box-sizing: border-box; }
+  .mp-chip-name { min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-list .color-preset.active .mp-chip-name { color: #d9535b; }
   .gp-list .color-preset { padding-left: 9px; }
   .color-preset { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 5px; border-radius: 999px; cursor: pointer;
     background: rgba(241,233,216,0.08); border: 1px solid rgba(221,221,221,0.3); color: var(--ivory);
@@ -684,6 +743,10 @@
   #levelSampleSelect { max-width: 100%; }
   .sound-item .toggle { min-width: 150px; }
   .sound-test { padding: 3px 10px; font-size: 11px; }
+  .sound-item .sound-test { order: -1; } /* ▶ first, so the buttons line up on the left */
+  .gp-stack.sound-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .sound-cols .sound-item { gap: 8px; min-width: 0; }
+  .sound-cols .sound-item .toggle { min-width: 0; }
 
   .sound-item:has(input:not(:checked)) .sound-test { opacity: 0.4; }
 
@@ -2042,19 +2105,10 @@
   .howto-layer { z-index: 9650; }
   .records-panel { position: relative; width: 100%; box-sizing: border-box; max-width: 460px; margin: 14px auto 0; padding: 10px 14px 8px; border: 1px solid rgba(241,233,216,0.14); border-radius: 12px; background: var(--felt-dark); } /* the Panel color, like pixel mode */
   .records-panel.is-hidden, .records-panel[hidden] { display: none; }
-  .records-reset { position: absolute; top: 3px; right: 3px; display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; padding: 1px !important; margin: 0; border: none; border-radius: 50%; background: none; color: rgba(241,233,216,0.4); cursor: pointer; transition: color 0.15s ease, transform 0.3s ease; }
-  .records-reset:hover { color: var(--ivory); transform: rotate(-60deg); }
-  .records-reset.confirm { color: #e6b422; }
-  .records-reset .rr-pixel { display: none; }
-  /* 8-bit: a pixel frame like the other boxes, a pixel arrow, and no smooth spin */
+  /* 8-bit: a pixel frame like the other boxes */
   html.pixel .records-panel { border: none !important; box-shadow: 0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 0 0 2px rgba(255,255,255,0.08), 8px 8px 0 4px rgba(0,0,0,0.35) !important; background: var(--felt-dark) !important; }
   html.pixel .records-grid .rec + .rec { border-left: 2px solid rgba(241,233,216,0.14); }
   html.pixel .records-grid .rb { font-family: 'RH Numbers', 'Jacquard 12', 'Press Start 2P', monospace !important; font-size: 30px !important; line-height: 32px !important; }
-  html.pixel .records-reset .rr-smooth { display: none; }
-  html.pixel .records-reset .rr-pixel { display: block; }
-  html.pixel .records-reset { top: 4px; right: 4px; padding: 0 !important; transition: none; }
-  html.pixel .records-reset:hover { transform: none; color: var(--ivory); }
-  .records-reset:hover { color: var(--ivory); }
   /* Settings search at the top of the menu */
   .menu-search { margin: 0 0 12px; }
   .menu-search input { width: 100%; box-sizing: border-box; padding: 7px 10px 7px 30px; border-radius: 8px; border: 1px solid rgba(241,233,216,0.25); color: var(--ivory); font: 13px 'IBM Plex Sans', sans-serif;
@@ -2366,11 +2420,20 @@
     font-size: 14px;
     margin: 0 0 22px;
   }
-  .draft-bar { margin: 22px auto 0; height: 10px; border-radius: 5px; background: rgba(241,233,216,0.15); overflow: hidden; }
-  .draft-bar[hidden] { display: none; }
-  .draft-bar-fill { height: 100%; width: 0; background: var(--gold, #e6b422); border-radius: inherit; }
-  html.pixel .draft-bar, html.pixel .draft-bar-fill { border-radius: 0; }
-  html.pixel .draft-bar { box-shadow: 0 0 0 2px #000; }
+  /* the countdown bar (pop-ups whose time runs out to something other than a leave button, and the card
+     draw): fills up from the left, the time left in seconds and milliseconds inside it */
+  .time-bar { position: relative; height: 24px; margin: 16px 0 0; border-radius: 6px; overflow: hidden;
+    background: rgba(0,0,0,0.35); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pop-accent, #e6b422) 45%, transparent); }
+  .time-bar[hidden] { display: none; }
+  .time-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pop-accent, #e6b422) 85%, #fff), color-mix(in srgb, var(--pop-accent, #e6b422) 80%, #000)); }
+  .time-bar-num { position: relative; display: block; text-align: center; line-height: 24px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.6); font-variant-numeric: tabular-nums; }
+  .draft-bar { margin: 22px auto 0; --pop-accent: #9a9a9a; background: rgba(241,233,216,0.16); }
+  html.pixel .time-bar, html.pixel .time-bar-fill { border-radius: 0; }
+  html.pixel .time-bar { box-shadow: 0 0 0 2px #000; }
+  html.pixel .time-bar-fill { background: var(--pop-accent, #e6b422); box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), inset 0 -3px 0 rgba(0,0,0,0.3); }
+  html.pixel .time-bar-num { font-family: 'Tiny5', monospace; font-size: 16px; font-weight: 400; text-shadow: 2px 2px 0 #000; }
   .draft-timer { margin: 10px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: rgba(241,233,216,0.7); }
   .draft-timer[hidden] { display: none; }
   .draft-timer b { color: var(--gold, #e6b422); }
@@ -3652,6 +3715,34 @@
   .speed-grid input[type="number"]::-webkit-inner-spin-button,
   .speed-grid input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
+  /* ---- Space number: before a round's warnings and video, the number jumps out of the landed tile,
+     lands in the middle of the screen, then rushes at you and covers the screen (played by spaceZoomFor) ---- */
+  .space-zoom { position: fixed; inset: 0; z-index: 9100; pointer-events: none; display: none; overflow: hidden; }
+  .space-zoom.show { display: block; }
+  .space-zoom .sz-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+  .space-zoom .sz-cover { position: absolute; inset: 0; background: var(--sz-color, #f1e9d8); opacity: 0; }
+  .space-zoom .sz-ring { position: absolute; left: 50%; top: 50%; width: 46vh; height: 46vh; margin: -23vh 0 0 -23vh;
+    border: 1.6vh solid var(--sz-color, #f1e9d8); border-radius: 50%; opacity: 0; box-sizing: border-box; }
+  html.pixel .space-zoom .sz-ring { border-radius: 0; border-width: 2vh; }
+  /* an id, so the pixel style's own font size can't shrink it */
+  #spaceZoomNum { position: absolute; left: 50%; top: 50%; margin: 0; white-space: nowrap; transform: translate(-50%, -50%);
+    font-family: 'Fraunces', serif !important; font-weight: 800; font-size: 44vh !important; line-height: 1 !important; letter-spacing: 0 !important;
+    color: var(--sz-color, #f1e9d8); -webkit-text-stroke: 0.03em #0c0a08; paint-order: stroke fill;
+    text-shadow: 0 0.05em 0 #0c0a08, 0 0.1em 0.25em rgba(0,0,0,0.55); will-change: transform, opacity; }
+  html.pixel #spaceZoomNum { font-family: 'Press Start 2P', monospace !important; font-weight: 400; font-size: 30vh !important;
+    -webkit-text-stroke: 0; text-shadow: 0.07em 0.07em 0 #0c0a08; }
+
+  /* ---- Checkpoint reached: the section gate, a short pixel scene before a
+     checkpoint's video, drawn on a small canvas scaled up (played by checkpointAnimFor) ---- */
+  .cp-anim { position: fixed; inset: 0; z-index: 9100; pointer-events: none; display: none; overflow: hidden; }
+  .cp-anim.show { display: block; }
+  #cpAnimCanvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #cpAnimTitle { position: absolute; left: 50%; top: 74%; margin: 0; transform: translate(-50%, -50%); white-space: nowrap;
+    font-family: 'Fraunces', serif !important; font-weight: 800; font-size: 5.2vw !important; line-height: 1 !important; letter-spacing: 0.02em !important;
+    color: #f6efe0; text-shadow: 0 0.06em 0 #120c08, 0 0 0.4em rgba(0,0,0,0.7); text-transform: uppercase; }
+  html.pixel #cpAnimTitle { font-family: 'Press Start 2P', monospace !important; font-weight: 400; font-size: 3.4vw !important; letter-spacing: 0 !important;
+    text-shadow: 0.12em 0.12em 0 #120c08; }
+
   /* ---- Alarm intro: caption text scrolls across a flashing red screen ---- */
   .alarm-intro {
     position: fixed;
@@ -3741,7 +3832,8 @@
   }
   /* the other alarms (speed changes, captions): arcade style. Black bars with pixel tape close in, the
      screen flashes in the alarm's color, WARNING blinks three times, then the name types out with INCOMING
-     under it (typed by playCaptionAlarm). The older scrolling look above is no longer shown. */
+     under it (typed by playCaptionAlarm). Several alarms in one round share the WARNING, and each name
+     switches to its own alarm's colors. The older scrolling look above is no longer shown. */
   .alarm-intro .alarm-flash, .alarm-intro .alarm-band, .alarm-intro .alarm-warning { display: none; }
   .alarm-arcade { position: absolute; inset: 0; }
   .alarm-intro.alarm-invasion .alarm-arcade { display: none; }
@@ -3762,19 +3854,20 @@
   .arc-strip { position: absolute; left: 0; right: 0; height: 4.5vw; background-image: var(--arc-tile); background-size: 6vw 6vw; image-rendering: pixelated; }
   .arc-b1 .arc-strip { bottom: 0; }
   .arc-b2 .arc-strip { top: 0; }
-  .alarm-intro.show .arc-b1 { animation: arcBar1 var(--alarm-dur, 3.6s) steps(1) forwards; }
-  .alarm-intro.show .arc-b2 { animation: arcBar2 var(--alarm-dur, 3.6s) steps(1) forwards; }
+  .alarm-intro.show .arc-b1 { animation: arcBar1 0.22s steps(1) forwards; }
+  .alarm-intro.show .arc-b2 { animation: arcBar2 0.22s steps(1) forwards; }
   .alarm-intro.show .arc-b1 .arc-strip { animation: arcSlide 0.45s steps(3) infinite; }
   .alarm-intro.show .arc-b2 .arc-strip { animation: arcSlide 0.45s steps(3) infinite reverse; }
-  @keyframes arcBar1 { 0% { transform: translateY(-100%); } 3% { transform: translateY(-50%); } 6%, 100% { transform: translateY(0); } }
-  @keyframes arcBar2 { 0% { transform: translateY(100%); } 3% { transform: translateY(50%); } 6%, 100% { transform: translateY(0); } }
+  @keyframes arcBar1 { 0% { transform: translateY(-100%); } 50% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+  @keyframes arcBar2 { 0% { transform: translateY(100%); } 50% { transform: translateY(50%); } 100% { transform: translateY(0); } }
   @keyframes arcSlide { to { background-position: 6vw 0; } }
   /* ids, so the pixel style's own font size can't shrink them */
   #arcWarn, #arcName, #arcSub { position: absolute; left: 50%; margin: 0; white-space: nowrap; font-family: 'Press Start 2P', monospace !important; letter-spacing: 0 !important; line-height: 1 !important; text-transform: uppercase; color: #fff; }
   #arcWarn, #arcName { text-shadow: 0.5vw 0.5vw 0 rgb(var(--alarm-lo)), 1vw 1vw 0 #0c0308; }
   #arcWarn { top: 50%; transform: translate(-50%, -50%); font-size: 9vw !important; opacity: 0; }
-  .alarm-intro.show #arcWarn { animation: arcWarn var(--alarm-dur, 3.6s) steps(1) forwards; }
-  @keyframes arcWarn { 0%, 7% { opacity: 0; } 8%, 15% { opacity: 1; } 16%, 19% { opacity: 0; } 20%, 27% { opacity: 1; } 28%, 31% { opacity: 0; } 32%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  /* 1s (ALARM_WARN_SECONDS): three quick blinks, about 0.18s on and 0.08s off, after the bars close */
+  .alarm-intro.show #arcWarn { animation: arcWarn 1s steps(1) forwards; }
+  @keyframes arcWarn { 0% { opacity: 0; } 22% { opacity: 1; } 40% { opacity: 0; } 48% { opacity: 1; } 66% { opacity: 0; } 74% { opacity: 1; } 92%, 100% { opacity: 0; } }
   #arcName { top: calc(50% - var(--arc-size, 7vw) - 0.5vw); transform: translateX(-50%); font-size: var(--arc-size, 7vw) !important; }
   #arcSub { top: calc(50% + 2.5vw); transform: translateX(-50%); font-size: 3.6vw !important; opacity: 0.9; }
   /* the invasion's alarm: pixel blast doors slam shut with a flashing plate, then open on the invasion */
@@ -4250,7 +4343,7 @@ html.pad .keys-hint .no-pad { display: none; }
   html.pixel .quest-card { box-shadow: 0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 0 0 4px var(--pop-accent, #e6b422) !important; }
 
   /* buttons: 2px outline, 2px bevel, press down 2px */
-  html.pixel button:not(.tile):not(.die):not(.pu-card):not(.quest-pick-row):not(.fav-clear):not(.menu-close):not(.video-volume-icon):not(.records-reset):not(.qs-go):not(.fav-heart-btn),
+  html.pixel button:not(.tile):not(.die):not(.pu-card):not(.quest-pick-row):not(.fav-clear):not(.menu-close):not(.video-volume-icon):not(.qs-go):not(.fav-heart-btn),
   html.pixel .add-folder-btn, html.pixel .reconnect-btn {
     border: 2px solid #000 !important;
     box-shadow: inset -2px -2px 0 rgba(0,0,0,0.38), inset 2px 2px 0 rgba(255,255,255,0.22) !important;
@@ -4564,6 +4657,7 @@ html.pad .keys-hint .no-pad { display: none; }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).well { --obj: var(--well-color, #9fc5e8); }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).letter { --obj: var(--letter-color, #b6b6b6); }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).altar { --obj: var(--altar-color, #b39ddb); }
+  .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).curse { --obj: var(--curse-color); }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).ladder-end { --obj: var(--ladder-color, #d9b77e); }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space).quest:not(.quest-done) { --obj: var(--quest-border, #ececec); }
   .board.obj-tint .tile:not(.visited):not(.current):not(.skippable):not(.win-space):is(.chest, .merchant, .well, .letter, .altar, .ladder-end, .quest:not(.quest-done)) {
@@ -4722,6 +4816,7 @@ html.pad .keys-hint .no-pad { display: none; }
     <div class="well-rest" id="wellRest" hidden><span id="wellRestNum">10</span></div>
     <div class="quest-actions" id="questActions"></div>
     <p class="quest-timer" id="questTimer" hidden></p>
+    <div class="time-bar" id="questBar" hidden><div class="time-bar-fill"></div><span class="time-bar-num"></span></div>
   </div>
   <div class="pop-corners" id="popCorners" hidden aria-hidden="true"></div>
   </div>
@@ -4732,7 +4827,7 @@ html.pad .keys-hint .no-pad { display: none; }
     <h2 id="draftTitle">Checkpoint card draw</h2>
     <p class="draft-sub" id="draftSub"></p>
     <div class="draft-cards" id="draftCards"></div>
-    <div class="draft-bar" id="draftBar" hidden><div class="draft-bar-fill" id="draftBarFill"></div></div>
+    <div class="time-bar draft-bar" id="draftBar" hidden><div class="time-bar-fill"></div><span class="time-bar-num"></span></div>
     <p class="draft-timer" id="draftTimer" hidden></p>
   </div>
 </div>
@@ -4753,6 +4848,8 @@ html.pad .keys-hint .no-pad { display: none; }
   </div>
 </div>
 <div class="char-pop" id="charPop" role="status" aria-live="polite"><img class="char-pop-img" id="charPopImg" alt=""><div class="char-pop-bubble"><p class="char-pop-name" id="charPopName"></p><p class="char-pop-text" id="charPopText"></p></div></div>
+<div class="cp-anim" id="cpAnim" aria-hidden="true"><canvas id="cpAnimCanvas"></canvas><p id="cpAnimTitle"></p></div>
+<div class="space-zoom" id="spaceZoom" aria-hidden="true"><div class="sz-dim"></div><div class="sz-ring"></div><p id="spaceZoomNum"></p><div class="sz-cover"></div></div>
 <div class="alarm-intro" id="alarmIntro" aria-hidden="true">
   <div class="alarm-flash"></div>
   <p class="alarm-warning alarm-warning-top">WARNING</p>
@@ -4962,6 +5059,13 @@ html.pad .keys-hint .no-pad { display: none; }
             <span>Play checkpoint videos you pass</span>
           </label>
         </div>
+        <div class="library-top menu-row cp-anim-row">
+          <label class="toggle" title="Before a checkpoint's video (when you pass or land on 1, 25, 50 or 75), stone doors with its number open on your landscape">
+            <input type="checkbox" id="checkpointAnimInput" checked>
+            <span>Checkpoint animation (section gate)</span>
+          </label>
+          <button type="button" class="add-folder-btn" id="checkpointAnimPreview" title="Play the checkpoint animation now">Preview</button>
+        </div>
       </div>
       <div class="menu-sub">
         <p class="sub-title"><span class="vid-tag" style="--tag:#e53935" aria-hidden="true"></span>Invasion clips<button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="invasionHelp" title="How invasion clips work">?</button></p>
@@ -5153,7 +5257,7 @@ html.pad .keys-hint .no-pad { display: none; }
       <summary><span class="menu-title">Sound</span><span class="menu-hint">Volume for videos, game sounds and board music</span></summary>
       <div class="menu-sub">
         <p class="sub-title">Volume</p>
-        <p class="sub-hint"><b class="hl">All sounds</b> scales everything; Videos and Game sounds are set on top of it.</p>
+        <p class="sub-hint"><b class="hl">All sounds</b> scales everything; Videos and Game sounds are set on top of it, and Character voices on top of Game sounds.</p>
         <div class="sound-grid">
           <label for="soundMasterInput">All sounds</label>
           <input type="range" id="soundMasterInput" min="0" max="100" step="1" value="100">
@@ -5164,6 +5268,9 @@ html.pad .keys-hint .no-pad { display: none; }
           <label for="soundEffectsInput">Game sounds</label>
           <input type="range" id="soundEffectsInput" min="0" max="100" step="1" value="100">
           <span class="sound-val" id="soundEffectsVal">100%</span>
+          <label for="soundVoiceInput" title="How loud the characters talk, on top of Game sounds. 100% is the normal level; up to 150%">Character voices</label>
+          <input type="range" id="soundVoiceInput" min="0" max="150" step="1" value="100">
+          <span class="sound-val" id="soundVoiceVal">100%</span>
           <label for="soundMusicInput">Music</label>
           <input type="range" id="soundMusicInput" min="0" max="100" step="1" value="25">
           <span class="sound-val" id="soundMusicVal">25%</span>
@@ -5215,41 +5322,41 @@ html.pad .keys-hint .no-pad { display: none; }
       <div class="menu-sub">
         <p class="sub-title">Game sounds</p>
         <p class="sub-hint">Turn each sound on or off. Press <b class="hl">▶</b> to hear it.</p>
-        <div class="gp-stack">
+        <div class="gp-stack sound-cols">
           <div class="sound-item">
-            <label class="toggle"><input type="checkbox" id="soundDiceInput" checked><span>Dice rolling</span></label>
+            <label class="toggle" title="The dice rolling"><input type="checkbox" id="soundDiceInput" checked><span>Dice</span></label>
             <button class="add-folder-btn sound-test" data-test="dice" aria-label="Play the dice sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle"><input type="checkbox" id="soundCardsInput" checked><span>Picking a card</span></label>
+            <label class="toggle" title="Picking a card"><input type="checkbox" id="soundCardsInput" checked><span>Card pick</span></label>
             <button class="add-folder-btn sound-test" data-test="cards" aria-label="Play the card sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle"><input type="checkbox" id="soundItemsInput" checked><span>Using an item</span></label>
+            <label class="toggle" title="Using an item"><input type="checkbox" id="soundItemsInput" checked><span>Items</span></label>
             <button class="add-folder-btn sound-test" data-test="items" aria-label="Play the item sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle"><input type="checkbox" id="soundCheckpointInput" checked><span>Passing a checkpoint</span></label>
+            <label class="toggle" title="Passing a checkpoint"><input type="checkbox" id="soundCheckpointInput" checked><span>Checkpoint</span></label>
             <button class="add-folder-btn sound-test" data-test="checkpoint" aria-label="Play the checkpoint sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle" title="A beep on each of the last 3 seconds of the cooldown between rolls"><input type="checkbox" id="soundCountdownInput" checked><span>Cooldown last 3 seconds</span></label>
+            <label class="toggle" title="A beep on each of the last 3 seconds of the cooldown between rolls"><input type="checkbox" id="soundCountdownInput" checked><span>Countdown</span></label>
             <button class="add-folder-btn sound-test" data-test="countdown" aria-label="Play the countdown sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle" title="The wet splat when you press I lost"><input type="checkbox" id="soundSplatInput" checked><span>Blood splat (I lost)</span></label>
+            <label class="toggle" title="The wet splat when you press I lost"><input type="checkbox" id="soundSplatInput" checked><span>Blood splat</span></label>
             <button class="add-folder-btn sound-test" data-test="splat" aria-label="Play the blood splat sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle"><input type="checkbox" id="soundAlarmInput" checked><span>Alarm</span></label>
+            <label class="toggle" title="The alarm before modifiers and invasions"><input type="checkbox" id="soundAlarmInput" checked><span>Alarm</span></label>
             <button class="add-folder-btn sound-test" data-test="alarm" aria-label="Play the alarm sound">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle" title="A sound of its own for each map object (chest, merchant, letter, altar, well and the side quest tower) when you land on it and its pop-up opens, and steps up the rungs when you climb a ladder"><input type="checkbox" id="soundObjectsInput" checked><span>Landing on a map object</span></label>
+            <label class="toggle" title="A sound of its own for each map object (chest, merchant, letter, altar, well and the side quest tower) when you land on it and its pop-up opens, and steps up the rungs when you climb a ladder"><input type="checkbox" id="soundObjectsInput" checked><span>Map objects</span></label>
             <button class="add-folder-btn sound-test" data-test="objects" aria-label="Play the map object sounds">▶</button>
           </div>
           <div class="sound-item">
-            <label class="toggle" title="While a character's line is typed out, they babble in moans, a syllable every few letters, and a short moan at the end of each sentence. Each character has a voice of its own"><input type="checkbox" id="soundTalkInput" checked><span>Characters talking</span></label>
+            <label class="toggle" title="While a character's line is typed out, they babble in moans, a syllable every few letters, and a short moan at the end of each sentence. Each character has a voice of its own"><input type="checkbox" id="soundTalkInput" checked><span>Voices</span></label>
             <button class="add-folder-btn sound-test" data-test="talk" aria-label="Play a character talking">▶</button>
           </div>
         </div>
@@ -5419,37 +5526,41 @@ html.pad .keys-hint .no-pad { display: none; }
       <summary><span class="menu-title">Menu presets</span><span class="menu-hint">Save this menu's setup and switch between setups</span></summary>
       <div class="menu-sub">
         <p class="sub-hint">One click switches <b class="hl">Display, Sound, Color and background</b>, which folders are on, and the Favorite and Not a fan chances. ★ = pinned to a favorite slot.</p>
+        <div class="mp-head">
+          <div class="mp-icons">
+            <button class="mp-icon mp-icon-word" id="importPresetsBtn" type="button" title="Import file: load menu presets from a file (presets with the same name are replaced)"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v1h-2zM4 1h2v1h-2zM4 2h2v1h-2zM2 3h6v1h-6zM3 4h4v1h-4zM4 5h2v1h-2zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Import</span></button>
+            <button class="mp-icon mp-icon-word" id="exportPresetsBtn" type="button" title="Export file: save all your menu presets to a file"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM4 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5M4 17v3h16v-3"/></svg><span>Export</span></button>
+            <button class="mp-icon" id="copyPresetsBtn" type="button" title="Copy as text: show your menu presets as text you can copy and paste anywhere"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h6v1h-6zM3 1h1v1h-1zM8 1h1v1h-1zM1 2h6v1h-6zM8 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM6 6h3v1h-3zM1 7h1v1h-1zM6 7h1v1h-1zM1 8h6v1h-6z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="2"/><rect class="ico-fill" x="4" y="7" width="12" height="14" rx="2"/></svg></button>
+            <button class="mp-icon" id="pastePresetsBtn" type="button" title="Paste text: paste presets text to load them"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h4v1h-4zM1 1h3v1h-3zM6 1h3v1h-3zM1 2h1v1h-1zM3 2h4v1h-4zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM3 4h4v1h-4zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect class="ico-fill" x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h4"/></svg></button>
+            <button class="mp-icon mp-help-btn" type="button" aria-expanded="false" aria-controls="menuPresetHelp" title="What a menu preset saves">?</button>
+          </div>
+          <div class="mp-help" id="menuPresetHelp" hidden>
+            <p class="mp-help-title">What a menu preset saves</p>
+            <ul>
+              <li class="y">Which video folders are on or paused, and their weights</li>
+              <li class="y">Which invasion clip folders are on</li>
+              <li class="y">Favorite and Not a fan chances</li>
+              <li class="y">Play checkpoint videos you pass</li>
+              <li class="y">Display, Sound, Color and background</li>
+              <li class="n">The videos themselves (add each folder once)</li>
+              <li class="n">Game settings (use Game presets)</li>
+            </ul>
+          </div>
+        </div>
         <div class="color-preset-list mp-list" id="menuPresetList"></div>
-        <div class="library-top menu-row mp-save-row">
+        <div class="mp-savebox">
           <input type="text" id="presetNameInput" placeholder="New preset name" maxlength="40">
-          <button class="add-folder-btn" id="savePresetBtn">Save</button>
+          <button class="add-folder-btn mp-save-btn" id="savePresetBtn">Save new</button>
+          <span class="mp-save-left"></span>
+          <button class="add-folder-btn save-current-btn mp-save-btn" id="saveCurrentPresetBtn" disabled>Save into…</button>
         </div>
-        <div class="library-top menu-row">
-          <button class="add-folder-btn save-current-btn" id="saveCurrentPresetBtn" disabled>Save to current preset</button>
-        </div>
+        <input type="file" id="importPresetsFile" accept=".json,application/json" hidden>
         <!-- the dropdown and buttons the presets code uses (the chips above drive them) -->
         <div hidden>
           <select id="presetSelect"></select>
           <button class="add-folder-btn" id="loadPresetBtn">Load</button>
           <button class="reconnect-btn" id="deletePresetBtn">Delete</button>
         </div>
-        <details class="color-group mp-group">
-          <summary class="color-group-title"><span>Share &amp; back up</span><span class="cg-note">file or text</span></summary>
-          <div class="mp-tools">
-            <button class="reconnect-btn" id="exportPresetsBtn" type="button" title="Save all your menu presets to a file">Export file</button>
-            <button class="reconnect-btn" id="importPresetsBtn" type="button" title="Load menu presets from a file (presets with the same name are replaced)">Import file</button>
-            <button class="reconnect-btn" id="copyPresetsBtn" type="button" title="Show your menu presets as text you can copy and paste anywhere">Copy as text</button>
-            <button class="reconnect-btn" id="pastePresetsBtn" type="button" title="Paste presets text to load them">Paste text</button>
-            <input type="file" id="importPresetsFile" accept=".json,application/json" hidden>
-          </div>
-        </details>
-        <details class="color-group mp-group">
-          <summary class="color-group-title"><span>What's in a preset</span></summary>
-          <ul class="mp-info">
-            <li><b>Saved:</b> which video folders are on or paused and their weights (matched by name), which invasion clip folders are on, "Play checkpoint videos you pass", and Display, Sound and Color and background.</li>
-            <li><b>Not saved:</b> the videos themselves (add each folder once) and Game settings (use Game presets there).</li>
-          </ul>
-        </details>
       </div>
     </details>
 
@@ -5503,7 +5614,6 @@ html.pad .keys-hint .no-pad { display: none; }
   <p class="keys-hint" id="keysHint" data-tip-red title="Click to hide (bring it back in the cog menu → Display)"><span><kbd data-pad="RB">R</kbd> roll</span><span><kbd data-pad="A">Z</kbd> accept</span><span><kbd data-pad="B">X</kbd> decline</span><span><kbd data-pad="D-pad, LB">1</kbd><span class="no-pad">–<kbd>5</kbd></span> items</span><span><kbd data-pad="Select">Space</kbd> <span id="keysHintLose">I lost</span></span><span><kbd data-pad="Y">H</kbd> favorite</span><span><kbd data-pad="X">N</kbd> not a fan</span></p>
   <section class="records-panel" id="recordsPanel" aria-label="Records">
     <div class="records-grid" id="recordsGrid"></div>
-    <button type="button" class="records-reset" id="recordsResetBtn" title="Reset records" aria-label="Reset records"><svg class="rr-pixel" viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/></svg><svg class="rr-smooth" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   </section>
 
   
@@ -5577,6 +5687,7 @@ html.pad .keys-hint .no-pad { display: none; }
           <label class="toggle" title="Wells on the board: rest 10 seconds, but you might fall to the row below."><input type="checkbox" data-qs="wellsEnabledInput"><span>Wells</span></label>
           <label class="toggle" title="Letters on the board: choose 1 of up to 3 side quests you haven't done this run."><input type="checkbox" data-qs="lettersEnabledInput"><span>Letters</span></label>
           <label class="toggle" title="Altars on the board: play 4 random rounds to pick any card in the game. Needs Cards on."><input type="checkbox" data-qs="altarsEnabledInput"><span>Altars</span></label>
+          <label class="toggle" title="Cursed spaces: land on one and pick your curse, double invasions or double modifiers, for that round."><input type="checkbox" data-qs="cursesEnabledInput"><span>Cursed spaces</span></label>
           <label class="toggle" title="Ladders, chests, merchants, wells and random side quest spots stay where they are from run to run."><input type="checkbox" data-qs="lockMapInput"><span>Lock map</span></label>
         </div>
       </div>
@@ -6043,6 +6154,27 @@ html.pad .keys-hint .no-pad { display: none; }
           </label>
         </div>
       </div>
+      <div class="menu-sub">
+        <p class="sub-title">Cursed spaces</p>
+        <p class="sub-hint">Marked with a skull. Land on one and <b class="hl-c">pick your curse</b> before its video: <b class="hl">double invasions</b> (twice the chance and twice the max) or <b class="hl">double modifiers</b> (twice the chance of a speed change, video cut and caption). It lasts that round.</p>
+        <div class="library-top menu-row gp-row">
+          <label class="toggle">
+            <input type="checkbox" id="cursesEnabledInput" checked>
+            <span>On</span>
+          </label>
+          <div class="cooldown-control">
+            <label for="curseCountInput">Cursed spaces</label>
+            <input type="number" id="curseCountInput" min="1" max="10" step="1" value="3">
+          </div>
+          <button class="add-folder-btn" id="newCursesBtn">New cursed spaces</button>
+        </div>
+        <div class="gp-stack" style="margin-top:8px">
+          <label class="toggle">
+            <input type="checkbox" id="curseEachRunInput" checked>
+            <span>New cursed spaces every run <em class="gp-note">when you win, lose or jump</em></span>
+          </label>
+        </div>
+      </div>
     </details>
     <!-- ===== Cards ===== -->
     <details class="menu-section" data-section="roguelike">
@@ -6091,56 +6223,60 @@ html.pad .keys-hint .no-pad { display: none; }
     <details class="menu-section" data-section="gamepresets">
       <summary><span class="menu-title">Game presets</span><span class="menu-hint">Save these game settings and switch between them</span></summary>
       <div class="menu-sub">
-        <p class="sub-hint"><b class="hl">Saves this whole panel</b>: rolling, modifiers, invasions, map objects and cards. Click one to switch. ★ = pinned to a favorite slot.</p>
+        <p class="sub-hint"><b class="hl">Saves everything within game settings</b>: rolling, modifiers, invasions, map objects and cards. Click one to switch. ★ = pinned to a favorite slot.</p>
+        <div class="mp-head">
+          <div class="mp-icons">
+            <button class="mp-icon mp-icon-word" id="importGamePresetsBtn" type="button" title="Import file: load game presets from a file (presets with the same name are replaced)"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v1h-2zM4 1h2v1h-2zM4 2h2v1h-2zM2 3h6v1h-6zM3 4h4v1h-4zM4 5h2v1h-2zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Import</span></button>
+            <button class="mp-icon mp-icon-word" id="exportGamePresetsBtn" type="button" title="Export file: save all your game presets to a file"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM4 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM0 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM9 7h1v1h-1zM0 8h10v1h-10z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5M4 17v3h16v-3"/></svg><span>Export</span></button>
+            <button class="mp-icon" id="copyGamePresetsBtn" type="button" title="Copy as text: show your game presets as text you can copy and paste anywhere"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h6v1h-6zM3 1h1v1h-1zM8 1h1v1h-1zM1 2h6v1h-6zM8 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM6 6h3v1h-3zM1 7h1v1h-1zM6 7h1v1h-1zM1 8h6v1h-6z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="2"/><rect class="ico-fill" x="4" y="7" width="12" height="14" rx="2"/></svg></button>
+            <button class="mp-icon" id="pasteGamePresetsBtn" type="button" title="Paste text: paste presets text to load them"><svg class="ico-px" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h4v1h-4zM1 1h3v1h-3zM6 1h3v1h-3zM1 2h1v1h-1zM3 2h4v1h-4zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM3 4h4v1h-4zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h3v1h-3zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z"/></svg><svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect class="ico-fill" x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h4"/></svg></button>
+            <button class="mp-icon mp-help-btn" type="button" aria-expanded="false" aria-controls="gamePresetHelp" title="What a game preset saves">?</button>
+          </div>
+          <div class="mp-help" id="gamePresetHelp" hidden>
+            <p class="mp-help-title">What a game preset saves</p>
+            <ul>
+              <li class="y">Wait between rolls, auto roll, checkpoint saving</li>
+              <li class="y">Captions, speed changes, video cuts and their alarms</li>
+              <li class="y">Ludopath Demon, Traveling Merchant, invasions</li>
+              <li class="y">Side quests, map objects and cards (on/off and weights)</li>
+              <li class="n">Your folders and videos (cog menu)</li>
+              <li class="n">Where you are on the board and your items this run</li>
+              <li class="n">Where map objects sit (unless Save map layout is on)</li>
+            </ul>
+          </div>
+        </div>
         <div class="color-preset-list mp-list gp-list" id="gamePresetList"></div>
-        <div class="library-top menu-row mp-save-row">
+        <div class="mp-savebox">
           <input type="text" id="gamePresetNameInput" placeholder="New game preset name" maxlength="40">
-          <button class="add-folder-btn" id="saveGamePresetBtn">Save</button>
+          <button class="add-folder-btn mp-save-btn" id="saveGamePresetBtn">Save new</button>
+          <div class="mp-save-left gp-pos-row">
+            <label class="toggle" title="Also save where map objects sit, so loading the preset puts them back in the same spots">
+              <input type="checkbox" id="gamePresetPositionsInput">
+              <span>Save map layout</span>
+            </label>
+            <details class="pos-picker" id="gamePresetPositionsPicker">
+              <summary id="gamePresetPositionsSummary">All objects</summary>
+              <div class="pos-picker-list">
+                <label><input type="checkbox" value="ladders" checked> Ladders</label>
+                <label><input type="checkbox" value="chests" checked> Chests</label>
+                <label><input type="checkbox" value="merchants" checked> Merchants</label>
+                <label><input type="checkbox" value="wells" checked> Wells</label>
+                <label><input type="checkbox" value="letters" checked> Letters</label>
+                <label><input type="checkbox" value="altars" checked> Altars</label>
+                <label><input type="checkbox" value="curses" checked> Cursed spaces</label>
+                <label><input type="checkbox" value="quests" checked> Side quest spots (random spaces)</label>
+              </div>
+            </details>
+          </div>
+          <button class="add-folder-btn save-current-btn mp-save-btn" id="saveCurrentGamePresetBtn" disabled>Save into…</button>
         </div>
-        <div class="library-top menu-row">
-          <button class="add-folder-btn save-current-btn" id="saveCurrentGamePresetBtn" disabled>Save to current preset</button>
-        </div>
-        <div class="library-top menu-row gp-row gp-pos-row">
-          <label class="toggle" title="Also save where map objects sit, so loading the preset puts them back in the same spots">
-            <input type="checkbox" id="gamePresetPositionsInput">
-            <span>Save object positions</span>
-          </label>
-          <details class="pos-picker" id="gamePresetPositionsPicker">
-            <summary id="gamePresetPositionsSummary">All objects</summary>
-            <div class="pos-picker-list">
-              <label><input type="checkbox" value="ladders" checked> Ladders</label>
-              <label><input type="checkbox" value="chests" checked> Chests</label>
-              <label><input type="checkbox" value="merchants" checked> Merchants</label>
-              <label><input type="checkbox" value="wells" checked> Wells</label>
-              <label><input type="checkbox" value="letters" checked> Letters</label>
-              <label><input type="checkbox" value="altars" checked> Altars</label>
-              <label><input type="checkbox" value="quests" checked> Side quest spots (random spaces)</label>
-            </div>
-          </details>
-        </div>
+        <input type="file" id="importGamePresetsFile" accept=".json,application/json" hidden>
         <!-- the dropdown and buttons the presets code uses (the chips above drive them) -->
         <div hidden>
           <select id="gamePresetSelect"></select>
           <button class="add-folder-btn" id="loadGamePresetBtn">Load</button>
           <button class="reconnect-btn" id="deleteGamePresetBtn">Delete</button>
         </div>
-        <details class="color-group mp-group">
-          <summary class="color-group-title"><span>Share &amp; back up</span><span class="cg-note">file or text</span></summary>
-          <div class="mp-tools">
-            <button class="reconnect-btn" id="exportGamePresetsBtn" type="button" title="Save all your game presets to a file">Export file</button>
-            <button class="reconnect-btn" id="importGamePresetsBtn" type="button" title="Load game presets from a file (presets with the same name are replaced)">Import file</button>
-            <button class="reconnect-btn" id="copyGamePresetsBtn" type="button" title="Show your game presets as text you can copy and paste anywhere">Copy as text</button>
-            <button class="reconnect-btn" id="pasteGamePresetsBtn" type="button" title="Paste presets text to load them">Paste text</button>
-            <input type="file" id="importGamePresetsFile" accept=".json,application/json" hidden>
-          </div>
-        </details>
-        <details class="color-group mp-group">
-          <summary class="color-group-title"><span>What's in a game preset</span></summary>
-          <ul class="mp-info">
-            <li><b>Saved:</b> wait between rolls, auto roll and checkpoint saving; repeating captions, speed changes, video cuts and their alarms; the Ludopath Demon; the Traveling Merchant; invasions; side quests, ladders, chests, merchants, wells, letters and altars; cards (on/off, which are off, their weights).</li>
-            <li><b>Not saved:</b> your folders and videos (cog menu), where you are on the board and your items this run. Where map objects sit is saved only with <b>Save object positions</b> on.</li>
-          </ul>
-        </details>
       </div>
     </details>
     <!-- ===== Developer ===== -->
@@ -6241,7 +6377,7 @@ html.pad .keys-hint .no-pad { display: none; }
       <button class="video-pu-btn" id="magicWatchVideoBtn" title="Pause the round for 10 seconds"><span class="pu-swatch"></span><span class="pu-label">Magic Watch</span></button>
       <button class="video-pu-btn" id="fastForwardVideoBtn" title="Skip 1 minute ahead"><span class="pu-swatch"></span><span class="pu-label">Fast Forward</span></button>
       <button class="video-pu-btn quest-btn" id="ringVideoBtn" title="Pause the video for 10 seconds (once per round)"><span class="pu-swatch"></span><span class="pu-label">Ring of Time</span></button>
-      <button class="video-pu-btn quest-btn" id="swapVideoBtn" title="Demon: swap this video for another one you haven't seen this run (once per run)"><span class="pu-swatch comet-swatch"></span><span class="pu-label">Swap</span></button>
+      <button class="video-pu-btn quest-btn" id="swapVideoBtn" title="Demon: swap this video for another one you haven't seen this run (once per turn)"><span class="pu-swatch comet-swatch"></span><span class="pu-label">Swap</span></button>
       <button class="video-pu-btn quest-btn" id="frostVideoBtn" title="Frost: a 10 second rest, recharged at every checkpoint"><span class="pu-swatch frost-swatch"></span><span class="pu-label">Frost rest</span></button>
       <button class="video-pu-btn quest-btn" id="clawsVideoBtn" title="Take a 10 second break (once per round)"><span class="pu-swatch"></span><span class="pu-label">Monster Claws</span></button>
       </div>
@@ -6615,11 +6751,11 @@ var RHLogic = (function () {
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode',
     // game settings
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
-    'checkpoint-pass-enabled', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight', 'not-a-fan-weight',
+    'checkpoint-pass-enabled', 'checkpoint-anim', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight', 'not-a-fan-weight',
     'funscript-settings',
     'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings', 'ludopath-settings', 'traveler-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
-    'altar-settings', 'altar-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
+    'altar-settings', 'altar-layout', 'curse-settings', 'curse-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
     'letter-settings', 'letter-layout', 'merchant-settings', 'merchant-layout', 'well-settings', 'well-layout',
     // how your folders are set up (the folders themselves aren't in the backup)
     'dapf-meta', 'handpicked-groups-meta', 'pack-imported',
@@ -8829,9 +8965,13 @@ var RHLogic = (function () {
     if (!invasionCpEnabled) return 0;
     try { const st = stepOf(position); return [25, 50, 75].filter(c => st >= c).length * invasionCpStep; } catch (e) { return 0; }
   }
+  // Cursed spaces: the curse picked for the round that's playing ('invasion' or 'modifier')
+  var pendingCurse = null, roundCurse = null;
   function invasionChanceNow() {
-    return Math.min(100, randomVideoChance + (invasionStreakEnabled ? invasionHeat : 0) + invasionCpBonus());
+    const c = Math.min(100, randomVideoChance + (invasionStreakEnabled ? invasionHeat : 0) + invasionCpBonus());
+    return roundCurse === 'invasion' ? Math.min(100, c * 2) : c;
   }
+  const curseModMul = () => (roundCurse === 'modifier' ? 2 : 1);
   // moved = spaces gained by a throw or a finished ladder
   // steps: how many good-roll steps this counts as (a 2-row ladder counts double)
   function noteRollForInvasions(moved, steps) {
@@ -10426,6 +10566,7 @@ var RHLogic = (function () {
       if (el.classList.contains('well')) out.push('Well');
       if (el.classList.contains('letter')) out.push('Letter');
       if (el.classList.contains('altar')) out.push('Altar');
+      if (el.classList.contains('curse')) out.push('Cursed space');
     } catch (e) { /* objects not set up yet */ }
     return out;
   }
@@ -10770,6 +10911,21 @@ var RHLogic = (function () {
   const LAND_MOONS = { b2: [256, 58.5, 18.5, 0, 999, 0], b2p: [256, 58.5, 18.5, 0, 999, 0], b3: [99.5, 39.5, 21.5, 0, 999, 0] };
   // the tower's moon, traced by hand (it's partly behind a snowy ridge): [row, first x, last x]
   const LAND_MOON_SPANS = { b4: [[20,184,192],[21,181,195],[22,179,197],[23,178,199],[24,176,200],[25,175,201],[26,174,202],[27,174,203],[28,173,203],[29,172,204],[30,172,205],[31,172,205],[32,171,205],[33,171,206],[34,171,206],[35,170,206],[36,170,206],[37,170,206],[38,170,206],[39,170,206],[40,170,206],[41,171,206],[42,171,206],[43,173,205],[44,175,205],[45,176,205],[46,177,204],[47,179,204],[48,180,203],[49,182,202],[50,183,202],[51,184,201],[52,186,198],[53,188,196],[54,191,194]] };
+  // Background 4 (tower): the grass on the right of the stairs is painted in the mountains' dark blue-greys,
+  // so it can't be told apart by color. Its outline is stored ([row, first x, last x]) and it's repainted in
+  // the greens of the grass on the left when the picture loads, shade for shade (so it follows the same
+  // color setting as the left grass); the dark gaps at its base become a dark green too
+  const LAND_GRASS_B4 = [[234,350,350],[235,345,345],[235,350,350],[236,345,346],[236,350,350],[236,356,356],[237,345,346],[237,349,350],[237,355,356],[238,346,347],[238,349,350],[238,354,355],[239,346,350],[239,354,355],[239,358,358],[239,436,436],[239,442,443],[240,346,350],[240,352,354],[240,358,358],[240,379,379],[240,437,437],[240,442,443],[241,346,349],[241,352,355],[241,357,358],[241,378,379],[241,437,437],[241,441,443],[242,346,350],[242,352,353],[242,357,357],[242,377,378],[242,434,437],[242,440,443],[243,344,352],[243,357,359],[243,377,377],[243,428,429],[243,433,437],[243,440,442],[244,344,352],[244,357,360],[244,376,377],[244,426,427],[244,429,441],[245,346,361],[245,375,377],[245,421,421],[245,428,444],[246,347,361],[246,375,377],[246,379,380],[246,393,394],[246,419,420],[246,425,427],[246,430,436],[246,438,440],[246,442,444],[247,349,361],[247,375,376],[247,378,380],[247,394,395],[247,418,419],[247,421,421],[247,423,427],[247,429,429],[247,431,436],[247,438,445],[248,350,361],[248,375,376],[248,378,379],[248,387,388],[248,394,395],[248,418,419],[248,423,425],[248,428,430],[248,432,439],[248,441,444],[248,446,446],[249,350,362],[249,375,376],[249,378,379],[249,386,387],[249,392,392],[249,395,396],[249,405,405],[249,415,419],[249,422,424],[249,429,443],[249,445,450],[250,350,365],[250,369,370],[250,375,379],[250,386,387],[250,392,392],[250,395,397],[250,403,406],[250,410,410],[250,415,450],[250,458,458],[251,349,370],[251,372,372],[251,374,379],[251,382,382],[251,385,387],[251,392,392],[251,395,397],[251,402,409],[251,416,448],[251,458,459],[252,350,379],[252,382,390],[252,392,392],[252,395,397],[252,400,409],[252,412,451],[252,458,459],[253,356,378],[253,382,409],[253,412,451],[253,457,459],[254,358,376],[254,381,445],[254,447,451],[254,454,459],[254,465,465],[255,361,376],[255,378,378],[255,380,451],[255,454,458],[255,463,467],[256,362,375],[256,378,387],[256,390,402],[256,404,451],[256,454,458],[256,463,467],[257,365,387],[257,390,402],[257,405,450],[257,454,458],[257,462,466],[258,369,387],[258,389,402],[258,405,434],[258,436,458],[258,462,465],[259,370,386],[259,389,390],[259,392,401],[259,405,408],[259,410,458],[259,460,460],[259,462,465],[260,372,386],[260,388,389],[260,392,401],[260,404,408],[260,410,423],[260,425,464],[261,366,367],[261,371,385],[261,388,390],[261,392,409],[261,411,465],[262,346,346],[262,357,409],[262,411,415],[262,417,427],[262,429,436],[262,438,440],[262,443,448],[262,451,465],[262,467,471],[263,346,358],[263,378,409],[263,412,419],[263,421,427],[263,430,436],[263,438,440],[263,442,470],[264,345,350],[264,381,396],[264,398,410],[264,412,428],[264,430,435],[264,438,440],[264,442,447],[264,449,467],[264,473,477],[265,345,346],[265,382,396],[265,398,435],[265,438,476],[266,345,346],[266,385,477],[267,345,346],[267,388,412],[267,414,476],[268,344,345],[268,389,478]];
+  const LAND_GRASS_B4_TO = { '40,50,55': [72, 100, 78], '40,50,54': [72, 100, 78], '41,50,55': [72, 100, 78], '29,40,52': [46, 66, 52], '29,34,44': [46, 66, 52], '47,59,70': [84, 114, 85] };
+  function repaintTowerGrass(data, W) {
+    LAND_GRASS_B4.forEach(([y, x0, x1]) => {
+      for (let x = x0; x <= x1; x++) {
+        const o = (y * W + x) * 4;
+        const to = LAND_GRASS_B4_TO[data[o] + ',' + data[o + 1] + ',' + data[o + 2]] || [52, 75, 58]; // a gap: dark green
+        data[o] = to[0]; data[o + 1] = to[1]; data[o + 2] = to[2];
+      }
+    });
+  }
   // the forest: every plant follows Spaces 26-49, the trunks and the path the rock color (51-74),
   // the far mountains 76-99, their snow the snow color, the black sky the page color
   // the far mountain: both peaks, and the grey body that runs down between the trees
@@ -10833,6 +10989,7 @@ var RHLogic = (function () {
       const g = c.getContext('2d');
       g.drawImage(img, 0, 0);
       const data = g.getImageData(0, 0, c.width, c.height).data;
+      if (key === 'b4') repaintTowerGrass(data, c.width); // the right-hand grass, green like the left
       // group of each pixel: 0 keep, 1-4 the board bands, 5 sky greys, 6 snow and its shading, 7 accent,
       // 8 the moon, 9 a painted night sky (follows the page color)
       const group = new Uint8Array(c.width * c.height);
@@ -11050,7 +11207,8 @@ var RHLogic = (function () {
     const cv = document.getElementById('bgLandscape');
     if (!cv || !document.documentElement.classList.contains('bg-land')) return;
     if (!landSrc || landSrc.key !== landKey()) { loadLandscapeImage(); return; } // draws itself once loaded
-    landFadeFrom(cv);
+    cancelAnimationFrame(landRevealRaf); landRevealing = false; // a reveal still running: this drawing replaces it
+    const fading = landFadeFrom(cv);
     const { w, h, data, group } = landSrc;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const g = cv.getContext('2d');
@@ -11153,7 +11311,8 @@ var RHLogic = (function () {
       else { put(st.x, st.y, bright); put(st.x - 1, st.y, dim); put(st.x + 1, st.y, dim); put(st.x, st.y - 1, dim); put(st.x, st.y + 1, dim); }
       if (st.twinkle) landStars.push({ x: st.x, y: st.y, on: st.kind === 0 ? dim : st.kind === 1 ? mid : bright, hi: bright, off: bg });
     });
-    g.putImageData(out, 0, 0);
+    if (fading) landReveal(g, out, group, sky); // a new picture: it lights up area by area
+    else g.putImageData(out, 0, 0);
     if (landDrawn) { landDrawn.key = landSrc.key; landDrawn.shown = getComputedStyle(cv).display !== 'none'; }
     startStarTwinkle();
     bgFxKick();
@@ -11164,7 +11323,7 @@ var RHLogic = (function () {
     if (twinkleTimer || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     twinkleTimer = setInterval(() => {
       const cv = document.getElementById('bgLandscape');
-      if (!cv || document.hidden || !landStars.length || !document.documentElement.classList.contains('bg-land')) return;
+      if (!cv || document.hidden || landRevealing || !landStars.length || !document.documentElement.classList.contains('bg-land')) return;
       const g = cv.getContext('2d');
       const css = c => 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
       landStars.forEach(st => {
@@ -11179,12 +11338,48 @@ var RHLogic = (function () {
   var landDrawn = { key: null, shown: false };
   function landFadeFrom(cv) {
     const fade = document.getElementById('bgLandFade');
-    if (!fade || !landDrawn.key || landDrawn.key === landSrc.key || !landDrawn.shown || bgFxReduce() || !cv.width || getComputedStyle(cv).display === 'none') return;
+    if (!fade || !landDrawn.key || landDrawn.key === landSrc.key || !landDrawn.shown || bgFxReduce() || !cv.width || getComputedStyle(cv).display === 'none') return false;
     fade.width = cv.width; fade.height = cv.height;
     fade.getContext('2d').drawImage(cv, 0, 0);
     fade.classList.add('hold');
     void fade.offsetWidth;
     requestAnimationFrame(() => requestAnimationFrame(() => fade.classList.remove('hold')));
+    return true;
+  }
+  // ...while the new picture comes up from the dark: each area of it (the same groups the recoloring
+  // uses) goes from dark and colorless to its full color, one after another - the sky and the moon
+  // first, then the far mountains and their snow, the rock, the forest, and last the meadow up front
+  const LAND_REVEAL_MS = 2400;   // the whole reveal
+  const LAND_REVEAL_RAMP = 0.4;  // how much of it each area takes to light up
+  // when each group starts (0-1 of the reveal): 0 figures, 1 meadow, 2 forest, 3 rock, 4 mountains,
+  // 5 sky greys, 6 snow, 7 figures' accents, 8 moon, 9 black sky
+  const LAND_REVEAL_AT = [0.55, 0.55, 0.42, 0.28, 0.14, 0, 0.14, 0.55, 0.06, 0];
+  var landRevealRaf = 0, landRevealing = false;
+  function landReveal(g, out, group, sky) {
+    cancelAnimationFrame(landRevealRaf);
+    const fin = out.data, n = group.length;
+    const frame = g.createImageData(out.width, out.height), px = frame.data;
+    const at = new Float32Array(n);
+    for (let k = 0; k < n; k++) at[k] = sky && sky[k] ? 0 : (LAND_REVEAL_AT[group[k]] || 0);
+    const t0 = performance.now();
+    landRevealing = true;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / LAND_REVEAL_MS);
+      for (let k = 0; k < n; k++) {
+        let p = (t - at[k]) / LAND_REVEAL_RAMP;
+        p = p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 3); // eases in: quick at first, settling at the end
+        const o = k * 4, r = fin[o], gg = fin[o + 1], b = fin[o + 2];
+        const lum = 0.3 * r + 0.59 * gg + 0.11 * b, bright = 0.12 + 0.88 * p; // from a dim grey to its own color
+        px[o] = (lum + (r - lum) * p) * bright;
+        px[o + 1] = (lum + (gg - lum) * p) * bright;
+        px[o + 2] = (lum + (b - lum) * p) * bright;
+        px[o + 3] = 255;
+      }
+      g.putImageData(frame, 0, 0);
+      if (t < 1) landRevealRaf = requestAnimationFrame(step);
+      else { g.putImageData(out, 0, 0); landRevealing = false; }
+    };
+    step(t0); // the first, dark frame right away (no flash of the finished picture)
   }
 
   // ---- The background comes alive: shooting stars now and then, and fireflies, drifting seeds or snow ----
@@ -12154,7 +12349,7 @@ var RHLogic = (function () {
   const KNIGHT_COLORS = { K: '#1b1b22', S: '#cdd4dc', s: '#96a0aa', d: '#5f6872', V: '#111114', R: '#d63a3a', r: '#8f2020', B: '#2f5fb8', Y: '#e6b422', W: '#eaf0f5', H: '#7a4b26' };
   const knightEl = document.getElementById('knight');
   // Knight looks (Game settings → Hero): new colors, and some swap the plume for horns, a crown or a feather
-  const KNIGHT_VARIANTS = {"classic":{"name":"Classic","colors":{},"ability":"No special power."},"gold":{"name":"Golden","colors":{"S":"#f2c94c","s":"#c9952a","d":"#8a5a1c","R":"#f4f4f4","r":"#b8b8b8","B":"#c62828","Y":"#f4f4f4"},"ability":"Rolls a 6 twice as often.","unlock":"Roll a 6 three times in a row."},"dark":{"name":"Dark","colors":{"S":"#4a4a58","s":"#33333f","d":"#22222b","V":"#e53935","B":"#5e35b1","Y":"#b0b0c0","D":"#e8dcc0","W":"#b9b9c9"},"patch":{"0":"....D.....D.....","1":"....DD...DD..K..","2":".....DD.DD..KWK."},"ability":"Starts every run with Devil's Dice.","unlock":"Get Devil's Dice once."},"ice":{"name":"Frost","colors":{"S":"#d8f1ff","s":"#9cc9e6","d":"#5f8fb0","R":"#4fc3f7","r":"#0288d1","B":"#e3f2fd","Y":"#4fc3f7","V":"#0d2a40"},"ability":"Pause a video for a 10-second rest. It recharges at every checkpoint.","unlock":"Rest at a well more than 3 times in one run."},"royal":{"name":"Royal","colors":{"S":"#e1e5ea","s":"#a8b0ba","d":"#6b7480","B":"#6a1b9a","Y":"#f2c230","R":"#f2c230"},"patch":{"0":"................","1":".....Y.Y.Y...K..","2":".....YYYYY..KWK."},"ability":"Your die has a 7th side.","unlock":"Reach space 100."},"crimson":{"name":"Crimson","colors":{"S":"#e57373","s":"#c62828","d":"#7f1d1d","R":"#f2c230","r":"#b8860b","B":"#3a3a44","Y":"#f2c230"},"patch":{"10":"KKKKKKKSSKKKHHHK","11":"KBBBBBKSSSsKKHK.","12":"KBBYBBKSSssdKSK.","13":"KBYYYBKYYYYdKK..","14":"KBBYBBKSSsdK....","15":"KBBBBBKSsKsdK...","16":".KBBBKKdK.KdK...","17":"..KBK.KsK.KsK...","18":"...K.KKdK.KdKK.."},"ability":"Starts every run with a Shield (needs Cards on).","unlock":"Use 2 Shields in one run."},"ruiner":{"name":"Ruiner","patch":{"0":"......d.d.......","1":".....dsd.s...K..","2":"......sdd...KWK."},"colors":{"S":"#a7a7ad","s":"#7c7c84","d":"#55555c","B":"#6b6b72","Y":"#a7a7ad","V":"#1a1a1a","W":"#c9c9cf"},"ability":"Once per run, I lost becomes Ruined!: you stay where you are and keep going.","unlock":"Reach space 50."},"edge":{"name":"Edge","colors":{"S":"#46586a","s":"#33424f","d":"#222c35","V":"#4dd0e1","R":"#4dd0e1","r":"#00838f","B":"#263238","Y":"#4dd0e1","W":"#e0f7fa","H":"#37474f"},"patch":{"0":"......r.r.......","1":".....rR.Rr...K..","2":"......rRr...KWK."},"ability":"4 Edges per run: once per video, press Edge instead of I lost and the video just keeps playing.","unlock":"Reach space 25."},"comet":{"name":"Demon","colors":{"K":"#000000","H":"#eb3d82","h":"#870e3e","F":"#f7dbaf","E":"#5f742a","e":"#939d4d","f":"#f3a67d","P":"#5f6077","p":"#3d3747","W":"#fff9ea"},"patch":{"0":"..KKK.....KKK....","1":"..KPpKKKKKPpK....","2":"...KPpHHHHpK..KK.","3":"...KHHhHHHhhKKHHK","4":"...KHHHhHhhhKKHhK","5":"...KHhhFEehhK.fK.","6":"...KhfFFFfhKKFK..","7":"....KFFFFhhKFfK..","8":"...KKKPppKKppK...","9":"..KHWKHWFFffK....","10":"..KhHKhHFKfK.....","11":"..KKKKKKKfK......","12":".KFffKFFfFK......","13":".KfKKFFpfFfK.....","14":"..K.KFffFffK.....","15":"....KPpPppK......","16":"....KPpKPpK......","17":"....KPpKPppK.....","18":"....KPpKKppK.....","19":"...KpppKpppK.....","20":"....KKK.KKK......"},"ability":"Once per run, Swap: trade the video that's playing for another one you haven't seen this run.","unlock":"Click a comet when one flies across the sky.","secret":true}};
+  const KNIGHT_VARIANTS = {"classic":{"name":"Classic","colors":{},"ability":"No special power."},"gold":{"name":"Golden","colors":{"S":"#f2c94c","s":"#c9952a","d":"#8a5a1c","R":"#f4f4f4","r":"#b8b8b8","B":"#c62828","Y":"#f4f4f4"},"ability":"Rolls a 6 twice as often.","unlock":"Roll a 6 three times in a row."},"dark":{"name":"Dark","colors":{"S":"#4a4a58","s":"#33333f","d":"#22222b","V":"#e53935","B":"#5e35b1","Y":"#b0b0c0","D":"#e8dcc0","W":"#b9b9c9"},"patch":{"0":"....D.....D.....","1":"....DD...DD..K..","2":".....DD.DD..KWK."},"ability":"Starts every run with Devil's Dice.","unlock":"Get Devil's Dice once."},"ice":{"name":"Frost","colors":{"S":"#d8f1ff","s":"#9cc9e6","d":"#5f8fb0","R":"#4fc3f7","r":"#0288d1","B":"#e3f2fd","Y":"#4fc3f7","V":"#0d2a40"},"ability":"Pause a video for a 10-second rest. It recharges at every checkpoint.","unlock":"Rest at a well more than 3 times in one run."},"royal":{"name":"Royal","colors":{"S":"#e1e5ea","s":"#a8b0ba","d":"#6b7480","B":"#6a1b9a","Y":"#f2c230","R":"#f2c230"},"patch":{"0":"................","1":".....Y.Y.Y...K..","2":".....YYYYY..KWK."},"ability":"Your die has a 7th side.","unlock":"Reach space 100."},"crimson":{"name":"Crimson","colors":{"S":"#e57373","s":"#c62828","d":"#7f1d1d","R":"#f2c230","r":"#b8860b","B":"#3a3a44","Y":"#f2c230"},"patch":{"10":"KKKKKKKSSKKKHHHK","11":"KBBBBBKSSSsKKHK.","12":"KBBYBBKSSssdKSK.","13":"KBYYYBKYYYYdKK..","14":"KBBYBBKSSsdK....","15":"KBBBBBKSsKsdK...","16":".KBBBKKdK.KdK...","17":"..KBK.KsK.KsK...","18":"...K.KKdK.KdKK.."},"ability":"Starts every run with a Shield (needs Cards on).","unlock":"Use 2 Shields in one run."},"ruiner":{"name":"Ruiner","patch":{"0":"......d.d.......","1":".....dsd.s...K..","2":"......sdd...KWK."},"colors":{"S":"#a7a7ad","s":"#7c7c84","d":"#55555c","B":"#6b6b72","Y":"#a7a7ad","V":"#1a1a1a","W":"#c9c9cf"},"ability":"Once per run, I lost becomes Ruined!: you stay where you are and keep going.","unlock":"Reach space 50."},"edge":{"name":"Edge","colors":{"S":"#46586a","s":"#33424f","d":"#222c35","V":"#4dd0e1","R":"#4dd0e1","r":"#00838f","B":"#263238","Y":"#4dd0e1","W":"#e0f7fa","H":"#37474f"},"patch":{"0":"......r.r.......","1":".....rR.Rr...K..","2":"......rRr...KWK."},"ability":"4 Edges per run: once per video, press Edge instead of I lost and the video just keeps playing.","unlock":"Reach space 25."},"comet":{"name":"Demon","colors":{"K":"#000000","H":"#eb3d82","h":"#870e3e","F":"#f7dbaf","E":"#5f742a","e":"#939d4d","f":"#f3a67d","P":"#5f6077","p":"#3d3747","W":"#fff9ea"},"patch":{"0":"..KKK.....KKK....","1":"..KPpKKKKKPpK....","2":"...KPpHHHHpK..KK.","3":"...KHHhHHHhhKKHHK","4":"...KHHHhHhhhKKHhK","5":"...KHhhFEehhK.fK.","6":"...KhfFFFfhKKFK..","7":"....KFFFFhhKFfK..","8":"...KKKPppKKppK...","9":"..KHWKHWFFffK....","10":"..KhHKhHFKfK.....","11":"..KKKKKKKfK......","12":".KFffKFFfFK......","13":".KfKKFFpfFfK.....","14":"..K.KFffFffK.....","15":"....KPpPppK......","16":"....KPpKPpK......","17":"....KPpKPppK.....","18":"....KPpKKppK.....","19":"...KpppKpppK.....","20":"....KKK.KKK......"},"ability":"Once per turn, Swap: trade the video that's playing for another one you haven't seen this run.","unlock":"Click a comet when one flies across the sky.","secret":true}};
   // how many rows a hero's picture has: 20 like the knight, more when its picture is taller
   function heroRows(key) {
     const v = KNIGHT_VARIANTS[key] || KNIGHT_VARIANTS.classic;
@@ -12278,9 +12473,17 @@ var RHLogic = (function () {
     knightEl.style.height = h + 'px';
     let x = tile.offsetLeft + (tile.offsetWidth - w) / 2;
     let y = tile.offsetTop + tile.offsetHeight - h - tile.offsetHeight * 0.06;
-    // Before the first roll the knight waits just off the board, below space 1,
-    // so rolling a 1 visibly steps onto the first space
-    if (position <= 0) { x = tile.offsetLeft - w * 0.15; y = tile.offsetTop + tile.offsetHeight + 4; }
+    // Before the first roll the knight waits off the board, standing beside the die (feet level with
+    // its bottom), so rolling a 1 visibly walks up onto the first space
+    if (position <= 0) {
+      x = tile.offsetLeft - w * 0.15; y = tile.offsetTop + tile.offsetHeight + 4; // (no die showing: just below space 1)
+      const die = document.getElementById('die'), board = knightEl.offsetParent;
+      if (die && board && die.offsetWidth) {
+        const dr = die.getBoundingClientRect(), br = board.getBoundingClientRect();
+        x = dr.left - br.left - w - 2;
+        y = dr.bottom - br.top - dr.height * 0.1 - h;
+      }
+    }
     if (pixel) { x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; }
     if (!animate) knightEl.style.transition = 'none';
     knightEl.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
@@ -12535,6 +12738,22 @@ var RHLogic = (function () {
     invasionCount = 0;
     invasionResumeFrom = null;
 
+    if (holdNextVideo) { // the checkpoint gate: wait on the first frame behind the doors, play once they open
+      holdNextVideo = false;
+      heldVideo = { src: videoEl.src };
+      videoEl.preload = 'auto'; // load enough to show the first frame while paused
+      videoEl.pause();
+      try { videoEl.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      requestVideoFullscreen();
+      return;
+    }
+    videoEl.play().then(() => requestVideoFullscreen()).catch(() => { /* autoplay may be blocked; user can press play */ });
+  }
+  // the video the checkpoint gate holds on its first frame until the doors are open
+  let holdNextVideo = false, heldVideo = null;
+  function releaseHeldVideo() {
+    const h = heldVideo; heldVideo = null;
+    if (!h || videoEl.src !== h.src || !videoPanel.classList.contains('open')) return; // skipped or replaced meanwhile
     videoEl.play().then(() => requestVideoFullscreen()).catch(() => { /* autoplay may be blocked; user can press play */ });
   }
 
@@ -12604,7 +12823,12 @@ var RHLogic = (function () {
   let alarmTimer = null;
   let alarmAudio = null; // { ctx, stop }
   let alarmTypeTimers = []; // the arcade alarm's letters typing out
-  const ALARM_SECONDS = 3.6;
+  // the arcade alarm's timeline: bars close, WARNING blinks 3 times, then each alarm's name types out with
+  // INCOMING under it. Several alarms in one round share one WARNING and play their names one after another.
+  const ALARM_WARN_SECONDS = 1.0;  // bars + WARNING (keep in step with the arcBar/arcWarn keyframes)
+  const ALARM_NAME_SECONDS = 2.1;  // the first name and INCOMING
+  const ALARM_NEXT_SECONDS = 1.5;  // each extra name after it
+  const ALARM_SECONDS = ALARM_WARN_SECONDS + ALARM_NAME_SECONDS;
 
   // Radiation alarm, modelled on the reference recording: a steady ~308 Hz
   // horn-like buzz (strong 4th overtone), pulsing every 0.65 s for about a
@@ -12726,7 +12950,329 @@ var RHLogic = (function () {
   // kind: 'speedup', 'slowdown', 'burst', or 'cap-' + the repeating caption's mode
   // ('cap-interval', 'cap-random', 'cap-constant'); it picks the warning's color
   const ALARM_KINDS = ['speedup', 'slowdown', 'burst', 'cap-interval', 'cap-random', 'cap-constant', 'invasion', 'remix', 'dimension'];
-  function playCaptionAlarm(text, then, kind, seconds = ALARM_SECONDS, withSound = true) {
+  // ---- Space number: the landed number jumps out of its tile, lands in the middle, then rushes at you and
+  // covers the screen. The round's warnings (or its video) start under it as it covers the screen.
+  const SPACE_ZOOM_MS = 1150;
+  const SPACE_ZOOM_HANDOFF = 0.8; // share of the animation when the warnings or video start underneath
+  let spaceZoomTimer = null, spaceZoomEndTimer = null, spaceZoomAnims = [];
+  function cancelSpaceZoom() {
+    clearTimeout(spaceZoomTimer); spaceZoomTimer = null;
+    clearTimeout(spaceZoomEndTimer); spaceZoomEndTimer = null;
+    spaceZoomAnims.forEach(a => a.cancel()); spaceZoomAnims = [];
+    const el = document.getElementById('spaceZoom');
+    if (el) el.classList.remove('show');
+  }
+  // the landed tile's own color (section color), or ivory when the tile is see-through
+  function spaceZoomColor(tile) {
+    if (!tile) return '#f1e9d8';
+    const m = getComputedStyle(tile).backgroundColor.match(/[\d.]+/g);
+    if (!m || m.length < 3) return '#f1e9d8';
+    const a = m.length > 3 ? Number(m[3]) : 1;
+    if (a < 0.35) return '#f1e9d8';
+    // brighten dark section colors so the number reads on the dark screen
+    let [r, g, b] = m.slice(0, 3).map(Number);
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (lum < 120) { const k = 0.5; r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+    return 'rgb(' + [r, g, b].map(Math.round).join(',') + ')';
+  }
+  function playSpaceZoomSound() {
+    if (!soundSettings.dice || effectsGain() <= 0) return;
+    const ctx = sfxCtx(); if (!ctx) return;
+    const t = ctx.currentTime + 0.01, ms = SPACE_ZOOM_MS / 1000;
+    sfxTone(ctx, t, 260, 0.2, 0.16, 'triangle', 720);                   // jumps out of the tile
+    sfxTone(ctx, t + ms * 0.28, 120, 0.22, 0.32, 'sine', 55);            // lands in the middle
+    sfxTick(ctx, t + ms * 0.28, { freq: 900, q: 0.8, len: 0.08, vol: 0.22 });
+    // the rush: a noise swell that rises as the number comes at you
+    const src = ctx.createBufferSource(); src.buffer = sfxNoise(ctx); src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    const g = ctx.createGain(), at = t + ms * 0.62, end = t + ms * 0.95;
+    bp.frequency.setValueAtTime(400, at); bp.frequency.exponentialRampToValueAtTime(3200, end);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.28, end - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.12);
+    src.connect(bp).connect(g).connect(sfxOut(ctx));
+    src.start(at); src.stop(end + 0.15);
+  }
+  // returns false when it doesn't play (then the caller goes on right away)
+  function spaceZoomFor(n, then) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const el = document.getElementById('spaceZoom');
+    if (!el || !el.animate) return false;
+    cancelSpaceZoom();
+    const home = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    if (el.parentNode !== home) home.appendChild(el);
+    const num = document.getElementById('spaceZoomNum');
+    const dim = el.querySelector('.sz-dim'), ring = el.querySelector('.sz-ring'), cover = el.querySelector('.sz-cover');
+    const tile = document.querySelector('.board .tile[data-n="' + n + '"]');
+    num.textContent = n;
+    el.style.setProperty('--sz-color', spaceZoomColor(tile));
+    el.classList.add('show');
+    // it starts on the tile, at the tile's size (from the middle of the screen when the board isn't showing)
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = tile && !boardWrapEl.classList.contains('is-hidden') ? tile.getBoundingClientRect() : null;
+    let dx = 0, dy = 0, s0 = 0.05;
+    if (r && r.width > 0) {
+      dx = r.left + r.width / 2 - W / 2; dy = r.top + r.height / 2 - H / 2;
+      s0 = Math.max(0.02, (r.height * 0.55) / Math.max(1, num.offsetHeight));
+    }
+    const T = (x, y, sc, rot) => 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) scale(' + sc + ') rotate(' + (rot || 0) + 'deg)';
+    const opts = { duration: SPACE_ZOOM_MS, fill: 'forwards' };
+    spaceZoomAnims = [
+      num.animate([
+        { offset: 0,    transform: T(dx, dy, s0), opacity: 1, easing: 'ease-out' },
+        { offset: 0.14, transform: T(dx * 0.4, dy * 0.4 - H * 0.14, 0.55, -8), easing: 'ease-in' },   // jumps up out of the board
+        { offset: 0.28, transform: T(0, 0, 1.2, 3) },                                                  // slams into the middle
+        { offset: 0.34, transform: T(0, 0, 0.92, -2) },
+        { offset: 0.41, transform: T(0, 0, 1.02, 0) },
+        { offset: 0.66, transform: T(0, 0, 1.06, 0), easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },      // a breath, then the rush
+        { offset: 0.9,  transform: T(0, 0, 24, 0), opacity: 1 },
+        { offset: 1,    transform: T(0, 0, 34, 0), opacity: 0 }
+      ], opts),
+      dim.animate([{ offset: 0, opacity: 0 }, { offset: 0.2, opacity: 0.78 }, { offset: 0.82, opacity: 0.78 }, { offset: 1, opacity: 0 }], opts),
+      ring.animate([{ offset: 0, opacity: 0, transform: 'scale(0.3)' }, { offset: 0.279, opacity: 0, transform: 'scale(0.3)' },
+        { offset: 0.28, opacity: 0.9, transform: 'scale(0.3)', easing: 'ease-out' }, { offset: 0.55, opacity: 0, transform: 'scale(2.4)' }, { offset: 1, opacity: 0 }], opts),
+      cover.animate([{ offset: 0, opacity: 0 }, { offset: 0.8, opacity: 0 }, { offset: 0.88, opacity: 1 }, { offset: 0.93, opacity: 1 }, { offset: 1, opacity: 0 }], opts)
+    ];
+    playSpaceZoomSound();
+    spaceZoomTimer = setTimeout(() => { spaceZoomTimer = null; then(); }, SPACE_ZOOM_MS * SPACE_ZOOM_HANDOFF);
+    spaceZoomEndTimer = setTimeout(() => { spaceZoomEndTimer = null; spaceZoomAnims.forEach(a => a.cancel()); spaceZoomAnims = []; el.classList.remove('show'); }, SPACE_ZOOM_MS + 20);
+    return true;
+  }
+
+
+  // ---- Checkpoint reached: the section gate, before a checkpoint's video (passed or landed on) ----
+  // Stone doors with the number carved across them slide open on the section's landscape.
+  // The video starts under it as it fades.
+  const CP_ANIM_CHOICES = ['gate', 'off']; // older saves may say flag / bonfire / random: those mean on
+  const CP_ANIM_MS = { gate: 2150 };
+  let checkpointAnimStyle = 'gate';
+  let cpAnimRaf = 0, cpAnimTimer = null, cpAnimEndTimer = null, cpAnimTypeTimers = [];
+  const checkpointAnimInput = document.getElementById('checkpointAnimInput');
+  function setCheckpointAnimStyle(v) {
+    checkpointAnimStyle = v === 'off' ? 'off' : 'gate';
+    checkpointAnimInput.checked = checkpointAnimStyle !== 'off';
+    saveSetting('checkpoint-anim', JSON.stringify({ style: checkpointAnimStyle }));
+  }
+  checkpointAnimInput.addEventListener('change', () => setCheckpointAnimStyle(checkpointAnimInput.checked ? 'gate' : 'off'));
+  document.getElementById('checkpointAnimPreview').addEventListener('click', () => {
+    const n = isCheckpointSpace(position) ? position : (cpSpaces().filter(c => c <= Math.max(1, position)).pop() || 25);
+    checkpointAnimFor(n, () => {}, 'gate');
+  });
+  (async function loadCheckpointAnim() {
+    try {
+      const v = await loadSetting('checkpoint-anim');
+      if (v) checkpointAnimStyle = JSON.parse(v).style === 'off' ? 'off' : 'gate';
+    } catch (e) { /* on by default */ }
+    checkpointAnimInput.checked = checkpointAnimStyle !== 'off';
+  })();
+
+  function cancelCheckpointAnim() {
+    heldVideo = null; // a video waiting behind the doors doesn't start
+    cancelAnimationFrame(cpAnimRaf); cpAnimRaf = 0;
+    clearTimeout(cpAnimTimer); cpAnimTimer = null;
+    clearTimeout(cpAnimEndTimer); cpAnimEndTimer = null;
+    cpAnimTypeTimers.forEach(clearTimeout); cpAnimTypeTimers = [];
+    const el = document.getElementById('cpAnim');
+    if (el) el.classList.remove('show');
+  }
+
+  // pixel-font text, without the soft edges (cached per text / size / color)
+  const cpTextCache = new Map();
+  function cpPixelText(text, size, color) {
+    const key = text + '|' + size + '|' + color;
+    if (cpTextCache.has(key)) return cpTextCache.get(key);
+    const font = size + 'px "Press Start 2P"';
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = font;
+    c.width = Math.ceil(g.measureText(text).width) + 2; c.height = size + 2;
+    g.font = font; g.textBaseline = 'top'; g.fillStyle = color;
+    g.fillText(text, 1, 1);
+    const img = g.getImageData(0, 0, c.width, c.height), d = img.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;
+    g.putImageData(img, 0, 0);
+    if (document.fonts && document.fonts.check(font)) cpTextCache.set(key, c); // only once the font is in
+    return c;
+  }
+  const cpClamp = v => Math.max(0, Math.min(1, v));
+  const cpEaseInOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  function cpRect(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  // particles: dust, embers
+  function cpParticles(list, dt, g, gravity) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const q = list[i];
+      q.life -= dt;
+      if (q.life <= 0) { list.splice(i, 1); continue; }
+      q.vy += (gravity || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      g.globalAlpha = Math.min(1, q.life / q.max * 1.6);
+      cpRect(g, q.x, q.y, q.s, q.s, typeof q.c === 'function' ? q.c(q.life / q.max) : q.c);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // -- the scene: gets (g, t seconds, W, H logical size, state) and draws one frame --
+  const CP_SCENES = {
+    gate: {
+      title: 'Checkpoint reached', titleAt: 1.25, titleTop: '50%',
+      setup(st, n, W, H) {
+        st.cx = Math.round(W / 2); st.dust = []; st.clunk = false; st.opened = false;
+        // behind the doors: the section's landscape (or a dark sky in the section's color)
+        const back = document.createElement('canvas'); back.width = W; back.height = H;
+        const bg = back.getContext('2d'), land = document.getElementById('bgLandscape');
+        bg.fillStyle = '#10131a'; bg.fillRect(0, 0, W, H);
+        if (land && land.width && land.height && getComputedStyle(land).display !== 'none') {
+          const sc = Math.max(W / land.width, H / land.height);
+          bg.imageSmoothingEnabled = false;
+          bg.drawImage(land, (W - land.width * sc) / 2, (H - land.height * sc) / 2, land.width * sc, land.height * sc);
+        }
+        st.back = back;
+        // the doors: stone blocks, iron bands with rivets, the number carved across the seam
+        const d = document.createElement('canvas'); d.width = W; d.height = H;
+        const g = d.getContext('2d');
+        const tones = ['#7a7672', '#706c68', '#827e79', '#66625e'];
+        cpRect(g, 0, 0, W, H, '#3e3b38');
+        for (let r = 0, y = 0; y < H; r++, y += 10) {
+          for (let x = (r % 2) ? -12 : 0; x < W; x += 24) {
+            const tone = tones[(Math.abs(Math.round(x * 7 + r * 13)) >> 2) % tones.length];
+            cpRect(g, x + 1, y + 1, 23, 9, tone); cpRect(g, x + 1, y + 1, 23, 1, '#9a958f'); cpRect(g, x + 1, y + 1, 1, 9, '#8c8781');
+            cpRect(g, x + 1, y + 9, 23, 1, '#4d4a46');
+          }
+        }
+        [0.22, 0.78].forEach(f => {
+          const y = Math.round(H * f);
+          cpRect(g, 0, y, W, 6, '#34343a'); cpRect(g, 0, y, W, 1, '#5c5c66');
+          for (let x = 6; x < W; x += 14) { cpRect(g, x, y + 2, 2, 2, '#9c9ca8'); }
+        });
+        cpRect(g, st.cx - 1, 0, 2, H, '#1c1a19'); // the seam
+        const num = String(n), lo = cpPixelText(num, 32, '#2a2725'), hi = cpPixelText(num, 32, '#aaa49c'), mid = cpPixelText(num, 32, '#4a4744');
+        const nx = Math.round(st.cx - mid.width / 2), ny = Math.round(H * 0.5 - mid.height / 2);
+        g.drawImage(hi, nx - 1, ny - 1); g.drawImage(lo, nx + 1, ny + 1); g.drawImage(mid, nx, ny);
+        st.doors = d; st.glow = cpPixelText(num, 32, '#ffd27a'); st.nx = nx; st.ny = ny;
+      },
+      draw(g, t, W, H, st, dt) {
+        const { cx } = st;
+        if (!st.videoBehind) g.drawImage(st.back, 0, 0); // (the Preview, with no video waiting behind)
+        const o = cpEaseInOut(cpClamp((t - 0.62) / 0.8));
+        const off = Math.round(o * (cx + 2) / 2) * 2; // opens in 2-pixel steps
+        const shaking = t > 0.5 && t < 1.5;
+        const sx = shaking ? Math.round(Math.random() * 2 - 1) : 0, sy = shaking ? Math.round(Math.random() * 2 - 1) : 0;
+        if (!st.clunk && t > 0.5) { // the lock gives: dust falls from the seam
+          st.clunk = true;
+          for (let i = 0; i < 26; i++) st.dust.push({ x: cx + (Math.random() * 2 - 1) * 4, y: Math.random() * H * 0.3, vx: (Math.random() * 2 - 1) * 8, vy: 10 + Math.random() * 30, life: 0.9, max: 0.9, s: Math.random() < 0.4 ? 2 : 1, c: '#a89f92' });
+        }
+        if (!st.opened && o >= 1) { // the doors hit the walls
+          st.opened = true;
+          for (let i = 0; i < 16; i++) st.dust.push({ x: Math.random() < 0.5 ? 2 : W - 3, y: H - 2 - Math.random() * 6, vx: (Math.random() * 2 - 1) * 30, vy: -10 - Math.random() * 25, life: 0.6, max: 0.6, s: 2, c: '#8d857a' });
+        }
+        g.save(); g.translate(sx, sy);
+        if (off < cx + 2) {
+          g.drawImage(st.doors, 0, 0, cx, H, -off, 0, cx, H);
+          g.drawImage(st.doors, cx, 0, W - cx, H, cx + off, 0, W - cx, H);
+          // the carved number lights up before they open
+          const glow = t < 0.62 ? cpClamp((t - 0.12) / 0.25) * (0.75 + 0.25 * Math.sin(t * 18)) : Math.max(0, 1 - (t - 0.62) / 0.25);
+          if (glow > 0) {
+            g.globalAlpha = glow * 0.85;
+            g.drawImage(st.glow, 0, 0, cx - st.nx, st.glow.height, st.nx - off, st.ny, cx - st.nx, st.glow.height);
+            g.drawImage(st.glow, cx - st.nx, 0, st.glow.width - (cx - st.nx), st.glow.height, cx + off, st.ny, st.glow.width - (cx - st.nx), st.glow.height);
+            g.globalAlpha = 1;
+          }
+          // the door edges catch the light
+          if (off > 0) { cpRect(g, cx - off - 2, 0, 2, H, '#2a2826'); cpRect(g, cx + off, 0, 2, H, '#2a2826'); }
+        }
+        cpParticles(st.dust, dt, g, 60);
+        g.restore();
+      },
+      // when the doors start to open; the video waiting behind them plays once they're open
+      openAt: 0.62, openEnd: 1.42,
+      sounds: [
+        [0.5, (ctx, t) => { // the lock clunks
+          sfxTone(ctx, t, 90, 0.25, 0.32, 'square', 50); sfxTick(ctx, t, { freq: 500, q: 1, len: 0.08, vol: 0.3 });
+        }],
+        [0.62, (ctx, t) => { // the stone rumbles as they slide, a thud as they stop
+          const src = ctx.createBufferSource(); src.buffer = sfxNoise(ctx); src.loop = true;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160;
+          const gn = ctx.createGain(), end = t + 0.8;
+          gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.7, t + 0.15); gn.gain.setValueAtTime(0.7, end - 0.1); gn.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
+          src.connect(lp).connect(gn).connect(sfxOut(ctx)); src.start(t); src.stop(end + 0.1);
+          sfxTone(ctx, end, 70, 0.35, 0.4, 'sine', 35); sfxTick(ctx, end, { freq: 400, q: 0.8, len: 0.1, vol: 0.25 });
+        }]
+      ]
+    }
+  };
+
+  // plays the scene for checkpoint n. then() starts the checkpoint's video as soon as the doors are shut: it waits
+  // behind them on its first frame, the doors open on it (waiting for that frame if it isn't in yet), and it
+  // plays once they're open. False when it's off (go on right away).
+  const CP_DOORS_SHUT = 0.15;  // the doors cover the screen: the video can start loading behind them
+  const CP_WAIT_MAX = 2.5;     // the longest the doors wait for the video's first frame
+  function checkpointAnimFor(n, then, forceStyle) {
+    let style = forceStyle || checkpointAnimStyle;
+    if (style === 'off') return false;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const scene = CP_SCENES[style], el = document.getElementById('cpAnim');
+    if (!scene || !el) return false;
+    cancelCheckpointAnim();
+    if (typeof cancelSpaceZoom === 'function') cancelSpaceZoom();
+    const placeIt = () => { const home = document.fullscreenElement || document.webkitFullscreenElement || document.body; if (el.parentNode !== home) home.appendChild(el); };
+    placeIt();
+    if (document.fonts) document.fonts.load('16px "Press Start 2P"');
+    const cv = document.getElementById('cpAnimCanvas'), title = document.getElementById('cpAnimTitle');
+    const W = 320, H = Math.max(120, Math.round(320 * window.innerHeight / Math.max(1, window.innerWidth)));
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const st = {}; scene.setup(st, n, W, H);
+    const D = CP_ANIM_MS[style] / 1000;
+    title.textContent = ''; title.style.top = scene.titleTop;
+    el.style.opacity = '0';
+    el.classList.add('show');
+    const ctx = soundSettings.checkpoint && effectsGain() > 0 ? sfxCtx() : null;
+    const sounds = (scene.sounds || []).slice();
+    let handed = false, released = false, typed = false, waited = 0;
+    const t0 = performance.now(); let last = t0;
+    const finish = () => {
+      cancelAnimationFrame(cpAnimRaf); cpAnimRaf = 0;
+      clearTimeout(cpAnimEndTimer); cpAnimEndTimer = null;
+      el.classList.remove('show');
+    };
+    const frame = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      // the scene's own clock: it stands still while the doors wait for the video's first frame
+      let t = (now - t0) / 1000 - waited;
+      if (!handed && t >= CP_DOORS_SHUT) {
+        handed = true;
+        clearTimeout(cpAnimTimer); cpAnimTimer = null;
+        holdNextVideo = true; then(); holdNextVideo = false; // usually starts the video, held on its first frame
+        st.videoBehind = !!heldVideo;
+      }
+      if (scene.openAt != null && t >= scene.openAt && !st.doorsGo) {
+        const ready = !heldVideo || videoEl.readyState >= 2 || waited >= CP_WAIT_MAX;
+        if (ready) st.doorsGo = true; else { waited += dt; t = scene.openAt; }
+      }
+      while (sounds.length && t >= sounds[0][0]) { const [, fn] = sounds.shift(); if (ctx) fn(ctx, ctx.currentTime + 0.01); }
+      if (!typed && t >= scene.titleAt) {
+        typed = true;
+        const words = scene.title;
+        [...words].forEach((c, i) => cpAnimTypeTimers.push(setTimeout(() => { title.textContent = words.slice(0, i + 1); }, i * 38)));
+      }
+      if (!released && scene.openEnd != null && t >= scene.openEnd) { released = true; releaseHeldVideo(); } // open: it plays
+      placeIt();
+      el.style.opacity = String(t < 0.12 ? t / 0.12 : t > D - 0.3 ? Math.max(0, (D - t) / 0.3) : 1);
+      g.clearRect(0, 0, W, H);
+      scene.draw(g, t, W, H, st, dt);
+      if (t < D) cpAnimRaf = requestAnimationFrame(frame);
+      else { if (!released) { released = true; releaseHeldVideo(); } finish(); }
+    };
+    cpAnimRaf = requestAnimationFrame(frame);
+    // a backstop if frames stop coming (a hidden window): the video still starts, and plays
+    cpAnimTimer = setTimeout(() => { cpAnimTimer = null; if (!handed) { handed = true; then(); } }, CP_DOORS_SHUT * 1000 + 400);
+    cpAnimEndTimer = setTimeout(() => { cpAnimEndTimer = null; if (!released) { released = true; releaseHeldVideo(); } finish(); }, (D + CP_WAIT_MAX) * 1000 + 500);
+    return true;
+  }
+
+  // text and kind can also be a list of alarms, [{ text, kind }, ...]: they play as one alarm, one name after another
+  function playCaptionAlarm(text, then, kind, seconds, withSound = true) {
+    const list = Array.isArray(text) ? text : [{ text, kind }];
+    text = list.map(a => a.text).join(' · ');
+    kind = list[0].kind;
+    if (seconds == null) seconds = kind === 'invasion' ? INVASION_ALARM_SECONDS
+      : ALARM_WARN_SECONDS + ALARM_NAME_SECONDS + (list.length - 1) * ALARM_NEXT_SECONDS;
     cancelCaptionAlarm();
     hideEverythingButVideo();
     // the warning for the coming video (speed, caption, cut): a passed checkpoint's Skip can't still be up over it
@@ -12735,20 +13281,33 @@ var RHLogic = (function () {
     // in the browser's own fullscreen only the fullscreen element shows: the alarm goes inside it
     const home = document.fullscreenElement || document.webkitFullscreenElement || document.body;
     if (overlay.parentNode !== home) home.appendChild(overlay);
-    ALARM_KINDS.forEach(k => overlay.classList.toggle('alarm-' + k, k === kind));
+    const setKind = k => ALARM_KINDS.forEach(x => overlay.classList.toggle('alarm-' + x, x === k));
+    setKind(kind);
     document.getElementById('alarmText').textContent = text;
     document.getElementById('alarmDoorText').textContent = text; // the invasion's blast doors
-    // the arcade alarm (everything but invasions): after WARNING, the name types out, then INCOMING under it
+    // the arcade alarm (everything but invasions): after WARNING, each name types out, then INCOMING under it.
+    // Each name brings its own alarm's colors.
     const arcName = document.getElementById('arcName'), arcSub = document.getElementById('arcSub'), ARC_SUB = 'Incoming';
     arcName.textContent = ''; arcSub.textContent = '';
-    overlay.style.setProperty('--arc-size', Math.min(7, 84 / Math.max(1, text.length)) + 'vw'); // long captions shrink to fit
+    const sizeFor = t => Math.min(7, 84 / Math.max(1, t.length)) + 'vw'; // long captions shrink to fit
+    overlay.style.setProperty('--arc-size', sizeFor(list[0].text));
     if (kind !== 'invasion') {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { arcName.textContent = text; arcSub.textContent = ARC_SUB; }
-      else {
-        const step = Math.min(75, 900 / Math.max(1, text.length)); // a long caption types faster, so it's done in time
-        [...text].forEach((c, i) => alarmTypeTimers.push(setTimeout(() => { arcName.textContent = text.slice(0, i + 1); }, seconds * 420 + i * step)));
-        [...ARC_SUB].forEach((c, i) => alarmTypeTimers.push(setTimeout(() => { arcSub.textContent = ARC_SUB.slice(0, i + 1); }, seconds * 600 + i * 45)));
-      }
+      const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const later = (ms, fn) => alarmTypeTimers.push(setTimeout(fn, ms));
+      let at = ALARM_WARN_SECONDS * 1000;
+      list.forEach((a, n) => {
+        const name = a.text;
+        const nameMs = n === 0 ? ALARM_NAME_SECONDS * 1000 : ALARM_NEXT_SECONDS * 1000;
+        if (n > 0) later(at, () => { setKind(a.kind); overlay.style.setProperty('--arc-size', sizeFor(name)); arcName.textContent = ''; arcSub.textContent = ''; });
+        if (still) later(at, () => { arcName.textContent = name; arcSub.textContent = ARC_SUB; });
+        else {
+          const step = Math.min(75, (nameMs * 0.43) / Math.max(1, name.length)); // a long caption types faster, so it's done in time
+          [...name].forEach((c, i) => later(at + i * step, () => { arcName.textContent = name.slice(0, i + 1); }));
+          const subAt = at + Math.min(650, nameMs * 0.45);
+          [...ARC_SUB].forEach((c, i) => later(subAt + i * 45, () => { arcSub.textContent = ARC_SUB.slice(0, i + 1); }));
+        }
+        at += nameMs;
+      });
     }
     overlay.style.setProperty('--alarm-dur', seconds + 's');
     overlay.classList.remove('show');
@@ -12826,8 +13385,9 @@ var RHLogic = (function () {
     for (const ch of String(name || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
     return 1.35 + (h % 1000) / 1000 * 0.75;
   }
+  function voiceGain() { return (soundSettings.voice == null ? 100 : soundSettings.voice) / 100; } // Sound → Character voices
   function babbleSyllable(voice, lift, glide) {
-    if (!soundSettings.talk || effectsGain() <= 0 || document.hidden) return;
+    if (!soundSettings.talk || effectsGain() <= 0 || voiceGain() <= 0 || document.hidden) return;
     const ctx = sfxCtx();
     if (ctx) talkVoiceSyllable(ctx, voice, lift, glide);
   }
@@ -12874,7 +13434,7 @@ var RHLogic = (function () {
     if (gl[1]) src.playbackRate.linearRampToValueAtTime(rate * gl[1], t + real * 0.45);
     src.playbackRate.linearRampToValueAtTime(rate * gl[2], t + real);
     const env = ctx.createGain();
-    env.gain.value = 0.9;
+    env.gain.value = 0.9 * voiceGain();
     src.connect(env); env.connect(sfxOut(ctx));
     src.start(t, at, len);
     src.stop(t + real + 0.05);
@@ -12888,7 +13448,7 @@ var RHLogic = (function () {
     '.': [[1.02, null, 0.94], [0.98, 1.05, 0.95], [1.03, null, 0.97], [0.97, null, 1.02], [1, 1.03, 0.92]] };
   let talkEndLast = -1e9, talkEndLastMark = -1;
   function talkEndMoan(voice, mark) {
-    if (!soundSettings.talk || effectsGain() <= 0 || document.hidden) return;
+    if (!soundSettings.talk || effectsGain() <= 0 || voiceGain() <= 0 || document.hidden) return;
     const now = performance.now(), wait = Math.max(0, talkEndLast + 550 - now);
     if (wait > 700) return;
     const ctx = sfxCtx();
@@ -12910,8 +13470,8 @@ var RHLogic = (function () {
     if (gl[1]) src.playbackRate.linearRampToValueAtTime(pitch * gl[1], t + real * 0.4);
     src.playbackRate.linearRampToValueAtTime(pitch * gl[2], t + real);
     const env = ctx.createGain();
-    env.gain.setValueAtTime(0.95, t);
-    env.gain.setValueAtTime(0.95, t + real * 0.65);
+    env.gain.setValueAtTime(0.95 * voiceGain(), t);
+    env.gain.setValueAtTime(0.95 * voiceGain(), t + real * 0.65);
     env.gain.linearRampToValueAtTime(0, t + real); // cut short or not, it fades out
     src.connect(env); env.connect(sfxOut(ctx));
     src.start(t, at, len);
@@ -12997,6 +13557,8 @@ var RHLogic = (function () {
   }
 
   function cancelCaptionAlarm() {
+    if (spaceZoomTimer) cancelSpaceZoom(); // still before its hand-off: the round it was for is called off too
+    if (cpAnimTimer || cpAnimEndTimer) cancelCheckpointAnim(); // the round it was for is called off (I lost, a reset)
     if (invasionAlarmOn) stopInvasionMoan(); // skipped or ended early: the moan stops too
     invasionAlarmOn = false;
     if (alarmTimer) { clearTimeout(alarmTimer); alarmTimer = null; }
@@ -13014,6 +13576,7 @@ var RHLogic = (function () {
     invasionTriggerTime = null;
     invasionTriggered = false;
     hideSubtitleCard();
+    roundCurse = pendingCurse; pendingCurse = null; // a curse picked on a cursed space lasts this round
     if (ludoBet && ludoBet.space == null) ludoBet.space = n; // the bet's round
     rollModifier();
     rollRepeatCaption();
@@ -13039,7 +13602,13 @@ var RHLogic = (function () {
       showPuToast('Demodifier: blocked ' + (what === 'Caption' ? 'a caption' : what));
     }
     if (ludoBet && ludoBet.kind === 'mod' && !ludoBet.forced && !isCheckpointSpace(n)) { ludoBet.forced = true; ludoDoubleUp(n); }
-
+    // the landed number jumps out at you first; the warnings or the video start as it covers the screen
+    // (a checkpoint gets its checkpoint scene instead)
+    const go = () => startRoundIntro(n);
+    if (!(isCheckpointSpace(n) && checkpointAnimFor(n, go)) && !spaceZoomFor(n, go)) go();
+  }
+  // the round's warnings (caption, cut, speed) or intro clips, then its video
+  function startRoundIntro(n) {
     if (isCheckpointSpace(n)) {
       showVideoFor(n);
       return;
@@ -13050,7 +13619,7 @@ var RHLogic = (function () {
     // Check if the picked repeating caption has its own intro (video clip or alarm)
     if (hasVideo && repeatCaptionActiveThisTurn && selectedRepeatCaption) {
       if (selectedRepeatCaption.introMode === 'alarm') {
-        playCaptionAlarm(selectedRepeatCaption.text, () => playModifierIntroOrVideo(n, hasVideo), 'cap-' + (selectedRepeatCaption.mode || 'interval'));
+        playModifierIntroOrVideo(n, hasVideo, [{ text: selectedRepeatCaption.text, kind: 'cap-' + (selectedRepeatCaption.mode || 'interval') }]);
         return;
       }
       if (selectedRepeatCaption.introFile) {
@@ -13061,17 +13630,23 @@ var RHLogic = (function () {
     playModifierIntroOrVideo(n, hasVideo);
   }
 
-  function playModifierIntroOrVideo(n, hasVideo) {
-    // a Video cut's warning comes first (then the speed change's, if there is one)
+  // alarms: the round's warnings so far (a caption's). They all play as one alarm, one name after another.
+  function playModifierIntroOrVideo(n, hasVideo, alarms = []) {
+    // a Video cut's warning comes after the caption's (then the speed change's, if there is one)
     if (hasVideo && activeCutType && cutAlarmEnabled && !cutAlarmShown) {
       cutAlarmShown = true;
-      playCaptionAlarm(CUT_NAMES[activeCutType], () => playModifierIntroOrVideo(n, hasVideo), activeCutType);
-      return;
+      alarms.push({ text: CUT_NAMES[activeCutType], kind: activeCutType });
     }
     // Speed change alarm (replaces its intro clip when switched on)
     if (hasVideo && activeModifierType && speedAlarmEnabled) {
       const name = activeModifierType === 'speedup' ? 'Speed up' : activeModifierType === 'slowdown' ? 'Slow down' : 'Burst';
-      playCaptionAlarm(name, () => showVideoFor(n), activeModifierType);
+      alarms.push({ text: name, kind: activeModifierType });
+      playCaptionAlarm(alarms, () => showVideoFor(n));
+      return;
+    }
+    // no speed alarm: play the warnings so far, then a speed change's own intro clip (if any) or the video
+    if (alarms.length) {
+      playCaptionAlarm(alarms, () => playModifierIntroOrVideo(n, hasVideo));
       return;
     }
     // No caption intro this turn — check whether the active speed change has its own intro clip
@@ -13129,7 +13704,7 @@ var RHLogic = (function () {
   function scheduleInvasion(from, duration) {
     invasionTriggerTime = null;
     const altarRound = pawPlaying && pawPrice && typeof pawPrice.invasionChance === 'number'; // the altar's rounds: their own chance
-    if (!(randomVideoEnabled || altarRound) || !randomVideoFiles.length || invasionCount >= Math.max(1, randomVideoMax)) return;
+    if (!(randomVideoEnabled || altarRound) || !randomVideoFiles.length || invasionCount >= Math.max(1, randomVideoMax) * (roundCurse === 'invasion' && !altarRound ? 2 : 1)) return;
     if (!isFinite(duration) || duration <= 0 || duration - from < 1) return;
     const marked = invasionCount === 0 && hasPersist('invadersMark'); // Invader's Mark: every round gets one
     if (!marked && Math.random() >= (altarRound ? pawPrice.invasionChance : invasionChanceNow()) / 100) return;
@@ -13422,7 +13997,7 @@ var RHLogic = (function () {
     { target: () => subOf('colorPresetList'), title: 'Color and background',
       body: '<p>Change the whole look.</p><ul><li>Pick a <b>color preset</b>, or set each color yourself.</li><li>Every color has an <b>opacity</b> slider, for see-through panels.</li><li>The die\'s pips and heart follow the <b>accent</b> color.</li><li><b>Background picture</b>: the night landscape or <b>Your picture</b>, with Darken sliders.</li><li><b>Background by section</b>: a picture for each part of the board, changing at checkpoints.</li></ul>' },
     { target: () => subOf('presetNameInput'), title: 'Menu presets',
-      body: '<p>Save this whole menu under a name, and load it back any time.</p><ul><li><b>Save to current preset</b> updates the one you last loaded.</li><li><b>Export</b> / <b>Import</b> or <b>Copy as text</b> / <b>Paste text</b> move presets to another computer.</li></ul>' },
+      body: '<p>Save this whole menu under a name, and load it back any time.</p><ul><li><b>Save new</b> adds one; <b>Save into</b> updates the one you last loaded.</li><li>The icons save presets to a file, load them, or copy and paste them as text, to move them to another computer.</li><li><b>?</b> shows what a preset saves.</li></ul>' },
     { target: () => document.querySelector('.top-controls'), menu: true, title: 'You are ready',
       body: '<p>Add some videos and press <b>Roll dice</b>.</p><ul><li><b>?</b> at the top of the menu plays this tour again.</li><li><b>Game settings</b> has its own <b>?</b> with a tour of its options.</li><li>If a folder shows <b>Reconnect</b> after reopening, press it.</li></ul>' },
     { target: () => document.getElementById('gamePanel'), group: 'game', title: 'Game settings',
@@ -13456,7 +14031,7 @@ var RHLogic = (function () {
     { target: () => subOf('ludoChanceInput'), group: 'game', title: 'Ludopath Demon',
       body: '<p>The Demon\'s gambling sister bets on your round: <b>Double modifier</b> or <b>Double round</b>, her pick.</p><ul><li>Watch it all to the end and she pays a card.</li><li>Walk away from merchants and chests and she shows up more often.</li></ul>' },
     { target: () => subOf('gamePresetNameInput'), group: 'game', title: 'Game presets',
-      body: '<p>Save this whole panel under a name, and load it back any time.</p><ul><li><b>Save object positions</b> also keeps where the map objects sit.</li><li><b>Export</b> / <b>Import</b> or <b>Copy as text</b> / <b>Paste text</b> share them.</li></ul>' },
+      body: '<p>Save this whole panel under a name, and load it back any time.</p><ul><li><b>Save map layout</b> also keeps where the map objects sit.</li><li>The icons save them to a file, load them, or copy and paste them as text to share.</li><li><b>?</b> shows what a game preset saves.</li></ul>' },
     { target: () => subOf('devModeInput'), group: 'game', title: 'Developer',
       body: '<p>For testing.</p><ul><li>With <b>Dev mode</b> on, click a space to move there or to add and remove map objects.</li><li>Click the item box to give yourself any card.</li><li><b>Next landing</b> forces Remix, Dimensional switch or the Ludopath Demon.</li></ul>' }
   ];
@@ -13833,7 +14408,7 @@ var RHLogic = (function () {
     if (!repeatCaptionMasterEnabled) return;
     const enabledOnes = repeatCaptions.filter(rc => rc.enabled !== false && rc.text.trim());
     if (!enabledOnes.length) return;
-    if (Math.random() < (repeatCaptionChance / 100)) {
+    if (Math.random() < (repeatCaptionChance * curseModMul() / 100)) {
       repeatCaptionActiveThisTurn = true;
       selectedRepeatCaption = enabledOnes[Math.floor(Math.random() * enabledOnes.length)];
     }
@@ -14946,7 +15521,7 @@ var RHLogic = (function () {
     if (slowDownEnabled) options.push('slowdown');
     if (burstEnabled) options.push('burst');
     if (!options.length) return;
-    if (Math.random() < modifierChance / 100) setSpeedModifier(options[Math.floor(Math.random() * options.length)]);
+    if (Math.random() < modifierChance * curseModMul() / 100) setSpeedModifier(options[Math.floor(Math.random() * options.length)]);
   }
   function setSpeedModifier(type) {
     activeModifierType = type;
@@ -15028,7 +15603,7 @@ var RHLogic = (function () {
     const forced = devMode && (devForceNext === 'remix' || devForceNext === 'dimension') ? devForceNext : '';
     if (forced) { clearDevForce(); if (forced === 'remix' || dimensionChoices(n).length >= 2) { activeCutType = forced; return; } showPuToast('Dev: this space has only 1 video, no Dimensional switch'); }
     const options = cutOptions(n);
-    if (options.length && Math.random() < cutChance / 100) activeCutType = options[Math.floor(Math.random() * options.length)];
+    if (options.length && Math.random() < cutChance * curseModMul() / 100) activeCutType = options[Math.floor(Math.random() * options.length)];
   }
   function clearDevForce() { devForceNext = ''; const sel = document.getElementById('devForceSelect'); if (sel) sel.value = ''; }
   document.getElementById('devForceSelect').addEventListener('change', (e) => {
@@ -15553,7 +16128,7 @@ var RHLogic = (function () {
     waitInvadeAt = null;
     busy = false;
     rollBtn.disabled = false;
-    rollBtn.textContent = 'Roll dice';
+    rollBtn.textContent = idleRollLabel();
     const force = rollWhenWaitEnds;
     rollWhenWaitEnds = false;
     if ((autoRollEnabled || force) && !skipAutoRoll) rollBtn.click();
@@ -15578,7 +16153,7 @@ var RHLogic = (function () {
     const fromPopup = decisionLeft !== null;
     const extra = fromPopup ? 0 : questExtraBreak(); // side quest rewards (Silver Bell, Soul), Second Wind
     const extraNames = extra > 0 ? questExtraBreakNames() : ''; // before the turn's counts are reset below
-    const base = fromPopup ? Math.max(0, decisionLeft) : effectiveWait(isCheckpointSpace(position));
+    const base = takeDecideSpent(fromPopup ? Math.max(0, decisionLeft) : effectiveWait(isCheckpointSpace(position))); // auto roll: minus a card pick's time
     decisionLeft = null; // used up for this turn
     resetTurnCounts();   // Second Wind's count starts again for the next turn
     const remaining = base + extra;
@@ -15731,6 +16306,7 @@ var RHLogic = (function () {
   }
 
   function completeTurn() {
+    roundCurse = null; // the cursed round is over
     // checkpoint cards come first: reaching a checkpoint and landing on a chest (or merchant, letter...)
     // shows the card draw, then that space's pop-up
     if (position !== 100 && !draftOpen && queueMilestoneDrafts()) { backToBoard(); openNextDraft(completeTurn); return; }
@@ -15807,6 +16383,7 @@ var RHLogic = (function () {
     if (typeof onNewRunWells === 'function') onNewRunWells();
     if (typeof onNewRunLetters === 'function') onNewRunLetters();
     if (typeof onNewRunAltars === 'function') onNewRunAltars();
+    if (typeof onNewRunCurses === 'function') onNewRunCurses();
     updateBoardHighlight();
     saveCheckpointProgress();
     saveExactProgress();
@@ -16206,7 +16783,7 @@ var RHLogic = (function () {
   });
 
   // ---- Sound settings (cog menu > Sound) ----
-  const soundSettings = { master: 100, video: 100, effects: 100, music: 25, dice: true, cards: true, items: true, checkpoint: true, countdown: true, alarm: true, splat: true, normalize: true, musicOn: true, musicBuild: true, objects: true, talk: true };
+  const soundSettings = { master: 100, video: 100, effects: 100, voice: 100, music: 25, dice: true, cards: true, items: true, checkpoint: true, countdown: true, alarm: true, splat: true, normalize: true, musicOn: true, musicBuild: true, objects: true, talk: true };
   function effectsGain() { return (soundSettings.master / 100) * (soundSettings.effects / 100); }
   let videoLevel = null; // the video's sound path once volume leveling is on (see "Video volume leveling")
   function applyVideoVolume() {
@@ -16232,6 +16809,7 @@ var RHLogic = (function () {
     master: document.getElementById('soundMasterInput'),
     video: document.getElementById('soundVideoInput'),
     effects: document.getElementById('soundEffectsInput'),
+    voice: document.getElementById('soundVoiceInput'),
     music: document.getElementById('soundMusicInput'),
     musicOn: document.getElementById('soundMusicOnInput'),
     dice: document.getElementById('soundDiceInput'),
@@ -16247,7 +16825,7 @@ var RHLogic = (function () {
     talk: document.getElementById('soundTalkInput')
   };
   function renderSoundSettings() {
-    ['master', 'video', 'effects', 'music'].forEach(k => {
+    ['master', 'video', 'effects', 'voice', 'music'].forEach(k => {
       soundInputs[k].value = soundSettings[k];
       document.getElementById('sound' + k[0].toUpperCase() + k.slice(1) + 'Val').textContent = soundSettings[k] + '%';
     });
@@ -16278,15 +16856,15 @@ var RHLogic = (function () {
   });
   function setSoundSettings(obj) {
     if (!obj || typeof obj !== 'object') return;
-    ['master', 'video', 'effects', 'music'].forEach(k => {
+    ['master', 'video', 'effects', 'voice', 'music'].forEach(k => {
       const n = Number(obj[k]);
-      if (obj[k] !== undefined && isFinite(n)) soundSettings[k] = Math.max(0, Math.min(100, Math.round(n)));
+      if (obj[k] !== undefined && isFinite(n)) soundSettings[k] = Math.max(0, Math.min(k === 'voice' ? 150 : 100, Math.round(n)));
     });
     ['dice', 'cards', 'items', 'checkpoint', 'countdown', 'alarm', 'splat', 'normalize', 'musicOn', 'musicBuild', 'objects', 'talk'].forEach(k => { if (typeof obj[k] === 'boolean') soundSettings[k] = obj[k]; });
     renderSoundSettings();
   }
   function saveSoundSettings() { saveSetting('sound-settings', JSON.stringify(soundSettings)); }
-  ['master', 'video', 'effects', 'music'].forEach(k => {
+  ['master', 'video', 'effects', 'voice', 'music'].forEach(k => {
     soundInputs[k].addEventListener('input', () => {
       soundSettings[k] = Number(soundInputs[k].value);
       renderSoundSettings();
@@ -17305,7 +17883,7 @@ var RHLogic = (function () {
     else if (which === 'splat') playSplatSound();
     else if (which === 'countdown') { playCountdownBeep(3); setTimeout(() => playCountdownBeep(2), 1000); setTimeout(() => playCountdownBeep(1), 2000); }
     else if (which === 'talk') { const c = characters.find(x => x.active !== false) || characters[0]; charBabble((c && c.name) || 'Hero', 'Ready to roll, hero? Let\'s go!'); }
-    else if (which === 'objects') ['chest', 'merchant', 'letter', 'altar', 'well', 'ladder', 'quest'].forEach((k, i) => setTimeout(() => playObjectSound(k), i * 1700));
+    else if (which === 'objects') ['chest', 'merchant', 'letter', 'altar', 'curse', 'well', 'ladder', 'quest'].forEach((k, i) => setTimeout(() => playObjectSound(k), i * 1700));
     else {
       if (soundTestAlarm && soundTestAlarm.stop) { try { soundTestAlarm.stop(); } catch (e) {} }
       soundTestAlarm = startAlarmSound(2.4);
@@ -17532,6 +18110,17 @@ var RHLogic = (function () {
       });
     } else if (kind === 'letter') { // tearing open the letter
       playPaperRip(ctx);
+    } else if (kind === 'curse') { // a low, sour drone that sinks, and a far-off toll
+      [[110, 0], [116.54, 3], [155.56, -3]].forEach(([f, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.84, t + 1.6); o.detune.value = d;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.25);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+        o.connect(lp).connect(g).connect(sfxOut(ctx)); o.start(t); o.stop(t + 1.75);
+      });
+      sfxTone(ctx, t + 0.15, 185, 1.4, 0.05);
     } else if (kind === 'altar') { // a low, holy chord that swells and fades, and a shimmer on top
       [220, 277.18, 329.63, 440].forEach((f, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
@@ -17696,7 +18285,9 @@ var RHLogic = (function () {
     hideWaitTip();
     busy = true;
     landedThisRound = [];
+    decideSpent = 0; decideSince = null; // a new turn: nothing spent choosing yet
     recordRoll();
+    noteRunRolled();
     rollBtn.disabled = true;
     rollBtn.textContent = 'Rolling…';
     videoPanel.classList.remove('open');
@@ -17842,7 +18433,7 @@ var RHLogic = (function () {
   let questThumbUrl = null;
 
   // ---- What you have won this run (cleared on a win, a loss or Jump to) ----
-  let questRun = { done: [], items: [], heartSoul: { mode: 'heart', canSwitch: false }, phoenix: 0 };
+  let questRun = { done: [], items: [], heartSoul: { mode: 'heart', canSwitch: false }, phoenix: 0, rolled: false };
   let questRound = { checkpoint: false, ringUsed: false, clawsUsed: false, start: 0 };
   let questRoundStartOverride = null; // Wings moves you before the roll starts
   let questQueue = [];                 // quests to offer this round, in board order
@@ -17886,6 +18477,7 @@ var RHLogic = (function () {
       },
       phoenix: Math.max(0, Number(obj && obj.phoenix) || 0),
       startPicked: !!(obj && obj.startPicked),
+      rolled: !!(obj && obj.rolled), // the run's first roll happened (until then the roll button says Start)
       heroGranted: obj && typeof obj.heroGranted === 'string' ? obj.heroGranted : null, // hero whose starting items this run got
       heroItems: obj && obj.heroItems && typeof obj.heroItems === 'object' ? { devilsDice: !!obj.heroItems.devilsDice, shield: !!obj.heroItems.shield } : {},
       frostUsed: !!(obj && obj.frostUsed),
@@ -17902,6 +18494,18 @@ var RHLogic = (function () {
     };
   }
   function saveQuestRun() { saveSetting('sidequest-run', JSON.stringify(questRun)); }
+  // The roll button says Start until the run's first roll: a new game, a new run after a win, or the run that
+  // starts from a checkpoint after you lose. Roll dice after that.
+  function idleRollLabel() { return questRun && questRun.rolled === false ? 'Start' : 'Roll dice'; }
+  function refreshRollLabel() {
+    if (busy || waitingForRoll) return;
+    if (rollBtn.textContent === 'Roll dice' || rollBtn.textContent === 'Start') rollBtn.textContent = idleRollLabel();
+  }
+  function noteRunRolled() {
+    if (questRun && !questRun.rolled) { questRun.rolled = true; saveQuestRun(); }
+    // a new turn: the Demon's Swap is back
+    if (questRun && questRun.swapUsed) { questRun.swapUsed = false; saveQuestRun(); updateHeroBits(); }
+  }
   function resetQuestRun() {
     recordRunEnd();
     if (typeof onNewRunVideos === 'function') onNewRunVideos();
@@ -17911,11 +18515,13 @@ var RHLogic = (function () {
     if (typeof onNewRunWells === 'function') onNewRunWells();
     if (typeof onNewRunLetters === 'function') onNewRunLetters();
     if (typeof onNewRunAltars === 'function') onNewRunAltars();
+    if (typeof onNewRunCurses === 'function') onNewRunCurses();
     setQuestRun(mapLocked && questRun.spaces ? { spaces: questRun.spaces } : {}); // a locked map keeps the quest spots
     saveQuestRun();
     applyHeroStart(); // the hero's starting items for the new run
     renderPowerups();
     updateQuestTiles();
+    refreshRollLabel(); // a new run: Start
   }
   // ---- Hero powers ----
   // Starting items, once per run: Dark → Devil's Dice, Crimson → a Shield
@@ -18303,18 +18909,6 @@ var RHLogic = (function () {
     delete b.dataset.confirm;
     b.textContent = 'Reset records';
     resetAllRecords();
-  });
-  document.getElementById('recordsResetBtn').addEventListener('click', (e) => {
-    const b = e.currentTarget;
-    const unconfirm = () => { delete b.dataset.confirm; b.classList.remove('confirm'); b.title = 'Reset records'; };
-    if (!b.dataset.confirm) {
-      b.dataset.confirm = '1'; b.classList.add('confirm'); b.title = 'Click again to reset your records';
-      showPuToast('Click the arrow again to reset your records');
-      setTimeout(unconfirm, 4000);
-      return;
-    }
-    resetAllRecords();
-    unconfirm();
   });
 
   // ---- Reward effects ----
@@ -18748,29 +19342,83 @@ var RHLogic = (function () {
     btn.classList.add('wait-fill');
     const leftMs = Math.max(0, decisionDeadline - performance.now());
     btn.style.setProperty('--fill', (100 * (1 - leftMs / (decisionTotal * 1000))).toFixed(2) + '%');
+    const el = document.getElementById('questTimer');
+    if (el && !el.hidden) el.innerHTML = restTimeText(leftMs);
     decisionFillRaf = requestAnimationFrame(decisionFill);
   }
+  // ---- The countdown bar: fills up from the left with the time left (seconds.milliseconds) inside ----
+  const questBarEl = document.getElementById('questBar');
+  const timeBarRaf = new Map();
+  function startTimeBar(bar, seconds, total) {
+    stopTimeBar(bar);
+    const fill = bar.querySelector('.time-bar-fill'), num = bar.querySelector('.time-bar-num');
+    const end = performance.now() + seconds * 1000, tot = Math.max(seconds, total || 0) * 1000;
+    bar.hidden = false;
+    const tick = () => {
+      const left = Math.max(0, end - performance.now());
+      fill.style.width = (100 * (1 - left / tot)).toFixed(2) + '%';
+      num.textContent = 'Rest time remaining: ' + (left / 1000).toFixed(1) + 's';
+      if (left > 0) timeBarRaf.set(bar, requestAnimationFrame(tick));
+      else timeBarRaf.delete(bar);
+    };
+    tick();
+  }
+  function stopTimeBar(bar) {
+    cancelAnimationFrame(timeBarRaf.get(bar));
+    timeBarRaf.delete(bar);
+    bar.hidden = true;
+  }
+  // the bar, or the leave button filling up: the bar when the time runs out to something else
+  const usesTimeBar = auto => !!auto && !Array.from(document.querySelectorAll('#questActions .quest-btn-alt')).some(b => btnLabel(b) === auto.label);
+  // under the leave button: the rest time left, in seconds and milliseconds, and what happens when it runs out
+  let decisionThen = '';
+  const restTimeText = ms => 'Rest time remaining: <b>' + (Math.max(0, ms) / 1000).toFixed(1) + 's</b>' + (decisionThen ? ' (then: ' + decisionThen + ')' : '');
   function leaveAndRoll(btn) {
     rollWhenWaitEnds = true; // the wait is over: roll as soon as the pop-up is gone
     btn.click();
   }
-  function armDecisionTimer() {
+  // Auto roll: time spent choosing while no wait was running yet (a checkpoint card pick, a ladder,
+  // the Ludopath Demon's bet, a cursed space) comes off the next wait between rolls
+  let decideSpent = 0, decideSince = null, draftSince = null;
+  function takeDecideSpent(w) {
+    const spent = decideSpent;
+    decideSpent = 0;
+    return autoRollEnabled ? Math.max(0, w - Math.round(spent)) : w;
+  }
+  // a pop-up's button, found by its words when the time runs out (it may have been rebuilt)
+  function clickQuestBtn(text) {
+    const b = Array.from(document.querySelectorAll('#questActions button')).find(x => btnLabel(x) === text);
+    if (b) b.click();
+  }
+  const autoClick = text => ({ label: text, pick: () => clickQuestBtn(text) });
+  const AUTO_RANDOM_CARD = { label: 'a random card', pick: () => {
+    const cards = merchantCardsEl.children;
+    if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
+  } };
+  // auto: { label, pick } for pop-ups whose choice isn't a "leave" button (a card pick, a Continue).
+  // Auto roll: when the time runs out it is picked for you; without auto, the leave button is.
+  function armDecisionTimer(auto) {
     clearInterval(decisionTimer);
     decisionTimer = null;
     const el = document.getElementById('questTimer');
     const wait = effectiveWait(isCheckpointSpace(position)) + questExtraBreak(); // Silver Bell, Soul...
     if (wait <= 0) { el.hidden = true; return; }
-    if (decisionLeft === null) { decisionLeft = wait; decisionTotal = wait; }
+    if (decisionLeft === null) { decisionLeft = takeDecideSpent(wait); decisionTotal = wait; }
+    if (auto && autoRollEnabled && decisionLeft < AUTO_ROLL_CARDS_MIN_WAIT) decisionLeft = AUTO_ROLL_CARDS_MIN_WAIT; // a moment to see what you got
     if (!decisionTotal) decisionTotal = Math.max(decisionLeft, 1);
     const leave = document.querySelector('#questActions .quest-btn-alt');
+    const bar = usesTimeBar(auto);
+    const then = auto ? auto.label : leave ? btnLabel(leave) : '';
     const show = () => {
-      el.innerHTML = decisionLeft > 0
-        ? 'Decide in <b>' + decisionLeft + 's</b>' + (autoRollEnabled && leave ? ' (then: ' + btnLabel(leave) + ' and roll)' : '')
-        : 'Wait is over: you can roll as soon as you choose';
+      if (bar) { el.hidden = true; return; } // the bar shows the time
+      decisionThen = autoRollEnabled && then ? then + ' and roll' : '';
+      if (decisionLeft > 0 && decisionTimer) return; // counting down: decisionFill writes it every frame
+      el.innerHTML = decisionLeft > 0 ? restTimeText(decisionLeft * 1000) : 'Wait is over: you can roll as soon as you choose';
     };
     el.hidden = false;
     show();
     if (decisionLeft <= 0) { if (autoRollEnabled && leave) { el.hidden = true; leaveAndRoll(leave); } return; }
+    if (bar) startTimeBar(questBarEl, decisionLeft, decisionTotal);
     decisionDeadline = performance.now() + decisionLeft * 1000;
     decisionTimer = setInterval(() => {
       decisionLeft--;
@@ -18780,12 +19428,47 @@ var RHLogic = (function () {
       clearInterval(decisionTimer);
       decisionTimer = null;
       const btn = document.querySelector('#questActions .quest-btn-alt');
-      if (autoRollEnabled && btn && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + btnLabel(btn)); leaveAndRoll(btn); }
+      if (autoRollEnabled && auto && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + auto.label); rollWhenWaitEnds = true; auto.pick(); }
+      else if (autoRollEnabled && btn && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + btnLabel(btn)); leaveAndRoll(btn); }
       // auto roll off (or no leave option): the pop-up waits for you; the next roll is ready as soon as you choose
     }, 1000);
-    decisionFill();
+    if (!bar) decisionFill(); // otherwise the bar shows it
+  }
+  // Auto roll: a countdown for a pop-up that comes while no wait is running (before the round's video,
+  // or Monkey's Paw, which stops the wait). When it runs out, auto.pick runs. opts.seconds: how long
+  // (default: the wait between rolls); opts.onTick(left) follows it; opts.noSpent: don't take it off the next wait.
+  function armPickTimer(auto, opts) {
+    if (!autoRollEnabled) return;
+    opts = opts || {};
+    clearInterval(decisionTimer);
+    const el = document.getElementById('questTimer');
+    let left = Math.max(AUTO_ROLL_CARDS_MIN_WAIT, Math.round(opts.seconds != null ? opts.seconds : effectiveWait(false)));
+    if (!opts.noSpent) decideSince = performance.now();
+    const bar = usesTimeBar(auto);
+    const show = () => {
+      if (bar) { el.hidden = true; return; }
+      decisionThen = auto.label;
+      if (!decisionTimer) el.innerHTML = restTimeText(left * 1000); // then decisionFill writes it every frame
+    };
+    el.hidden = false;
+    show();
+    if (bar) startTimeBar(questBarEl, left);
+    else { decisionTotal = left; decisionDeadline = performance.now() + left * 1000; } // the leave button fills up
+    decisionTimer = setInterval(() => {
+      left--;
+      if (opts.onTick) opts.onTick(Math.max(0, left));
+      if (questLayer.classList.contains('open')) countdownTick(left);
+      if (left > 0) { show(); return; }
+      clearInterval(decisionTimer);
+      decisionTimer = null;
+      el.hidden = true;
+      if (questLayer.classList.contains('open')) { showPuToast("Time's up: " + auto.label); auto.pick(); }
+    }, 1000);
+    if (!bar) decisionFill();
   }
   function pauseDecisionTimer() {
+    if (decideSince !== null) { decideSpent += (performance.now() - decideSince) / 1000; decideSince = null; }
+    stopTimeBar(questBarEl);
     clearInterval(decisionTimer);
     decisionTimer = null;
     cancelAnimationFrame(decisionFillRaf);
@@ -18805,6 +19488,7 @@ var RHLogic = (function () {
     if (/^Well/i.test(kicker)) return c.well;
     if (/^Letter/i.test(kicker)) return c.letter || '#b6b6b6';
     if (/^Altar/i.test(kicker)) return c.altar || '#b39ddb';
+    if (/^Cursed/i.test(kicker)) return '#d0213a';
     if (/^Monkey/i.test(kicker)) return POWERUPS.monkeysPaw.color;
     if (/^Ludopath/i.test(kicker)) return '#c9a227';
     if (/^Traveling/i.test(kicker)) return '#8f9e3f';
@@ -18812,7 +19496,7 @@ var RHLogic = (function () {
   }
   // the pop-up's object, by its kicker: its map icon goes at the top
   const POPUP_ICONS = [[/^Side quest/i, 'quest'], [/^Ladder/i, 'ladder'], [/^Chest/i, 'chest'], [/^Merchant/i, 'merchant'],
-    [/^Well/i, 'well'], [/^Letter/i, 'letter'], [/^Altar/i, 'altar']];
+    [/^Well/i, 'well'], [/^Letter/i, 'letter'], [/^Altar/i, 'altar'], [/^Cursed/i, 'curse']];
   function setQuestIcon(kicker) {
     const wrap = document.getElementById('questIcon');
     const hit = POPUP_ICONS.find(([re]) => re.test(kicker));
@@ -18861,6 +19545,8 @@ var RHLogic = (function () {
       art: ['OOOOOOOOOOOO', 'OKKKKKKKKKKO', 'OKNKKDKKKKDO', 'ODDDDDDDDDDO', 'OKKKOOOOOOOO', 'OKKDO.......', 'OKKKO.......', 'ODKKO.......', 'OKKKO.......', 'OKKDO.......', 'ODDDO.......', 'OOOOO.......'] },
     scroll: { flipY: true, pal: { O: '#2b1d0a', P: '#f1e2b8', D: '#b08a4e', R: '#c0392b', K: '#7a1d14' },
       art: ['..OOOOOOOOOO', '.OPPPPORROPP', 'OPDDPPORROPP', 'OPDOPPORROPP', 'OPPDDDORRODD', '.OOOOOORROOO', '.....ORKKRO.', '.....ORO.RO.', '.....OO..OO.'] },
+    curse: { flipY: false, pal: { O: '#120608', F: '#ff3b3b', Y: '#ffc2a8', W: '#3a2a2e', L: '#1c1416', G: '#d0213a', D: '#5e0a16' }, // a black candle, red flame
+      art: ['....F.......', '...FYF......', '...FYF......', '....O.......', '..OWWLO.....', '..OWWWO.....', '..OWWLO.....', '..OWWLO.....', '..OWWLO.....', '.OOOOOOO....', '.OGGGGDO....', '.OOOOOOO....'] },
     ludo: { flipY: true, pal: { O: '#111111', W: '#fbf6ea', L: '#cfc3a8', R: '#c0182b' },
       art: ['.OOOOOOOO...', 'OWWWWWWWLO..', 'OWRRWWWWLO..', 'OWRRWWWWLO..', 'OWWWRRWWLO..', 'OWWWRRWWLO..', 'OWWWWWRRLO..', 'OWWWWWRRLO..', 'OLLLLLLLLO..', '.OOOOOOOO...'] },
     paw: { flipY: true, pal: { O: '#1a0f0a', B: '#6b4a3a', L: '#8f6a52', K: '#ece4cf', P: '#6a3fb0' },
@@ -18870,7 +19556,7 @@ var RHLogic = (function () {
   };
   const POPUP_CORNERS = [[/^Chest/i, 'chest'], [/^Merchant/i, 'pouch'], [/^Well/i, 'well'], [/^Letter/i, 'letter'],
     [/^Altar/i, 'altar'], [/^Ladder/i, 'ladder'], [/^Side quest/i, 'scroll'], [/^Ludopath/i, 'ludo'], [/^Traveling/i, 'pouch'],
-    [/^Monkey/i, 'paw'], [/run complete/i, 'win']];
+    [/^Monkey/i, 'paw'], [/^Cursed/i, 'curse'], [/run complete/i, 'win']];
   const cornerSvgCache = {};
   function cornerSvg(key, corner) {
     const id = key + corner;
@@ -19056,7 +19742,7 @@ var RHLogic = (function () {
     preRunQuests = false;
     backToBoard();
     rollBtn.disabled = false;
-    rollBtn.textContent = 'Roll dice';
+    rollBtn.textContent = idleRollLabel();
     showPuToast('Side quests done. Roll to start!');
   }
   function offerNextQuest() {
@@ -19161,6 +19847,7 @@ var RHLogic = (function () {
       actions.append(questButton('Continue', true, done));
     }
     openQuestLayer();
+    armDecisionTimer(autoClick(item && item.key === 'heartSoul' ? 'Use Heart (+1 to rolls)' : 'Continue'));
     playCardSound(true);
   }
 
@@ -19429,6 +20116,7 @@ var RHLogic = (function () {
       questButton('Stay', false, () => { closeQuestLayer(); resolveLandingVideo(true); })
     );
     openQuestLayer();
+    armPickTimer(autoClick('Stay'));
     return true;
   }
   function climbLadder(l) {
@@ -19521,7 +20209,7 @@ var RHLogic = (function () {
   // Chest / merchant icons: drawn in their own layer so they sit in front of ladders
   // ---- Board marker icons, colored from each marker's swatch (lighter and darker shades of it) ----
   // Normal style: smooth filled "storybook" drawings. 8-bit style: 12x12 pixel sprites.
-  const MARKER_VAR = { ladder: '--ladder-color', chest: '--chest-color', merchant: '--merchant-color', well: '--well-color', letter: '--letter-color', altar: '--altar-color', quest: '--quest-border', questDone: '--quest-passed' };
+  const MARKER_VAR = { ladder: '--ladder-color', chest: '--chest-color', merchant: '--merchant-color', well: '--well-color', letter: '--letter-color', altar: '--altar-color', curse: '--curse-color', quest: '--quest-border', questDone: '--quest-passed' };
   const markerTones = v => ({
     B: 'var(' + v + ')',
     L: 'color-mix(in srgb, var(' + v + ') 55%, #fff)',
@@ -19533,6 +20221,17 @@ var RHLogic = (function () {
   // bottom and right (D), base color in between (B), and the same dark outline (o).
   // F and G are gold (yellow and orange): the candle flame and the chest's lock; . is empty.
   const MARKER_SPRITES = {
+    curse: [ // a grinning skull
+      '..oooooo..',
+      '.oLLLLLLo.',
+      'oLLBBBBBDo',
+      'oLooBBooDo',
+      'oBooBBooDo',
+      'oBBBBBBBDo',
+      '.oBBooBDo.',
+      '..oBBBDo..',
+      '..oDoDoo..',
+      '...oooo...'],
     chest: [ // domed lid, gold lock hanging across the seam (F/G are the gold)
       '..oooooo..',
       '.oLLLLLLo.',
@@ -19614,6 +20313,13 @@ var RHLogic = (function () {
   const FLAME = { F: '#ffe28a', G: '#f5a623' };
   // 24x24 storybook drawings
   const MARKER_DRAWINGS = {
+    curse: t => // a grinning skull
+      '<path d="M4 10.6a8 8 0 0 1 16 0v3c0 1.5-.9 2.7-2.3 3.2V19a1.6 1.6 0 0 1-1.6 1.6H7.9A1.6 1.6 0 0 1 6.3 19v-2.2A3.4 3.4 0 0 1 4 13.6Z" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M6.6 8.4a6 6 0 0 1 4.6-4.3" stroke="' + t.L + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M17.6 12.2c-.2 1.6-1 2.7-2.4 3.4" stroke="' + t.D + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="8.7" cy="11.4" rx="2.2" ry="2.4" fill="' + t.O + '"/><ellipse cx="15.3" cy="11.4" rx="2.2" ry="2.4" fill="' + t.O + '"/>' +
+      '<path d="M12 13.9l-1.3 2.3h2.6Z" fill="' + t.O + '"/>' +
+      '<path d="M10.1 17.9v2.6M12 17.9v2.6M13.9 17.9v2.6" stroke="' + t.O + '" stroke-width="1"/>',
     chest: t => '<rect x="3" y="10" width="18" height="10" rx="1.5" fill="' + t.B + '" stroke="' + t.O + '" stroke-width="1.6"/>' +
       '<path d="M3 10.5V8.5a5 4 0 0 1 5-3.5h8a5 4 0 0 1 5 3.5v2Z" fill="' + t.L + '" stroke="' + t.O + '" stroke-width="1.6"/>' +
       '<rect x="3.8" y="13" width="16.4" height="2" fill="' + t.D + '"/>' +
@@ -19681,7 +20387,7 @@ var RHLogic = (function () {
     const pixel = document.documentElement.classList.contains('pixel');
     const marks = [];
     Object.values(tileEls).forEach(el => {
-      const kinds = ['chest', 'merchant', 'well', 'letter', 'altar'].filter(k => el.classList.contains(k));
+      const kinds = ['chest', 'merchant', 'well', 'letter', 'altar', 'curse'].filter(k => el.classList.contains(k));
       if (el.classList.contains('quest')) kinds.push(el.classList.contains('quest-done') ? 'questDone' : 'quest'); // side quest tower
       if (!kinds.length) return;
       const w = el.offsetWidth;
@@ -19827,6 +20533,7 @@ var RHLogic = (function () {
         questButton('Leave it', false, () => { showPuToast('You left the ' + p.name + ' in the chest'); after(); })
       );
       openQuestLayer();
+      armDecisionTimer(autoClick('Take it'));
       return;
     }
     if (!canInvade) { showPuToast('The chest was empty'); completeTurn(); return; }
@@ -20278,6 +20985,7 @@ var RHLogic = (function () {
     actions.innerHTML = '';
     actions.append(questButton('Continue', true, () => { closeQuestLayer(); completeTurn(); }));
     openQuestLayer();
+    armDecisionTimer(autoClick('Continue'));
     playCardSound(p.kind === 'persist');
   }
 
@@ -20316,7 +21024,7 @@ var RHLogic = (function () {
     'I thought you were a hero. Now I see you\u2019re just a pussy.',
     'Scared of one little bet? Pathetic.',
     'No guts, no glory\u2026 and you\u2019ve got neither.',
-    'Fine, keep your cards. I\u2019ll go find someone with balls.',
+    'Fine, keep your energy. I\u2019ll go find someone with balls.',
     'Boring. Run along, coward\u301c\u2661'
   ];
   // when she came because you walked away from merchants or chests
@@ -20391,6 +21099,7 @@ var RHLogic = (function () {
     take.title = kind === 'mod' ? 'Two modifiers at once this round: a speed change, a repeating caption or a video cut' : 'This space plays twice, back to back. Finish both';
     actions.append(take, questButton('No bet', false, () => ludoSneer(then)));
     openQuestLayer();
+    armPickTimer(autoClick('No bet'));
     playLudoSound();
   }
   // You lost: her pop-up, her picture stuck on laughing behind her hand
@@ -20539,6 +21248,7 @@ var RHLogic = (function () {
     actions.innerHTML = '';
     actions.append(questButton('Take nothing', false, () => { closeMerchant(); then(); }));
     openQuestLayer();
+    armDecisionTimer(AUTO_RANDOM_CARD);
     const pic = document.querySelector('#questIcon img.ludo-pic');
     if (pic) pic.classList.add('half');
     playCardSound(true);
@@ -20576,9 +21286,12 @@ var RHLogic = (function () {
     'Into the bag you go, {card}! Bye-byeee\u266a'
   ];
   const TRAVELER_PAY = [
-    'Yaaay, you did it! A deal\u2019s a deal, pick your prize\u266a',
-    'Woohoo! You finished it! Go on, take your pick! \u2606',
-    'Look at you go! Okay okay, one card, any card (of these two)\u266a'
+    'Ooh, that was great! Here are your cards, you earned them\u266a',
+    'Never had it like that before\u2026 take your pick, cutie! \u2606',
+    'Wow, wow, WOW! Okay, I\u2019m all flustered. Pick one, quick!\u266a',
+    'Mmm, worth every step of the road! Go on, choose your prize\u266a',
+    'You really went all the way, huh? Hehe~ My best cards, just for you! \u2606',
+    'Phew! I need a minute\u2026 Here, take one before I change my mind\u266a'
   ];
   const TRAVELER_NO_CARD = [
     'Awww, you didn\u2019t finish it? No card, then! See you down the road\u266a',
@@ -20696,7 +21409,7 @@ var RHLogic = (function () {
       document.getElementById('questDesc').innerHTML = '\u201c' + hello + '\u201d<br>\u201cWait\u2026 your hands are empty?! Aww. Next time, okay?\u266a\u201d';
     } else actions.append(questButton('No thanks', false, travelerSayBye));
     openQuestLayer();
-    armDecisionTimer(); // the Wait between rolls runs while you decide
+    armDecisionTimer(!canRound && !mine.length ? autoClick('Continue') : undefined); // the Wait between rolls runs while you decide
   }
   // Trade: she grabs a random card from your hand (each card you hold as likely), then you pick one of hers
   function travelerTrade() {
@@ -20731,7 +21444,7 @@ var RHLogic = (function () {
     const pic = document.querySelector('#questIcon img.traveler-pic');
     if (pic) pic.classList.add('half'); // the cards need the room
     playCardSound(false);
-    armDecisionTimer();
+    armDecisionTimer(AUTO_RANDOM_CARD);
   }
   // Another round: a video for this space you haven't seen this run (or one from a space you passed)
   function startTravelerRound() {
@@ -20753,6 +21466,7 @@ var RHLogic = (function () {
       const actions = travelerPopup('No card', '\u201c' + travelerLine(TRAVELER_NO_CARD) + '\u201d');
       actions.append(questButton('Continue', true, travelerLeave));
       openQuestLayer();
+      armDecisionTimer(autoClick('Continue'));
       return;
     }
     const pool = draftPool();
@@ -20768,6 +21482,7 @@ var RHLogic = (function () {
     })));
     merchantCardsEl.hidden = false;
     openQuestLayer();
+    armDecisionTimer(AUTO_RANDOM_CARD);
     const pic = document.querySelector('#questIcon img.traveler-pic');
     if (pic) pic.classList.add('half'); // like the Ludopath Demon's pay: only her upper half, so the cards fit
     playCardSound(false);
@@ -21085,12 +21800,129 @@ var RHLogic = (function () {
     questPickList.classList.add('altar-list');
     document.getElementById('questActions').innerHTML = '';
     openQuestLayer();
+    armDecisionTimer({ label: 'a random card', pick: () => {
+      const rows = questPickList.querySelectorAll('.altar-pick');
+      if (rows.length) rows[Math.floor(Math.random() * rows.length)].click();
+    } });
     playCardSound(true);
+  }
+
+  // ======================================================================
+  // ---- Cursed spaces: random spaces marked with a skull. Landing on one, you pick
+  // your curse before its video: double invasions or double modifiers, for that round. ----
+  // ======================================================================
+  const cursesEnabledInput = document.getElementById('cursesEnabledInput');
+  const curseCountInput = document.getElementById('curseCountInput');
+  const curseEachRunInput = document.getElementById('curseEachRunInput');
+  let curses = [];            // [{ space }]
+  let cursesEnabled = true;
+  let curseCount = 3;
+  let curseEachRun = true;
+  function generateCurses(count) {
+    const avoid = new Set();
+    try { ladders.forEach(l => [l.bottom, l.top, l.mid].forEach(n => { if (n) avoid.add(n); })); } catch (e) {}
+    try { questSpaces().forEach(n => avoid.add(n)); } catch (e) {}
+    try { chests.forEach(c => avoid.add(c.space)); } catch (e) {}
+    try { merchants.forEach(m => avoid.add(m.space)); } catch (e) {}
+    try { wells.forEach(w => avoid.add(w.space)); } catch (e) {}
+    try { letters.forEach(l => avoid.add(l.space)); } catch (e) {}
+    try { altars.forEach(a => avoid.add(a.space)); } catch (e) {}
+    const pool = [];
+    for (let n = 2; n <= 99; n++) if (!SKIPPABLE_SPACES.has(n) && !avoid.has(n)) pool.push(n);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, count).sort((a, b) => a - b).map(space => ({ space }));
+  }
+  function saveCurses() {
+    saveSetting('curse-layout', JSON.stringify(curses));
+    saveSetting('curse-settings', JSON.stringify({ enabled: cursesEnabled, count: curseCount, eachRun: curseEachRun }));
+  }
+  function drawCurses() {
+    boardEl.querySelectorAll('.tile.curse').forEach(el => el.classList.remove('curse'));
+    if (cursesEnabled) curses.forEach(c => { if (tileEls[c.space]) tileEls[c.space].classList.add('curse'); });
+    drawMapMarkers();
+  }
+  function newCurses() { curses = generateCurses(curseCount); saveCurses(); drawCurses(); }
+  function onNewRunCurses() { if (curseEachRun && !mapLocked) newCurses(); }
+  cursesEnabledInput.addEventListener('change', () => { cursesEnabled = cursesEnabledInput.checked; saveCurses(); drawCurses(); });
+  curseCountInput.addEventListener('change', () => {
+    curseCount = Math.max(1, Math.min(10, Math.round(Number(curseCountInput.value)) || 3));
+    curseCountInput.value = curseCount;
+    newCurses();
+  });
+  curseEachRunInput.addEventListener('change', () => { curseEachRun = curseEachRunInput.checked; saveCurses(); });
+  document.getElementById('newCursesBtn').addEventListener('click', () => { newCurses(); showPuToast('New cursed spaces placed'); });
+  bootLoad.track((async function restoreCurses() {
+    try {
+      const v = await loadSetting('curse-settings');
+      if (v) {
+        const o = JSON.parse(v);
+        if (typeof o.enabled === 'boolean') cursesEnabled = o.enabled;
+        if (typeof o.count === 'number') curseCount = Math.max(1, Math.min(10, Math.round(o.count)));
+        if (typeof o.eachRun === 'boolean') curseEachRun = o.eachRun;
+      }
+    } catch (e) { /* defaults */ }
+    cursesEnabledInput.checked = cursesEnabled;
+    curseCountInput.value = curseCount;
+    curseEachRunInput.checked = curseEachRun;
+    try {
+      const v = await loadSetting('curse-layout');
+      const list = v ? JSON.parse(v) : null;
+      const ok = Array.isArray(list) && list.every(c => c && Number.isInteger(c.space) && c.space > 1 && c.space < 100);
+      if (!ok) await new Promise(r => setTimeout(r, 500)); // let the other objects settle first
+      curses = ok ? list.map(c => ({ space: c.space })) : generateCurses(curseCount);
+      if (!ok) saveCurses();
+    } catch (e) { curses = generateCurses(curseCount); saveCurses(); }
+    drawCurses();
+  })());
+  const CURSE_NAMES = { invasion: 'Double invasions', modifier: 'Double modifiers' };
+  // Landing on a cursed space: pick the curse, then `then` plays the space's video with it
+  function maybeOfferCurse(then) {
+    if (!cursesEnabled || isCheckpointSpace(position) || !spaceHasVideo(position)) return false;
+    const c = curses.find(x => x.space === position);
+    if (!c) return false;
+    backToBoard();
+    const invasionsOn = randomVideoEnabled && randomVideoFiles.length > 0;
+    document.getElementById('questKicker').textContent = 'Cursed space · ' + c.space;
+    document.getElementById('questTitle').textContent = 'Pick your curse';
+    document.getElementById('questThumbWrap').hidden = true;
+    document.getElementById('questItem').hidden = true;
+    document.getElementById('questDesc').textContent = 'This space is cursed. Choose what haunts this round.';
+    questPickList.innerHTML = '';
+    questPickList.classList.remove('altar-list');
+    const pick = (kind) => {
+      questPickList.hidden = true;
+      closeQuestLayer();
+      pendingCurse = kind;
+      showPuToast('Cursed: ' + CURSE_NAMES[kind].toLowerCase() + ' this round');
+      then();
+    };
+    [['invasion', invasionsOn ? 'Twice the invasion chance, and twice as many can cut in' : 'Invasions are off, so this does nothing'],
+     ['modifier', 'Twice the chance of a speed change, video cut and caption']].forEach(([kind, text], i) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'quest-pick-row curse-pick';
+      row.innerHTML = '<span class="qp-title"></span><span class="qp-reward"></span><kbd></kbd>';
+      row.querySelector('.qp-title').textContent = CURSE_NAMES[kind];
+      row.querySelector('.qp-reward').textContent = text;
+      row.querySelector('kbd').textContent = String(i + 1);
+      row.dataset.num = String(i + 1); // number keys pick it
+      row.addEventListener('click', () => pick(kind));
+      questPickList.appendChild(row);
+    });
+    questPickList.hidden = false;
+    document.getElementById('questActions').innerHTML = '';
+    openQuestLayer();
+    armPickTimer({ label: 'a random curse', pick: () => {
+      const rows = questPickList.querySelectorAll('.curse-pick');
+      if (rows.length) rows[Math.floor(Math.random() * rows.length)].click();
+    } });
+    playObjectSound('curse');
+    return true;
   }
 
   // ---- Lock map: every object keeps its spot from run to run ----
   const lockMapInput = document.getElementById('lockMapInput');
-  const EACH_RUN_INPUTS = [ladderEachRunInput, chestEachRunInput, merchantEachRunInput, wellEachRunInput, letterEachRunInput, altarEachRunInput];
+  const EACH_RUN_INPUTS = [ladderEachRunInput, chestEachRunInput, merchantEachRunInput, wellEachRunInput, letterEachRunInput, altarEachRunInput, curseEachRunInput];
   function setMapLocked(on, save) {
     mapLocked = on;
     lockMapInput.checked = on;
@@ -21107,8 +21939,8 @@ var RHLogic = (function () {
   // kind only has to avoid the new spots of the kinds placed before it.
   document.getElementById('scrambleMapBtn').addEventListener('click', () => {
     if (sidequestRandom) { questRun.spaces = pickRandomQuestSpaces(); saveQuestRun(); }
-    ladders = []; chests = []; merchants = []; wells = []; letters = []; altars = [];
-    newLadders(); newChests(); newMerchants(); newWells(); newLetters(); newAltars();
+    ladders = []; chests = []; merchants = []; wells = []; letters = []; altars = []; curses = [];
+    newLadders(); newChests(); newMerchants(); newWells(); newLetters(); newAltars(); newCurses();
     updateQuestTiles();
     renderSidequestList();
     showPuToast('Map scrambled' + (mapLocked ? ': the map stays locked on these spots' : ''));
@@ -21263,6 +22095,13 @@ var RHLogic = (function () {
       altarsEnabledInput.checked = altarsEnabled; altarEachRunInput.checked = altarEachRun; altarCountInput.value = c;
       if (c !== altarCount) { altarCount = c; newAltars(); } else { saveAltars(); drawAltars(); }
     }
+    if (m.curses) {
+      if (typeof m.curses.enabled === 'boolean') cursesEnabled = m.curses.enabled;
+      if (typeof m.curses.eachRun === 'boolean') curseEachRun = m.curses.eachRun;
+      const c = num(m.curses.count, 1, 10, curseCount);
+      cursesEnabledInput.checked = cursesEnabled; curseEachRunInput.checked = curseEachRun; curseCountInput.value = c;
+      if (c !== curseCount) { curseCount = c; newCurses(); } else { saveCurses(); drawCurses(); }
+    }
     if (m.letters) {
       if (typeof m.letters.enabled === 'boolean') lettersEnabled = m.letters.enabled;
       if (typeof m.letters.eachRun === 'boolean') letterEachRun = m.letters.eachRun;
@@ -21347,7 +22186,7 @@ var RHLogic = (function () {
         autoRollEnabled: autoRollEnabled,
         fullscreenEnabled: fullscreenEnabled
       },
-      checkpoints: { enabled: checkpointEnabled, playPassed: checkpointPassEnabled },
+      checkpoints: { enabled: checkpointEnabled, playPassed: checkpointPassEnabled, anim: checkpointAnimStyle },
       powerups: { enabled: powerupsEnabled, disabledCards: Array.from(disabledCards), weights: Object.assign({}, cardWeights) },
       colors: JSON.parse(JSON.stringify(colorSettings)),
       randomVideo: {
@@ -21388,7 +22227,8 @@ var RHLogic = (function () {
         merchant: { enabled: merchantEnabled, count: merchantCount, eachRun: merchantEachRun },
         wells: { enabled: wellsEnabled, count: wellCount, fall: wellFallChance, eachRun: wellEachRun },
         letters: { enabled: lettersEnabled, count: letterCount, eachRun: letterEachRun },
-        altars: { enabled: altarsEnabled, count: altarCount, eachRun: altarEachRun }
+        altars: { enabled: altarsEnabled, count: altarCount, eachRun: altarEachRun },
+        curses: { enabled: cursesEnabled, count: curseCount, eachRun: curseEachRun }
       },
       randomVideoFolders: randomVideoFolders.map(f => ({
         name: f.name,
@@ -21430,8 +22270,8 @@ var RHLogic = (function () {
   }
 
   // ---- Object positions in game presets (optional) ----
-  const POSITION_KINDS = ['ladders', 'chests', 'merchants', 'wells', 'letters', 'altars', 'quests'];
-  const POSITION_NAMES = { ladders: 'Ladders', chests: 'Chests', merchants: 'Merchants', wells: 'Wells', letters: 'Letters', altars: 'Altars', quests: 'Side quest spots' };
+  const POSITION_KINDS = ['ladders', 'chests', 'merchants', 'wells', 'letters', 'altars', 'curses', 'quests'];
+  const POSITION_NAMES = { ladders: 'Ladders', chests: 'Chests', merchants: 'Merchants', wells: 'Wells', letters: 'Letters', altars: 'Altars', curses: 'Cursed spaces', quests: 'Side quest spots' };
   function selectedPositionKinds() {
     return Array.from(document.querySelectorAll('#gamePresetPositionsPicker input:checked')).map(i => i.value);
   }
@@ -21441,8 +22281,10 @@ var RHLogic = (function () {
     picker.classList.toggle('is-locked', !on);
     if (!on) picker.open = false;
     const kinds = selectedPositionKinds();
-    document.getElementById('gamePresetPositionsSummary').textContent =
-      kinds.length === POSITION_KINDS.length ? 'All objects' : kinds.length ? kinds.map(k => POSITION_NAMES[k]).join(', ') : 'Nothing picked';
+    // short, so it fits next to the toggle: "All objects", "5 objects", "Ladders" (the hover tip lists them)
+    const sumEl = document.getElementById('gamePresetPositionsSummary');
+    sumEl.textContent = kinds.length === POSITION_KINDS.length ? 'All objects' : kinds.length === 1 ? POSITION_NAMES[kinds[0]] : kinds.length ? kinds.length + ' objects' : 'Nothing picked';
+    sumEl.title = kinds.length ? kinds.map(k => POSITION_NAMES[k]).join(', ') : 'Pick which map objects to save';
   }
   function collectObjectPositions() {
     if (!document.getElementById('gamePresetPositionsInput').checked) return null;
@@ -21455,6 +22297,7 @@ var RHLogic = (function () {
     if (kinds.includes('wells')) out.wells = wells.map(w => w.space);
     if (kinds.includes('letters')) out.letters = letters.map(l => l.space);
     if (kinds.includes('altars')) out.altars = altars.map(a => a.space);
+    if (kinds.includes('curses')) out.curses = curses.map(c => c.space);
     if (kinds.includes('quests') && Array.isArray(questRun.spaces)) out.quests = questRun.spaces.slice();
     return out;
   }
@@ -21484,6 +22327,11 @@ var RHLogic = (function () {
       altars = pos.altars.filter(okSpace).map(space => ({ space, used: false }));
       altarCount = Math.max(1, Math.min(5, altars.length)); altarCountInput.value = altarCount;
       saveAltars(); drawAltars();
+    }
+    if (Array.isArray(pos.curses)) {
+      curses = pos.curses.filter(okSpace).map(space => ({ space }));
+      curseCount = Math.max(1, Math.min(10, curses.length)); curseCountInput.value = curseCount;
+      saveCurses(); drawCurses();
     }
     if (Array.isArray(pos.letters)) {
       letters = pos.letters.filter(okSpace).map(space => ({ space, read: false }));
@@ -21578,6 +22426,7 @@ var RHLogic = (function () {
       saveDisabledCards();
       renderCardPool();
     }
+    if (data.checkpoints && typeof data.checkpoints.anim === 'string') setCheckpointAnimStyle(data.checkpoints.anim);
     if (data.checkpoints && typeof data.checkpoints.playPassed === 'boolean') {
       checkpointPassEnabled = data.checkpoints.playPassed;
       checkpointPassEnabledInput.checked = checkpointPassEnabled;
@@ -21684,7 +22533,7 @@ var RHLogic = (function () {
       sw.className = 'cp-swatches';
       [].concat(c.bands || [], [c.accent, c.page]).filter(Boolean).forEach(col => { const i = document.createElement('i'); i.style.background = col; sw.appendChild(i); });
       if (sw.children.length) chip.appendChild(sw);
-      chip.appendChild(document.createTextNode(name));
+      const nm = document.createElement('span'); nm.className = 'mp-chip-name'; nm.textContent = name; chip.appendChild(nm);
       if (favs.includes(name)) { const st = document.createElement('span'); st.className = 'mp-star'; st.textContent = '★'; st.title = 'Pinned to favorite slot ' + (favs.indexOf(name) + 1); chip.appendChild(st); }
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'cp-del'; del.textContent = '×';
@@ -21794,7 +22643,22 @@ var RHLogic = (function () {
   document.addEventListener('click', (e) => {
     if (!favPickerEl.hidden && !favPickerEl.contains(e.target) && !e.target.closest('.fav-slot')) closeFavPicker();
   });
-  // "Save to current preset": overwrite the preset you last loaded or saved
+  // "Save into <name>" with the name in red; greyed out "Save into…" until a preset is loaded or saved
+  function setSaveIntoLabel(btn, name) {
+    btn.textContent = '';
+    const pre = document.createElement('span'); pre.className = 'mp-save-pre'; pre.textContent = name ? 'Save into' : 'Save into…'; btn.appendChild(pre);
+    if (name) { const n = document.createElement('span'); n.className = 'mp-save-name'; n.textContent = name; btn.appendChild(n); }
+    btn.title = name ? 'Save the settings you have now into "' + name + '"' : 'Load or save a preset first';
+  }
+  // the ? next to the preset icons: opens the list of what a preset saves; a click elsewhere or Esc closes it
+  document.querySelectorAll('.mp-help-btn').forEach(btn => {
+    const box = document.getElementById(btn.getAttribute('aria-controls'));
+    const show = (on) => { box.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); show(box.hidden); });
+    document.addEventListener('click', (e) => { if (!box.hidden && !box.contains(e.target)) show(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) show(false); });
+  });
+  // "Save into <name>": overwrite the preset you last loaded or saved
   const saveCurrentPresetBtn = document.getElementById('saveCurrentPresetBtn');
   saveCurrentPresetBtn.addEventListener('click', async () => {
     const name = lastLoadedPreset;
@@ -21957,7 +22821,7 @@ var RHLogic = (function () {
   function renderFavPresets() {
     if (lastLoadedPreset && !presets[lastLoadedPreset]) lastLoadedPreset = null;
     saveCurrentPresetBtn.disabled = !lastLoadedPreset;
-    saveCurrentPresetBtn.textContent = lastLoadedPreset ? 'Save to current preset: ' + lastLoadedPreset : 'Save to current preset (load or save one first)';
+    setSaveIntoLabel(saveCurrentPresetBtn, lastLoadedPreset);
     renderMenuPresetChips();
     favPresetsEl.querySelectorAll('.fav-slot').forEach(el => el.remove());
     favPresets.forEach((name, i) => {
@@ -22136,7 +23000,7 @@ var RHLogic = (function () {
   })();
 
   // ---- Default game presets that come with the app ----
-  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true}}},"Casual":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":0,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":true,"chance":100,"max":3,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":100},"repeatCaptions":[{"id":"rc1792650500630f6a0f30626ae58","text":"Death Grip","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc17926505376203eac2a68f6cce8","text":"Hold Breath","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc1792650757335c31f2484dc6878","text":"Just Tip","mode":"random","interval":30,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650838135bdb75edea64318","text":"Massage Balls","mode":"random","interval":30,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650999265ad279650a91868","text":"Both Hands","mode":"constant","interval":10,"count":6,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":true,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":10,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":6,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":5,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":1,"eachRun":true}}}};
+  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true},"curses":{"enabled":false,"count":3,"eachRun":true}}},"Casual":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":0,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8}},"randomVideo":{"enabled":true,"chance":100,"max":3,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":100},"repeatCaptions":[{"id":"rc1792650500630f6a0f30626ae58","text":"Death Grip","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc17926505376203eac2a68f6cce8","text":"Hold Breath","mode":"interval","interval":30,"count":6,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rc1792650757335c31f2484dc6878","text":"Just Tip","mode":"random","interval":30,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650838135bdb75edea64318","text":"Massage Balls","mode":"random","interval":30,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rc1792650999265ad279650a91868","text":"Both Hands","mode":"constant","interval":10,"count":6,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":true,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":10,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":6,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true}}},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":1,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"singleSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":true,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":5,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true}}}};
   const DEFAULT_GAME_FAVORITES = ["FL Classic", "Casual", "Normal", null, null];
 
   // ---- Game presets + their 5 favorite slots (top of Game settings) ----
@@ -22163,7 +23027,7 @@ var RHLogic = (function () {
         chip.className = 'color-preset' + (name === lastLoaded ? ' active' : '');
         chip.setAttribute('role', 'button'); chip.tabIndex = 0;
         chip.title = 'Load the ' + name + ' game preset';
-        chip.appendChild(document.createTextNode(name));
+        const nm = document.createElement('span'); nm.className = 'mp-chip-name'; nm.textContent = name; chip.appendChild(nm);
         if (favs.includes(name)) { const st = document.createElement('span'); st.className = 'mp-star'; st.textContent = '★'; st.title = 'Pinned to favorite slot ' + (favs.indexOf(name) + 1); chip.appendChild(st); }
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'cp-del'; del.textContent = '×';
@@ -22233,7 +23097,7 @@ var RHLogic = (function () {
     function renderFavs() {
       if (lastLoaded && !gamePresets[lastLoaded]) lastLoaded = null;
       saveCurrentBtn.disabled = !lastLoaded;
-      saveCurrentBtn.textContent = lastLoaded ? 'Save to current preset: ' + lastLoaded : 'Save to current preset (load or save one first)';
+      setSaveIntoLabel(saveCurrentBtn, lastLoaded);
       renderChips();
       favEl.querySelectorAll('.fav-slot').forEach(el => el.remove());
       favs.forEach((name, i) => {
@@ -22426,6 +23290,37 @@ var RHLogic = (function () {
           } catch (e) { /* none loaded */ }
           saveSetting('game-presets-seeded', JSON.stringify({ v: 14 }));
         }
+        // v15: no cursed spaces in the built-in FL Classic (off right away if it's the preset in use)
+        if (seeded && JSON.parse(seeded).v < 15) {
+          const fl = gamePresets['FL Classic'];
+          if (fl) {
+            fl.mapObjects = fl.mapObjects || {};
+            fl.mapObjects.curses = { enabled: false, count: 3, eachRun: true };
+            savePresets();
+          }
+          try {
+            const cur = await loadSetting('current-game-preset'); const cn = cur && JSON.parse(cur).name;
+            if (cn === 'FL Classic' && cursesEnabled) { cursesEnabled = false; cursesEnabledInput.checked = false; saveCurses(); drawCurses(); }
+          } catch (e) { /* none loaded */ }
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 15 }));
+        }
+        // v16: cursed spaces on and 2 altars in the built-in Normal and Casual (right away if one of them is in use)
+        if (seeded && JSON.parse(seeded).v < 16) {
+          const MO16 = { altars: { count: 2 }, curses: { enabled: true, count: 3, eachRun: true } };
+          ['Normal', 'Casual'].forEach(n => {
+            const pr = gamePresets[n];
+            if (!pr) return;
+            pr.mapObjects = pr.mapObjects || {};
+            pr.mapObjects.altars = Object.assign({ enabled: true, eachRun: true }, pr.mapObjects.altars, MO16.altars);
+            pr.mapObjects.curses = Object.assign({}, MO16.curses);
+          });
+          savePresets();
+          try {
+            const cur = await loadSetting('current-game-preset'); const cn = cur && JSON.parse(cur).name;
+            if (cn === 'Normal' || cn === 'Casual') applyMapObjectsPreset({ altars: MO16.altars, curses: MO16.curses });
+          } catch (e) { /* none loaded */ }
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 16 }));
+        }
         if (!seeded) {
           // nothing from Game settings saved yet: a brand new player
           const firstStart = !(await loadSetting('cooldown-seconds')) && !(await loadSetting('modifier-settings')) && !(await loadSetting('subtitle-settings'));
@@ -22433,7 +23328,7 @@ var RHLogic = (function () {
           DEFAULT_GAME_FAVORITES.forEach((n, i) => { if (n && !favs[i] && !favs.includes(n)) favs[i] = n; });
           savePresets();
           saveFavs();
-          saveSetting('game-presets-seeded', JSON.stringify({ v: 14 }));
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 16 }));
           if (firstStart && gamePresets.Normal) { // start with the Normal game preset, as the menu starts with Default
             applyPreset(gamePresets.Normal);
             saveSetting('current-game-preset', JSON.stringify({ name: 'Normal' }));
@@ -23066,7 +23961,9 @@ var RHLogic = (function () {
 
   loseBtn.addEventListener('click', () => {
     if (rewardPlaying) { finishReward(); return; } // "I win!"
-    if (draftOpen) return;
+    // I lost while picking a card: the turn ends here, so picking a card no longer carries the turn on
+    // (a revive keeps the card pick open; if the run ends, the pick goes with it, as cards reset anyway)
+    if (draftOpen) draftDone = null;
     if (edgeReady() && videoPanel.classList.contains('open')) { // Edge: the video just keeps playing
       questRun.edgesUsed = (questRun.edgesUsed || 0) + 1;
       edgedVideos.add(levelNow.key);
@@ -23134,6 +24031,7 @@ var RHLogic = (function () {
       playPhoenixAnimation();
       return;
     }
+    if (draftOpen) abandonDraft();
     noteRunEnd('lost'); // the run ends here (for the run history)
     pickingVideo = false;
     boardEl.querySelectorAll('.tile.pickable').forEach(el => el.classList.remove('pickable'));
@@ -23293,13 +24191,23 @@ var RHLogic = (function () {
     const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     if (typing) return;                                   // let Space type normally
     if (['howToLayer', 'presetTextLayer', 'spaceVideosLayer'].some(id => document.getElementById(id).classList.contains('open'))) return;
-    if (loseBtn.classList.contains('is-hidden')) return;  // nothing to lose yet
+    if (loseBtn.classList.contains('is-hidden')) {       // nothing to lose yet
+      if (draftOpen) { e.preventDefault(); spaceWasILost = true; } // but Space never picks a card for you
+      return;
+    }
     const tourOpen = document.getElementById('tourLayer').classList.contains('open');
-    const draftIsOpen = document.getElementById('draftLayer').classList.contains('open');
-    if (tourOpen || draftIsOpen || document.getElementById('questLayer').classList.contains('open')) return;
-    e.preventDefault();                                   // don't also press a focused button or pause the video
+    if (tourOpen || document.getElementById('questLayer').classList.contains('open')) return;
+    e.preventDefault();                                   // don't also press a focused button (a card) or pause the video
+    spaceWasILost = true;
     if (e.repeat) return;                                 // holding Space counts once
     loseBtn.click();
+  }, true);
+  // a focused button is pressed when Space comes back up: not when that Space was I lost
+  let spaceWasILost = false;
+  document.addEventListener('keyup', (e) => {
+    if ((e.code !== 'Space' && e.key !== ' ') || !spaceWasILost) return;
+    spaceWasILost = false;
+    e.preventDefault();
   }, true);
 
   const reconnectAllBtn = document.getElementById('reconnectAllBtn');
@@ -23587,7 +24495,6 @@ var RHLogic = (function () {
   const draftTimerEl = document.getElementById('draftTimer');
   let draftTimer = null;
   const draftBarEl = document.getElementById('draftBar');
-  const draftBarFill = document.getElementById('draftBarFill');
   // the bar is as wide as the row of cards
   function sizeDraftBar() {
     const cards = draftCardsEl.querySelectorAll('.pu-card');
@@ -23598,21 +24505,17 @@ var RHLogic = (function () {
     draftBarEl.style.width = Math.round(right - left) + 'px';
   }
   window.addEventListener('resize', () => { if (draftTimer) sizeDraftBar(); });
-  function stopDraftTimer() { clearInterval(draftTimer); draftTimer = null; draftTimerEl.hidden = true; draftBarEl.hidden = true; }
+  function stopDraftTimer() {
+    if (draftSince !== null) { decideSpent += (performance.now() - draftSince) / 1000; draftSince = null; } // auto roll: comes off the wait
+    clearInterval(draftTimer); draftTimer = null; draftTimerEl.hidden = true; stopTimeBar(draftBarEl);
+  }
   function startDraftTimer() {
     stopDraftTimer();
+    draftSince = performance.now();
     let left = cooldownSeconds + DRAFT_EXTRA_SECONDS;
-    const show = () => { draftTimerEl.innerHTML = 'Pick in <b>' + left + 's</b> (then a random card)'; };
-    draftTimerEl.hidden = false;
-    draftBarEl.hidden = false;
+    const show = () => {}; // the bar shows the time
+    startTimeBar(draftBarEl, left);
     sizeDraftBar();
-    // fills up smoothly over the whole time
-    draftBarFill.style.transition = 'none';
-    draftBarFill.style.width = '0%';
-    void draftBarFill.offsetWidth;
-    draftBarFill.style.transition = 'width ' + left + 's linear';
-    draftBarFill.style.width = '100%';
-    show();
     draftTimer = setInterval(() => {
       left--;
       countdownTick(left);
@@ -24003,6 +24906,7 @@ var RHLogic = (function () {
     if (pushedBack) target -= 1;
     if (target <= position) { showPuToast('Wings: nowhere higher to fly'); return; }
     useOnce('wings');
+    noteRunRolled();
     cancelWaitBetweenRolls(); // used during the wait: the flight is your turn, a new wait follows its round
     busy = true;
     rollBtn.disabled = true;
@@ -24060,6 +24964,8 @@ var RHLogic = (function () {
     actions.innerHTML = '';
     actions.append(questButton('Keep the paw', false, () => { closeMerchant(); if (duringWait) resumeCooldown(); }));
     openQuestLayer();
+    // auto roll: the wait goes on counting down here; when it's over you keep the paw and roll
+    if (duringWait) armPickTimer(autoClick('Keep the paw'), { seconds: cooldownLeft, noSpent: true, onTick: left => { cooldownLeft = left; } });
     playCardSound(false);
   }
   function startPriceRounds(name, total, opts) {
@@ -24131,7 +25037,7 @@ var RHLogic = (function () {
     footPick = null;
     clearFootPick();
     if (duringWait) resumeCooldown();
-    else { busy = false; rollBtn.disabled = false; rollBtn.textContent = 'Roll dice'; }
+    else { busy = false; rollBtn.disabled = false; rollBtn.textContent = idleRollLabel(); }
     showPuToast("Monkey's Foot put away");
   }
   function chooseFootSpace(n) {
@@ -24230,6 +25136,13 @@ var RHLogic = (function () {
     });
   }
 
+  // close the card pick without picking (I lost ended the run while it was up)
+  function abandonDraft() {
+    stopDraftTimer();
+    draftQueue = 0; draftOpen = false; draftDone = null; chestDraft = false;
+    draftLayer.classList.remove('open');
+    draftLayer.setAttribute('aria-hidden', 'true');
+  }
   function openNextDraft(done) {
     if (done) draftDone = done;
     stopDraftTimer();
@@ -24433,7 +25346,7 @@ var RHLogic = (function () {
     showPuToast('Chopsticks: now playing space ' + n);
   }
 
-  // ---- The Demon's Swap: once per run, trade the space's video for another one ----
+  // ---- The Demon's Swap: once per turn (it comes back with every roll), trade the space's video for another one ----
   // Same pick as the Ludopath Demon's Double round: another video for this space that hasn't
   // played this run, or else one from a space you've passed that hasn't played this run.
   document.getElementById('swapVideoBtn').addEventListener('click', () => {
@@ -24454,13 +25367,13 @@ var RHLogic = (function () {
     invasionTriggered = false;
     ludoNextVideo = other;
     showVideoFor(other.space, true);
-    showPuToast('Swap! ' + (other.space !== position ? 'A video from space ' + other.space : 'Another video for this space') + ' (once per run)');
+    showPuToast('Swap! ' + (other.space !== position ? 'A video from space ' + other.space : 'Another video for this space') + ' (once per turn)');
   });
 
   // ---- A comet: now and then, when you're back on the board after a video, a comet crosses the top
   // of the screen. Click it to unlock the Demon. Only while that hero is still locked (and not in
   // dev mode, where nothing counts; Developer → Next landing → Comet shows one to look at).
-  const COMET_CHANCE = 0.2;        // each time the player closes and you're back on the board
+  const COMET_CHANCE = 0.1;        // each time the player closes and you're back on the board
   const COMET_MS = 9000;            // how long it takes to cross: slow enough to catch
   let cometEl = null, cometAnim = null;
   function cometSvg() {
@@ -24665,9 +25578,12 @@ var RHLogic = (function () {
     lastCueText = null;
     pendingMainPosition = null;
     pendingResume = null;
-    showVideoFor(n);
-    nowPlayingLabel.textContent = 'Passing checkpoint ' + n + ' — ' + nowPlayingLabel.textContent.replace(/^Now playing — /, '');
-    showPuToast('Passing checkpoint ' + n);
+    const go = () => {
+      showVideoFor(n);
+      nowPlayingLabel.textContent = 'Passing checkpoint ' + n + ' — ' + nowPlayingLabel.textContent.replace(/^Now playing — /, '');
+      showPuToast('Passing checkpoint ' + n);
+    };
+    if (!checkpointAnimFor(n, go)) go(); // its checkpoint scene first
   }
 
   checkpointPassEnabledInput.addEventListener('change', () => {
@@ -24690,12 +25606,13 @@ var RHLogic = (function () {
 
   // The landed space's own video, after any passed checkpoints
   function resolveLandingVideo(skipLadder) {
-    if (skipLadder !== true && skipLadder !== 'ludo' && maybeOfferLadder()) return; // the ladder prompt calls back here
+    if (skipLadder !== true && skipLadder !== 'ludo' && skipLadder !== 'curse' && maybeOfferLadder()) return; // the ladder prompt calls back here
+    if (powerupsEnabled && skipLadder !== 'ludo' && skipLadder !== 'curse' && maybeOfferLudopath(() => resolveLandingVideo('ludo'))) return; // her bet first; she calls back here
+    if (skipLadder !== 'curse' && maybeOfferCurse(() => resolveLandingVideo('curse'))) return; // a cursed space: pick the curse, then the video
     if (!powerupsEnabled) {
       maybeShowSubtitleThenPlay(position);
       return;
     }
-    if (skipLadder !== 'ludo' && maybeOfferLudopath(() => resolveLandingVideo('ludo'))) return; // her bet first; she calls back here
     if (hasPersist('randomChannel') && !isCheckpointSpace(position)) {
       const spaces = videoSpaces();
       if (spaces.length) {
@@ -24820,6 +25737,7 @@ var RHLogic = (function () {
     if (merchants.some(m => m.space === n && !m.sold)) out.push('merchant');
     if (letters.some(l => l.space === n && !l.read)) out.push('letter');
     if (altars.some(a => a.space === n && !a.used)) out.push('altar');
+    if (cursesEnabled && curses.some(c => c.space === n)) out.push('cursed space');
     if (wells.some(w => w.space === n)) out.push('well');
     return out;
   }
@@ -24841,6 +25759,7 @@ var RHLogic = (function () {
     chestHandledThisTurn = merchantHandledThisTurn = wellHandledThisTurn = letterHandledThisTurn = altarHandledThisTurn = false;
     // the same order as a real landing: the ladder first, then the rest after the space's video
     if (here[0] === 'ladder') maybeOfferLadder() || afterRoundVideos();
+    else if (here.includes('cursed space')) maybeOfferCurse(() => maybeShowSubtitleThenPlay(position)) || afterRoundVideos(); // the curse comes before the video
     else afterRoundVideos();
     if (!questLayer.classList.contains('open') && !draftOpen && !videoPanel.classList.contains('open')) {
       showPuToast('Dev: the ' + here.join(' and ') + ' here didn\u2019t open (turned off, or missing its videos or Cards)');
@@ -25186,6 +26105,7 @@ var RHLogic = (function () {
   });
 
   async function loadRun() {
+    let savedRunRolled; // the saved run's Start label state (older saves don't have it)
     try {
       const v = await loadSetting('powerup-disabled');
       if (v) {
@@ -25238,7 +26158,7 @@ var RHLogic = (function () {
     } catch (e) { /* fresh run */ }
     try {
       const v = await loadSetting('sidequest-run');
-      if (v && position > 0) setQuestRun(JSON.parse(v));
+      if (v && position > 0) { const parsed = JSON.parse(v); setQuestRun(parsed); savedRunRolled = parsed.rolled; }
     } catch (e) { /* fresh */ }
     try {
       // the flags of the run you're resuming (starting from Start is a new run: none)
@@ -25247,7 +26167,10 @@ var RHLogic = (function () {
       else if (v) clearLandedSpaces();
     } catch (e) { /* none yet */ }
     drawLandedFlags();
+    // a run saved before the Start label: it has rolled if there are flags on the board
+    if (position > 0 && typeof savedRunRolled !== 'boolean') questRun.rolled = landedSpaces.size > 0;
     questRunLoaded = true;
+    refreshRollLabel();
     renderSidequestList();
     renderPowerups();
     updateQuestTiles();

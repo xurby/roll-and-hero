@@ -13,6 +13,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
 - **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 0-9 Dice and more.
 - **Heroes:** knights with their own powers, and a secret one to find.
+- **Checkpoint gates:** reach a checkpoint and a gate swings open onto its video.
 - **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off. Turn on **Invasions between rolls** and one can even cut into the wait.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions that shake up a round.
 - **Rewards:** win the run and a reward video plays. Then **keep playing** around the board in the same run, or start a new one.
@@ -26,6 +27,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 - **Wells:** rest for 10 seconds, but you might fall to the row below.
 - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
 - **Altars:** play 4 random rounds to take any card in the game.
+- **Cursed spaces:** marked with a skull. Land on one and pick your curse for that round: double invasions or double modifiers.
 - **Towers and side quests:** finish a quest video to win its reward item.
 
 Hover any space to see what's on it and which videos can play there.
@@ -38,11 +40,13 @@ Hover any space to see what's on it and which videos can play there.
 - **Board music:** a track for each part of the board and one before the run starts. Or play a folder of your own music.
 - **Video size:** play fullscreen, or turn on **Adaptive size** so the video fills the window with **I lost** still in reach.
 - **Devices:** add a `.funscript` with the same name as a video (`42.funscript`), and a device connected through [Intiface Central](https://intiface.com/central/) moves in time with it.
+- **Sounds:** set the volume of the dice, cards, alarms, character voices and more, each on its own.
 - **Presets:** save your favorite setups and switch between them, or share them as a file or as text.
 
 ### Quality of Life
 - **Even volume:** quiet and loud videos play at the same level.
 - **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Wait between rolls, or let the game roll for you.
+- **Auto roll keeps going:** every pop-up shows a rest-time bar, and when it runs out the game picks for you and rolls on.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
@@ -71,15 +75,16 @@ What you can change:
 
 Found a rule you particularly like? Export it as a file so other people can play with it too.
 
-A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters and altars are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
+A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters, altars and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
 
 - **FL Classic**, **Casual** and **Normal** come with the app.
-- Make your own in **Game settings**, then share it with **Export file** or **Copy as text** (under **Share & back up**).
-- Friends load it with **Import file** or **Paste text** and play the game the way you set it up. Your repeating captions come with it. Intro video clips are files on your PC, so they stay behind.
+- Make your own in **Game settings**: type a name and press **Save new**, or **Save into** the preset you have loaded. Turn on **Save map layout** to keep where the map objects sit, too.
+- Share it with **Export** (a file) or the **Copy** icon (as text), at the top of the presets. The **?** next to them lists what a preset saves.
+- Friends load it with **Import** or the **Paste** icon and play the game the way you set it up. Your repeating captions come with it. Intro video clips are files on your PC, so they stay behind.
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.6.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.6.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.7.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.7.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
