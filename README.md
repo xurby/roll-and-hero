@@ -11,7 +11,6 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 ### The Game
 - **Roll and watch:** roll the die and watch the video on the space you land on. Get videos from the [round packs](#round-packs).
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
-- **Cards:** every 25 spaces, pick 1 of 3 cards. Some are used once, others last the run. Presets can also give you **starting cards**.
 - **Heroes:** knights with their own powers.
 - **Checkpoint gates:** when you reach a checkpoint, a gate opens onto its video.
 - **Invasions:** a short clip can interrupt your video, which then continues where it stopped. They can also come between rolls.
