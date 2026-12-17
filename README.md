@@ -79,7 +79,7 @@ What you can change:
 
 Found a rule you particularly like? Export it as a file so other people can play with it too.
 
-A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters, altars, holy fountains and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
+A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck and which ones you start with, how many chests, merchants, ladders, wells, letters, altars, holy fountains and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
 
 - **FL Classic**, **Casual** and **Normal** come with the app.
 - Make your own in **Game settings**: type a name and press **Save new**, or **Save into** the preset you have loaded. Turn on **Save map layout** to keep where the map objects sit, too.
@@ -88,7 +88,7 @@ A game preset is a whole game experience, not just a look. It holds how often ca
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.8.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.8.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.9.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.9.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
