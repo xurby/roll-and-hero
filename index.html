@@ -5855,8 +5855,7 @@ html.pad .keys-hint .no-pad { display: none; }
       </div>
     </div>
     <div class="run-lock-note" id="runLockNote" role="status" hidden>
-      <span class="run-lock-text"><b>Locked during a run.</b> Game settings, presets and your hero open again when this run ends.</span>
-      <button type="button" class="add-folder-btn" id="runLockEndBtn" title="Jump to (Game &amp; progress) ends the run and starts a new one">How to end the run</button>
+      <span class="run-lock-text"><b>Game settings are locked during a run.</b></span>
     </div>
     <!-- ===== Favorite game presets ===== -->
     <div class="menu-favs">
@@ -26875,7 +26874,7 @@ var RHLogic = (function () {
   var RUN_LOCK_FREE = ['#gamePanelCloseBtn', '#gameHelpBtn', '#gameShowDescriptionsInput', '#advancedSettingsBtn', '#gameSearchInput',
     '#startPointSelect', '#startPointGoBtn', '.help-btn', '.sq-help-btn', '.mp-help-btn', '.qs-go',
     '#exportGamePresetsBtn', '#copyGamePresetsBtn', '#gamePresetNameInput', '#saveGamePresetBtn', '#saveCurrentGamePresetBtn',
-    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input', '#runLockEndBtn'].join(', ');
+    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input'].join(', ');
   function runLockWanted() { try { return !!(questRun && questRun.rolled === true); } catch (e) { return false; } }
   function runLockFree(el) {
     if (el.matches(RUN_LOCK_FREE)) return true;
@@ -26934,10 +26933,6 @@ var RHLogic = (function () {
     const hit = e.target.closest('button, input, select, textarea, label, [role="button"]');
     if (hit && hit.closest('#gamePanel') && !runLockFree(hit)) runLockToast();
   }, true);
-  document.getElementById('runLockEndBtn').addEventListener('click', () => {
-    goToSetting('startPointSelect');
-    showPuToast('Pick a space and press Go: the run ends and a new one starts there');
-  });
 
   // ======================================================================
   // ---- Mapper mode: click a space to add or remove map objects (before a run starts) ----
