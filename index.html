@@ -2128,6 +2128,9 @@
   }
   .quest-layer.open { display: flex; }
   .preset-text-layer { z-index: 9700; }
+  .confirm-layer { z-index: 9800; } /* the yes/no box: above everything it can be asked from */
+  .confirm-card { width: min(440px, 100%); }
+  .confirm-card .quest-desc[hidden] { display: none; }
   /* "Add multiple folders" dialog (Unnumbered folders) */
   .mf-card { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; }
   .mf-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 6px; }
@@ -4748,6 +4751,7 @@ html.pad .keys-hint .no-pad { display: none; }
   .hero-pick[aria-pressed="true"] { border-color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright); background: rgba(230,180,34,0.1); }
   .hero-pick svg { display: block; image-rendering: pixelated; }
   .hero-pick { position: relative; }
+  .hero-pick[hidden] { display: none; } /* the secret hero, until it is unlocked */
   .hero-pick.locked svg { filter: brightness(0) opacity(0.55); }
   .hero-pick.locked span { opacity: 0.5; }
   .hero-pick .hero-lock { display: none; position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; background: var(--ivory); opacity: 0.8;
@@ -5041,6 +5045,14 @@ html.pad .keys-hint .no-pad { display: none; }
     <p class="quest-desc" id="infoDesc"></p>
     <div class="info-body" id="infoBody"></div>
     <div class="quest-actions" id="infoActions"></div>
+  </div>
+</div>
+<div class="quest-layer preset-text-layer confirm-layer" id="confirmLayer" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+  <div class="quest-card confirm-card">
+    <p class="quest-kicker" id="confirmKicker"></p>
+    <h2 class="quest-title" id="confirmTitle"></h2>
+    <p class="quest-desc" id="confirmDesc"></p>
+    <div class="quest-actions" id="confirmActions"></div>
   </div>
 </div>
 <div class="char-pop" id="charPop" role="status" aria-live="polite"><img class="char-pop-img" id="charPopImg" alt=""><div class="char-pop-bubble"><p class="char-pop-name" id="charPopName"></p><p class="char-pop-text" id="charPopText"></p></div></div>
@@ -12964,11 +12976,12 @@ var RHLogic = (function () {
     showPuToast('New hero unlocked: ' + KNIGHT_VARIANTS[k].name + '! Pick it in Game settings → Hero');
     playCardSound(true);
   }
-  // a secret hero's unlock isn't told (the hero is still shown, locked)
+  // a secret hero (the Demon) isn't shown at all until it's unlocked, and its unlock isn't told
   const heroUnlockHint = v => (v.secret ? "it's a secret" : v.unlock);
   function refreshHeroPicker() {
     document.querySelectorAll('.hero-pick').forEach(b => {
       const k = b.dataset.knight, v = KNIGHT_VARIANTS[k], open = heroUnlocked(k);
+      b.hidden = !!v.secret && !open;
       b.classList.toggle('locked', !open);
       b.setAttribute('aria-pressed', String(k === knightVariant));
       b.title = v.name + (open ? ': ' + v.ability : ' (locked). Unlock: ' + heroUnlockHint(v));
@@ -13016,6 +13029,7 @@ var RHLogic = (function () {
   drawKnight('classic');
   (async () => {
     try { const v = await loadSetting('hero-unlocks'); if (v) { const a = JSON.parse(v); if (Array.isArray(a)) a.forEach(k => { if (KNIGHT_VARIANTS[k]) heroUnlocks.add(k); }); } } catch (e) { /* only the starters */ }
+    refreshHeroPicker(); // a secret hero you've unlocked shows up
     try { const v = await loadSetting('knight-variant'); if (v) { const o = JSON.parse(v); if (o && o.key) drawKnight(o.key); } } catch (e) { /* classic */ }
     refreshHeroPicker();
     setTimeout(() => { if (typeof applyHeroStart === 'function') applyHeroStart(); }, 600); // once the run has loaded
@@ -17428,6 +17442,61 @@ var RHLogic = (function () {
   infoLayer.addEventListener('click', e => { if (e.target === infoLayer) closeInfo(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && infoLayer.classList.contains('open')) closeInfo(); });
 
+  // ---- The game's own yes/no box, in its pop-up style (in place of the system's confirm dialog) ----
+  // askConfirm({ kicker, title, desc, ok, cancel }) -> Promise: true for ok, false for cancel
+  // (Cancel, X, Escape or a click outside). Z presses ok. No other key reaches the game while it's up.
+  const confirmLayer = document.getElementById('confirmLayer');
+  let confirmDone = null;
+  function askConfirm(o) {
+    if (confirmDone) confirmDone(false);
+    document.getElementById('confirmKicker').textContent = o.kicker || '';
+    document.getElementById('confirmTitle').textContent = o.title || '';
+    const desc = document.getElementById('confirmDesc');
+    desc.textContent = o.desc || '';
+    desc.hidden = !o.desc;
+    const back = document.activeElement;
+    // the rest between rolls waits while it asks, so auto roll can't roll behind it
+    const pausedRest = waitingForRoll && !!cooldownTimer;
+    if (pausedRest) pauseCooldown();
+    return new Promise(resolve => {
+      const finish = yes => {
+        if (confirmDone !== finish) return;
+        confirmDone = null;
+        if (pausedRest && waitingForRoll && !cooldownTimer) resumeCooldown();
+        confirmLayer.classList.remove('open');
+        confirmLayer.setAttribute('aria-hidden', 'true');
+        if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+        resolve(yes);
+      };
+      confirmDone = finish;
+      const row = document.getElementById('confirmActions');
+      row.innerHTML = '';
+      const btn = (label, main, key, yes) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = main ? 'quest-btn-main' : 'quest-btn-alt';
+        b.textContent = label;
+        b.addEventListener('click', () => finish(yes));
+        return withKey(b, key);
+      };
+      const okBtn = btn(o.ok || 'OK', true, 'Z', true);
+      row.append(okBtn, btn(o.cancel || 'Cancel', false, 'X', false));
+      confirmLayer.classList.add('open');
+      confirmLayer.setAttribute('aria-hidden', 'false');
+      okBtn.focus({ preventScroll: true });
+    });
+  }
+  confirmLayer.addEventListener('click', e => { if (e.target === confirmLayer && confirmDone) confirmDone(false); });
+  window.addEventListener('keydown', (e) => {
+    if (!confirmDone) return;
+    const key = e.key.toLowerCase();
+    if (key === 'tab' || ((key === 'enter' || key === ' ') && e.target.closest && e.target.closest('#confirmActions'))) { e.stopImmediatePropagation(); return; } // move between and press its buttons
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    if (key === 'escape' || key === 'x') confirmDone(false);
+    else if (key === 'z') confirmDone(true);
+  }, true);
+
   // ---- The video check: videos the game can't use, empty folders, spaces with no video ----
   var videoCheckRun = null; // { stop } while "Check that every video plays" runs
   function videoCheckProblems() {
@@ -19076,11 +19145,8 @@ var RHLogic = (function () {
 
   rollBtn.addEventListener('click', () => {
     if (busy || draftOpen || pickingVideo || preRunQuests) return;
+    if (!questRun.rolled) tuckMenusForRun(); // a new run starts (from any space, side quest pick included)
     if (wantsStartQuestPick()) { openStartQuestPicker(); return; }
-    if (position === 0 && current.runRolls === 0) { // a new run starts: the menu and Game settings get out of the way
-      if (libraryEl.classList.contains('open')) closeSidebar();
-      if (gamePanelEl.classList.contains('open')) setGamePanelOpen(false);
-    }
     waitingForRoll = false;
     hideWaitTip();
     busy = true;
@@ -19309,8 +19375,13 @@ var RHLogic = (function () {
     if (busy || waitingForRoll) return;
     if (rollBtn.textContent === 'Roll dice' || rollBtn.textContent === 'Start') rollBtn.textContent = idleRollLabel();
   }
+  // a run starts: the menu and Game settings get out of the way (they're locked during it anyway)
+  function tuckMenusForRun() {
+    if (libraryEl.classList.contains('open')) closeSidebar();
+    if (gamePanelEl.classList.contains('open')) setGamePanelOpen(false);
+  }
   function noteRunRolled() {
-    if (questRun && !questRun.rolled) { questRun.rolled = true; saveQuestRun(); refreshRunLock(); }
+    if (questRun && !questRun.rolled) { questRun.rolled = true; saveQuestRun(); refreshRunLock(); tuckMenusForRun(); }
     // a new turn: the Demon's Swap is back
     if (questRun && questRun.swapUsed) { questRun.swapUsed = false; saveQuestRun(); updateHeroBits(); }
   }
@@ -23622,9 +23693,9 @@ var RHLogic = (function () {
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'cp-del'; del.textContent = '×';
       del.title = 'Delete ' + name; del.setAttribute('aria-label', 'Delete ' + name);
-      del.addEventListener('click', e => {
+      del.addEventListener('click', async e => {
         e.stopPropagation();
-        if (!window.confirm('Delete the menu preset "' + name + '"?')) return;
+        if (!await askConfirm({ kicker: 'Menu presets', title: 'Delete "' + name + '"?', ok: 'Delete' })) return;
         presetSelect.value = name; deletePresetBtn.click();
       });
       chip.appendChild(del);
@@ -23817,7 +23888,8 @@ var RHLogic = (function () {
     let got;
     try { got = RHLogic.readBackup(await file.text()); } catch (e) { showErrorToast(e.message); return; }
     const when = got.created ? ' from ' + got.created.toLocaleString() : '';
-    if (!window.confirm('Restore the backup' + when + '?\n\nYour progress, presets and settings are replaced by the ones in the backup, and the game restarts. Your video folders stay as they are.')) return;
+    if (!await askConfirm({ kicker: 'Save backup', title: 'Restore the backup' + when + '?', ok: 'Restore',
+      desc: 'Your progress, presets and settings are replaced by the ones in the backup, and the game restarts. Your video folders stay as they are.' })) return;
     settingsLocked = true; // from here on only the backup is written
     try {
       for (const k of RHLogic.BACKUP_KEYS) {
@@ -24123,9 +24195,10 @@ var RHLogic = (function () {
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'cp-del'; del.textContent = '×';
         del.title = 'Delete ' + name; del.setAttribute('aria-label', 'Delete ' + name);
-        del.addEventListener('click', e => {
+        del.addEventListener('click', async e => {
           e.stopPropagation();
-          if (!window.confirm('Delete the game preset "' + name + '"?')) return;
+          if (!await askConfirm({ kicker: 'Game presets', title: 'Delete "' + name + '"?', ok: 'Delete' })) return;
+          if (runLockOn) return; // a run started while it was asking
           select.value = name; delBtn.click();
         });
         chip.appendChild(del);
@@ -25439,8 +25512,14 @@ var RHLogic = (function () {
   });
 
   startPointGoBtn.addEventListener('click', () => {
+    // a card pick still up would run out and hand a card (and the roll after it) to the next run
+    if (draftOpen || draftLayer.classList.contains('open')) abandonDraft();
+    if (footPick) { footPick = null; clearFootPick(); } // a Monkey's Foot / Backpedal pick
+    document.getElementById('devilChoice').hidden = true; // Precise Dice's 1, 2 or 3
+    document.getElementById('chopPicker').hidden = true;
     noteRunEnd('quit');
     passQueue = null;
+    cancelCaptionAlarm(); // an alarm on its way would start its video (and the rest and roll after it)
     stopVideoBreak();
     closeQuestLayer();
     questPlaying = null;
@@ -25477,6 +25556,7 @@ var RHLogic = (function () {
     travelerRound = false;
     showEverything();
     finishCooldown(true);
+    decisionLeft = null; decideSpent = 0; decideSince = null; draftSince = null; // no left-over wait for the next run
 
     const target = Number(startPointSelect.value) || 0;
     position = target;
@@ -27076,9 +27156,11 @@ var RHLogic = (function () {
   document.getElementById('gamePanel').addEventListener('keydown', runLockBlock, true);
   // Finish this run: ends it now and goes back to the start, like Jump to → Start, but the run
   // isn't kept: no line in the run history, and any record it set goes back to what it was
-  document.getElementById('runFinishBtn').addEventListener('click', () => {
+  document.getElementById('runFinishBtn').addEventListener('click', async () => {
     if (!runLockOn) return;
-    if (!window.confirm('Finish this run?\n\nYou go back to the start. This run won\'t be added to your records: it won\'t show in your run history, and any record it set goes back to what it was.')) return;
+    if (!await askConfirm({ kicker: 'This run', title: 'Finish this run?', ok: 'Finish run', cancel: 'Keep playing',
+      desc: 'You go back to the start. This run won\'t be added to your records: it won\'t show in your run history, and any record it set goes back to what it was.' })) return;
+    if (!runLockOn) return; // the run ended while it was asking
     runNotCounted = true;
     try { startPointSelect.value = '0'; startPointGoBtn.click(); } finally { runNotCounted = false; }
     showPuToast('Run finished. It wasn\'t added to your records');
