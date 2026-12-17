@@ -134,31 +134,6 @@ if (!app.requestSingleInstanceLock()) {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
 
-  // ---- First-start view (Developer menu): the game as a brand new player sees it ----
-  // The window opens again on its own empty storage, kept in memory only and wiped each
-  // time it's turned on. Your own saves aren't read or touched; turning it off brings them back.
-  const FRESH_PARTITION = 'rh-first-start';
-  let freshView = false;
-  const freshSessionReady = new WeakSet();
-  function freshSession() {
-    const ses = session.fromPartition(FRESH_PARTITION);
-    if (!freshSessionReady.has(ses)) { freshSessionReady.add(ses); setupSession(ses); ses.protocol.handle('rhfile', serveFile); }
-    return ses;
-  }
-  ipcMain.on('rh-fresh-view-info', e => { e.returnValue = freshView; });
-  ipcMain.on('rh-fresh-view', async (e, on) => {
-    on = !!on;
-    if (on === freshView) return;
-    if (on) { try { await freshSession().clearStorageData(); } catch (err) { /* starts from what's left */ } }
-    freshView = on;
-    const old = win, bounds = old && !old.isDestroyed() ? old.getBounds() : null;
-    const wasFull = !!(old && !old.isDestroyed() && old.isFullScreen()), wasMax = !!(old && !old.isDestroyed() && old.isMaximized());
-    createWindow(bounds);
-    if (wasMax) win.maximize();
-    if (wasFull) win.setFullScreen(true);
-    if (old && !old.isDestroyed()) old.close(); // closing lets the page save as usual
-  });
-
   function createWindow(bounds) {
     win = new BrowserWindow({
       ...(bounds || {}),
@@ -176,7 +151,6 @@ if (!app.requestSingleInstanceLock()) {
         sandbox: true,
         nodeIntegration: false,
         spellcheck: false,
-        ...(freshView ? { session: freshSession() } : {}),
         preload: path.join(__dirname, 'preload.js')
       }
     });

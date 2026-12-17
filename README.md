@@ -33,6 +33,8 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 
 Hover any space to see what's on it and which videos can play there.
 
+Build your own map: in **Game settings → Mapping**, turn on **Mapper mode** before a run, then click any space to place or remove chests, merchants, wells, letters, altars, holy fountains, cursed spaces and ladders. Keep it with **Lock map**, or save it in a game preset with **Save map layout** to share it.
+
 ### Customization
 - **Your videos:** name them by number (`42.mp4` plays on space 42), let the game spread them across the board, or drag them onto exact spaces. Zip files work too.
 - **Favorites:** heart the videos you love and choose how often they come up, from never to 10× as likely.
@@ -48,6 +50,7 @@ Hover any space to see what's on it and which videos can play there.
 - **Even volume:** quiet and loud videos play at the same level.
 - **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Rest between rolls, or let the game roll for you.
 - **Auto roll keeps going:** every pop-up shows a rest-time bar, and when it runs out the game picks for you and rolls on.
+- **Fair runs:** once you roll, Game settings, presets and your hero are locked until the run ends. **Jump to** still ends it early.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 
