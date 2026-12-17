@@ -11,7 +11,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 ### The Game
 - **Roll and watch:** load the new rounds and original FL rounds from the [round packs](#round-packs), side quests, invasions below, plus the merchant rounds if you like. Then see how far you can go!
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
-- **Cards:** every 25 spaces, pick 1 of 3 items to help you through: Fly Swatter, Hand Slipped, Magic Watch, Fast Forward, 0-9 Dice and more.
+- **Cards:** every 25 spaces, pick 1 of 3 cards to help you through: Fly Swatter, Hand Slipped, Magic Watch, Golden Ticket, Magpie, 0-9 Dice and more. Some are used once, others last the whole run.
 - **Heroes:** knights with their own powers, and a secret one to find.
 - **Checkpoint gates:** reach a checkpoint and a gate swings open onto its video.
 - **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off. Turn on **Invasions between rolls** and one can even cut into the wait.
@@ -27,6 +27,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 - **Wells:** rest for 10 seconds, but you might fall to the row below.
 - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
 - **Altars:** play 4 random rounds to take any card in the game.
+- **Holy fountains:** in the top half of the board, wash away a card that lasts the run. The price: 3 other cards or one round.
 - **Cursed spaces:** marked with a skull. Land on one and pick your curse for that round: double invasions or double modifiers.
 - **Towers and side quests:** finish a quest video to win its reward item.
 
@@ -45,7 +46,7 @@ Hover any space to see what's on it and which videos can play there.
 
 ### Quality of Life
 - **Even volume:** quiet and loud videos play at the same level.
-- **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Wait between rolls, or let the game roll for you.
+- **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Rest between rolls, or let the game roll for you.
 - **Auto roll keeps going:** every pop-up shows a rest-time bar, and when it runs out the game picks for you and rolls on.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
@@ -75,7 +76,7 @@ What you can change:
 
 Found a rule you particularly like? Export it as a file so other people can play with it too.
 
-A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters, altars and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
+A game preset is a whole game experience, not just a look. It holds how often captions, speed changes, video cuts and invasions come up, which cards are in the deck, how many chests, merchants, ladders, wells, letters, altars, holy fountains and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant. A relaxed evening and a brutal challenge can be two presets.
 
 - **FL Classic**, **Casual** and **Normal** come with the app.
 - Make your own in **Game settings**: type a name and press **Save new**, or **Save into** the preset you have loaded. Turn on **Save map layout** to keep where the map objects sit, too.
@@ -166,7 +167,7 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 
 To make changes to the game itself, edit `index.html`. You can test it straight in a browser, with no build step.
 
-**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, the save backup file, the error messages and video check, and funscripts) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
+**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, shorter rounds, the Chopsticks bonus, holy fountain spaces, cards that stack, the save backup file, the error messages and video check, and funscripts) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it, and also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
 
 ## Releases
 

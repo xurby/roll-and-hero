@@ -126,6 +126,35 @@ test('favoriteWeighted: hearted videos more or less likely', () => {
   assert.deepEqual(plain(L.FAV_STEPS.map((m, i) => L.favStepLabel(i))), ['Never', '¼ as likely', '½ as likely', 'Normal', '2× as likely', '3× as likely', '5× as likely', '10× as likely']);
 });
 
+test('map placement: wells and ladders are spread out', () => {
+  const CP = new Set([1, 25, 50, 75, 100]);
+  const wellPool = []; for (let n = 11; n <= 99; n++) if (!CP.has(n)) wellPool.push(n);
+  for (let seed = 1; seed <= 400; seed++) {
+    const rng = seeded(seed);
+    // 5 wells: at least 8 spaces apart and never touching on the board
+    const wells = plain(L.spreadWells(wellPool, 5, rng));
+    assert.equal(wells.length, 5);
+    for (let i = 0; i < wells.length; i++) for (let j = i + 1; j < wells.length; j++) {
+      assert.ok(Math.abs(wells[i] - wells[j]) >= 8, 'wells ' + wells + ' too close (seed ' + seed + ')');
+      const [ra, ca] = L.boardRowCol(wells[i]), [rb, cb] = L.boardRowCol(wells[j]);
+      assert.ok(!(Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1), 'wells ' + wells + ' touch (seed ' + seed + ')');
+    }
+    // 5 ladders: bottoms 8+ apart, never side by side, never on a checkpoint
+    const ladders = plain(L.spreadLadders(5, n => CP.has(n), rng));
+    assert.equal(ladders.length, 5);
+    for (const l of ladders) [l.bottom, l.top, l.mid].forEach(n => assert.ok(n === null || !CP.has(n)));
+    for (let i = 0; i < ladders.length; i++) for (let j = i + 1; j < ladders.length; j++) {
+      assert.ok(!L.laddersClash(ladders[i], ladders[j], 8), 'ladders too close (seed ' + seed + '): ' + JSON.stringify([ladders[i], ladders[j]]));
+    }
+  }
+  // a crowded board loosens the rule instead of placing fewer
+  assert.equal(L.spreadWells(wellPool, 20, seeded(7)).length, 20);
+  assert.equal(L.spreadLadders(10, n => CP.has(n), seeded(7)).length, 10);
+  // the rules themselves
+  assert.equal(L.wellsClash(20, 21, 2), true);  // 21 sits right above 20
+  assert.equal(L.wellsClash(12, 40, 8), false);
+});
+
 test('dieFaces: cards and heroes', () => {
   const faces = o => plain(L.dieFaces(o));
   assert.deepEqual(faces({ mode: 'd6' }), [1, 2, 3, 4, 5, 6]);
@@ -134,10 +163,12 @@ test('dieFaces: cards and heroes', () => {
   assert.deepEqual(faces({ mode: 'gamblersDice' }), [1, 2, 3, 10]);
   assert.deepEqual(faces({ mode: 'gamblersDice', carves: 1 }), [1, 2, 3, 10, 11]);
   assert.deepEqual(faces({ mode: 'nineSided' }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(faces({ mode: 'heavyDice' }), [2, 3, 4, 5]); // Heavy Dice: never a 1, never above 5
+  assert.deepEqual(faces({ mode: 'heavyDice', carves: 1 }), [2, 3, 4, 5, 6]);
   assert.equal(L.dieFaces({ mode: 'randomDice' }), null); // any number 1-100
   // a one-round die is exactly its faces: nothing added, even for Royal
   assert.deepEqual(faces({ mode: 'd6', oneRollDie: 'threeSided', royal: true, carves: 3 }), [1, 2, 3]);
-  assert.deepEqual(faces({ mode: 'randomDice', oneRollDie: 'singleSided' }), [1]);
+  assert.deepEqual(faces({ mode: 'randomDice', oneRollDie: 'threeSided' }), [1, 2, 3]); // a one-round die beats Random Dice
   assert.deepEqual(faces({ mode: 'd6', oneRollDie: 'zeroDie' }), [0]);
 });
 
@@ -366,4 +397,81 @@ test('Dimensional switch: 1, 2 or 3 switches by length, in order, inside the vid
       });
     }
   }
+});
+
+test('Chopsticks: spaces 51-74 give a common card, 76-99 a rare card', () => {
+  for (let n = 1; n <= 50; n++) assert.equal(L.chopTier(n), null, 'space ' + n);
+  for (let n = 51; n <= 74; n++) assert.equal(L.chopTier(n), 'common', 'space ' + n);
+  assert.equal(L.chopTier(75), 'common'); // a checkpoint, never offered in the picker
+  for (let n = 76; n <= 99; n++) assert.equal(L.chopTier(n), 'rare', 'space ' + n);
+  // the picker's legend and the card say the same ranges
+  assert.match(html, /Spaces 51 to 74: <b>a common card<\/b>/);
+  assert.match(html, /Spaces 76 to 99: <b>a rare card<\/b>/);
+  assert.match(html, /Spaces 51-74 also give \*a common card\*, 76-99 \*a rare card\*/);
+});
+
+test('shorter rounds: Random Dice cuts 35%, Speed Demon 5%, both multiply', () => {
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' is not ' + b);
+  close(L.roundCutFraction(false, false), 1);
+  close(L.roundCutFraction(false, true), 0.65);
+  close(L.roundCutFraction(true, false), 0.95);
+  close(L.roundCutFraction(true, true), 0.95 * 0.65);
+  // a 111 s round with Random Dice ends at about 72 s
+  close(111 * L.roundCutFraction(false, true), 72.15);
+  // the card text says the same
+  assert.match(html, /\*Rounds are 35% shorter\.\*/);
+});
+
+test('Holy fountains: only on the two upper sections, never on a checkpoint or a taken space', () => {
+  const CP = new Set([1, 25, 50, 75, 100]);
+  const isCp = n => CP.has(n);
+  for (let seed = 1; seed <= 400; seed++) {
+    const taken = new Set([55, 60, 80, 90, 99]);
+    const spaces = plain(L.placeFountains(2, 51, isCp, taken, seeded(seed)));
+    assert.equal(spaces.length, 2);
+    assert.notEqual(spaces[0], spaces[1]);
+    assert.ok(spaces[0] < spaces[1], 'in board order');
+    for (const n of spaces) {
+      assert.ok(n >= 51 && n <= 99, n + ' is outside 51-99 (seed ' + seed + ')');
+      assert.ok(!CP.has(n), n + ' is a checkpoint');
+      assert.ok(!taken.has(n), n + ' is already taken');
+    }
+  }
+  // a full board places as many as fit, and no more
+  const almostFull = new Set(); for (let n = 51; n <= 99; n++) if (n !== 70) almostFull.add(n);
+  assert.deepEqual(plain(L.placeFountains(2, 51, isCp, almostFull, seeded(3))), [70]);
+  // every free space can come up
+  const seen = new Set();
+  for (let seed = 1; seed <= 2000; seed++) L.placeFountains(1, 51, isCp, new Set(), seeded(seed)).forEach(n => seen.add(n));
+  assert.equal(seen.size, 48); // 51-99 is 49 spaces, minus checkpoint 75
+});
+
+test('stacking cards: copies count, and losing one takes only one copy', () => {
+  const hand = ['comfyPillow', 'carveOneOut', 'comfyPillow', 'speedDemon', 'comfyPillow'];
+  assert.equal(L.cardCopies(hand, 'comfyPillow'), 3);
+  assert.equal(L.cardCopies(hand, 'speedDemon'), 1);
+  assert.equal(L.cardCopies(hand, 'wings'), 0);
+  const less = plain(L.withoutOneCopy(hand, 'comfyPillow'));
+  assert.equal(L.cardCopies(less, 'comfyPillow'), 2);
+  assert.deepEqual(less, ['carveOneOut', 'comfyPillow', 'speedDemon', 'comfyPillow']);
+  assert.deepEqual(plain(hand), ['comfyPillow', 'carveOneOut', 'comfyPillow', 'speedDemon', 'comfyPillow'], 'the hand itself is not changed');
+  assert.deepEqual(plain(L.withoutOneCopy(hand, 'wings')), plain(hand)); // a card you don't have: nothing changes
+  // both stacking cards are marked to stack, and say so
+  assert.match(html, /comfyPillow: +\{ name: 'Comfy Pillow', kind: 'persist'[^}]*stack: true/);
+  assert.match(html, /carveOneOut: +\{ name: 'Carve One Out', kind: 'persist'[^}]*stack: true/);
+  assert.match(html, /Each extra copy adds 5 more\./);
+});
+
+test('Golden Ticket and Magpie: rare, one ticket at a time, and the card text matches the rules', () => {
+  // rare by default (weights 3-4 are rare) when no weight is saved yet
+  assert.match(html, /const CARD_BASE_WEIGHT = \{ goldenTicket: 3, magpie: 4 \}/);
+  // a ticket is never offered while you hold one (it can't buy another)
+  assert.match(html, /if \(k === 'goldenTicket' && onceCount\('goldenTicket'\) > 0\) return false;/);
+  // checkpoint picks only, until the last one is behind you
+  assert.match(html, /const ticket = picks\.length >= 2 && goldenTicketFor\(!chestDraft\);/);
+  assert.match(html, /desc: 'At your next checkpoint card pick, \*keep 2 cards\*\. After the last checkpoint pick, it works on the next card pick instead\.'/);
+  // Magpie: 25% per invasion, on both kinds of invasion
+  assert.match(html, /if \(!hasPersist\('magpie'\) \|\| Math\.random\(\) >= 0\.25\) return;/);
+  assert.equal((html.match(/magpieOnInvasion\(\);/g) || []).length, 2);
+  assert.match(html, /desc: 'Every invasion has a \*25% chance to bring you a card\*\.'/);
 });
