@@ -12,7 +12,7 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Roll and watch:** roll the die and watch the video on the space you land on. Use the new rounds and the original FL rounds from the [round packs](#round-packs), plus side quests, invasions and, if you want, merchant rounds.
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
 - **Cards:** every 25 spaces you pick 1 of 3 cards, such as Fly Swatter, Hand Slipped, Magic Watch, Golden Ticket, Magpie and 0-9 Dice. Some are used once and others last the whole run. A game preset can also give you **starting cards** for every run.
-- **Heroes:** knights with their own powers. One of them is secret.
+- **Heroes:** knights with their own powers.
 - **Checkpoint gates:** when you reach a checkpoint, a gate opens onto its video.
 - **Invasions:** a short clip can interrupt your video at any time. Then your video continues from where it stopped. With **Invasions between rolls** on, one can also play while you wait between rolls.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions during a round.
@@ -23,7 +23,7 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Ladders:** climb 1 or 2 rows. You watch every video on the way.
 - **Chests:** open one for a random card or an invasion.
 - **Merchants:** pick 1 of 2 cards and watch one extra video to get it.
-- **Traveling Merchant:** she can appear after a round. Play another round for 1 of 2 cards, or let her take a random card from your hand and pick one of hers. She comes more often if you skip chests and merchants.
+- **Traveling Merchant:** she can appear after a round.
 - **Wells:** rest for 10 seconds, with a chance of falling to the row below.
 - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
 - **Altars:** play 4 random rounds to take any card in the game.
