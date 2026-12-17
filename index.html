@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Security: the game loads nothing from the internet. Pictures, sounds and fonts are built in or come
+     from your own files (data:, blob:, rhfile:); the only connection out is the device server you type in (ws:) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: rhfile:; media-src data: blob: rhfile:; font-src data: blob:; connect-src data: blob: rhfile: ws: wss:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>Roll &amp; Hero</title>
 <style>
   :root{
@@ -2670,7 +2673,7 @@
     border-right: 2px solid var(--accent, #872222); border-top: 2px solid var(--accent, #872222); transform: rotate(45deg); } /* points right, at the character */
   .char-pop-name { margin: 0 0 2px; font: 700 calc(13px * var(--ts, 1)) 'IBM Plex Mono', monospace; color: var(--accent, #872222); filter: brightness(1.6); }
   .char-pop-text { margin: 0; font: 600 calc(15px * var(--ts, 1))/1.4 'IBM Plex Sans', sans-serif; overflow-wrap: anywhere; }
-  html.pixel .char-pop-img { image-rendering: pixelated; filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.5)); }
+  html.pixel .char-pop-img { filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.5)); } /* same scaling in both styles: only small pixel art (.tiny) is pixelated */
   html.pixel .char-pop-bubble { border: none; box-shadow: 0 0 0 4px #000, inset 0 0 0 2px var(--accent, #872222), 8px 8px 0 4px rgba(0,0,0,0.4); }
   html.pixel .char-pop-bubble::before { border: none; transform: none; right: -10px; top: calc(50% - 4px); width: 10px; height: 8px; background: #000; }
   html.pixel .char-pop-name { line-height: calc(18px * var(--ts, 1)) !important; }
@@ -2693,7 +2696,6 @@
   .char-row.off .char-thumb, .char-row.off .char-fields { opacity: 0.45; }
   .char-row.off .char-toggle { color: var(--gold-bright); border-color: var(--gold-bright); }
   .char-remove:hover { color: #ff6b6b; }
-  html.pixel .char-thumb { image-rendering: pixelated; }
 
   #addFolderBtn { margin-bottom: 0; }
 
@@ -4402,6 +4404,8 @@ html.pad .keys-hint .no-pad { display: none; }
   }
   html.pixel *, html.pixel *::before, html.pixel *::after { border-radius: 0 !important; }
   html.pixel { image-rendering: pixelated; }
+  /* character pictures keep smooth scaling, like the smooth style: only small pixel art (.tiny) is pixelated */
+  html.pixel .char-pop-img:not(.tiny), html.pixel .tour-char:not(.tiny), html.pixel .char-thumb { image-rendering: auto; }
   html.pixel p, html.pixel li, html.pixel .sub-hint, html.pixel .pu-card-desc, html.pixel .quest-desc { line-height: calc(18px * var(--ts, 1)) !important; }
 
   /* the big words: Jacquard 12 blackletter pixels, with Jersey 10's numbers (RH Numbers) */
@@ -7982,7 +7986,7 @@ var RHLogic = (function () {
       chip.className = 'folder-chip' + (folder.active === false ? ' inactive' : '');
 
       if (folder.needsReconnect) {
-        chip.innerHTML = '<span>' + folder.name + '</span>';
+        chip.innerHTML = '<span></span>'; chip.firstChild.textContent = folder.name; // a name is plain text, never HTML
         const reconnectBtn = document.createElement('button');
         reconnectBtn.className = 'reconnect-btn';
         reconnectBtn.textContent = 'Reconnect';
@@ -8001,7 +8005,7 @@ var RHLogic = (function () {
         chip.appendChild(reconnectBtn);
       } else {
         const matched = folder.files.filter(f => VIDEO_EXT.test(f.name) && extractNumber(f.name) !== null).length;
-        chip.innerHTML = '<span>' + folder.name + '</span><span class="count">' + matched + '</span>';
+        chip.innerHTML = '<span></span><span class="count"></span>'; chip.firstChild.textContent = folder.name; chip.lastChild.textContent = matched; // names are plain text, never HTML
 
         const weightInput = document.createElement('input');
         weightInput.type = 'number';
@@ -8158,7 +8162,7 @@ var RHLogic = (function () {
       chip.className = 'folder-chip' + (folder.active === false ? ' inactive' : '');
 
       if (folder.needsReconnect) {
-        chip.innerHTML = '<span>' + folder.name + '</span>';
+        chip.innerHTML = '<span></span>'; chip.firstChild.textContent = folder.name; // a name is plain text, never HTML
         const reconnectBtn = document.createElement('button');
         reconnectBtn.className = 'reconnect-btn';
         reconnectBtn.textContent = 'Reconnect';
@@ -8176,7 +8180,7 @@ var RHLogic = (function () {
         chip.appendChild(reconnectBtn);
       } else {
         const matched = folder.files.filter(f => VIDEO_EXT.test(f.name) && SKIPPABLE_SPACES.has(extractNumber(f.name))).length;
-        chip.innerHTML = '<span>' + folder.name + '</span><span class="count">' + matched + '</span>';
+        chip.innerHTML = '<span></span><span class="count"></span>'; chip.firstChild.textContent = folder.name; chip.lastChild.textContent = matched; // names are plain text, never HTML
 
         const toggleBtn = document.createElement('button');
         toggleBtn.className = 'toggle-active-btn';
@@ -8866,7 +8870,7 @@ var RHLogic = (function () {
         chip.className = 'folder-chip' + (sub.active === false ? ' inactive' : '');
 
         if (sub.needsReconnect) {
-          chip.innerHTML = '<span>' + sub.name + '</span>';
+          chip.innerHTML = '<span></span>'; chip.firstChild.textContent = sub.name; // a name is plain text, never HTML
           const reconnectBtn = document.createElement('button');
           reconnectBtn.className = 'reconnect-btn';
           reconnectBtn.textContent = 'Reconnect';
@@ -8884,7 +8888,7 @@ var RHLogic = (function () {
           chip.appendChild(reconnectBtn);
         } else {
           const matched = sub.files.filter(f => VIDEO_EXT.test(f.name)).length;
-          chip.innerHTML = '<span>' + sub.name + '</span><span class="count">' + matched + '</span>';
+          chip.innerHTML = '<span></span><span class="count"></span>'; chip.firstChild.textContent = sub.name; chip.lastChild.textContent = matched; // names are plain text, never HTML
 
           const subToggleBtn = document.createElement('button');
           subToggleBtn.className = 'toggle-active-btn';
@@ -10049,7 +10053,7 @@ var RHLogic = (function () {
       chip.className = 'folder-chip' + (folder.active === false ? ' inactive' : '');
 
       if (folder.needsReconnect) {
-        chip.innerHTML = '<span>' + folder.name + '</span>';
+        chip.innerHTML = '<span></span>'; chip.firstChild.textContent = folder.name; // a name is plain text, never HTML
         const reconnectBtn = document.createElement('button');
         reconnectBtn.className = 'reconnect-btn';
         reconnectBtn.textContent = 'Reconnect';
@@ -10067,7 +10071,7 @@ var RHLogic = (function () {
         chip.appendChild(reconnectBtn);
       } else {
         const matched = folder.files.filter(f => VIDEO_EXT.test(f.name)).length;
-        chip.innerHTML = '<span>' + folder.name + '</span><span class="count">' + matched + '</span>';
+        chip.innerHTML = '<span></span><span class="count"></span>'; chip.firstChild.textContent = folder.name; chip.lastChild.textContent = matched; // names are plain text, never HTML
 
         const toggleBtn = document.createElement('button');
         toggleBtn.className = 'toggle-active-btn';
@@ -10599,7 +10603,7 @@ var RHLogic = (function () {
       chip.className = 'folder-chip';
 
       if (folder.needsReconnect) {
-        chip.innerHTML = '<span>' + folder.name + '</span>';
+        chip.innerHTML = '<span></span>'; chip.firstChild.textContent = folder.name; // a name is plain text, never HTML
         const reconnectBtn = document.createElement('button');
         reconnectBtn.className = 'reconnect-btn';
         reconnectBtn.textContent = 'Reconnect';
@@ -10618,7 +10622,7 @@ var RHLogic = (function () {
       } else {
         const intros = folder.files.filter(f => VIDEO_EXT.test(f.name) && ['speedup', 'slowdown', 'burst'].includes(normalizeIntroName(f.name)));
         chip.title = intros.length ? intros.map(f => f.name).join('\n') : 'No Speed Up, Slow Down or Burst clips in this folder';
-        chip.innerHTML = '<span>' + folder.name + '</span><span class="count">' + intros.length + ' intro' + (intros.length === 1 ? '' : 's') + '</span>';
+        chip.innerHTML = '<span></span><span class="count"></span>'; chip.firstChild.textContent = folder.name; chip.lastChild.textContent = intros.length + ' intro' + (intros.length === 1 ? '' : 's'); // names are plain text, never HTML
       }
 
       const removeBtn = document.createElement('button');

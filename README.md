@@ -85,10 +85,11 @@ A game preset is a whole game experience, not just a look. It holds how often ca
 - Make your own in **Game settings**: type a name and press **Save new**, or **Save into** the preset you have loaded. Turn on **Save map layout** to keep where the map objects sit, too.
 - Share it with **Export** (a file) or the **Copy** icon (as text), at the top of the presets. The **?** next to them lists what a preset saves.
 - Friends load it with **Import** or the **Paste** icon and play the game the way you set it up. Your repeating captions come with it. Intro video clips are files on your PC, so they stay behind.
+- Shared files are safe to load: the game never goes online, so a link inside a preset or a save backup is never opened, and names in it are only shown as text.
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.9.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.9.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.9.1](https://github.com/xurby/roll-and-hero/releases/tag/v1.9.1):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
