@@ -40,6 +40,7 @@ To build your own map, go to **Game settings → Mapping** and turn on **Mapper 
 - **Favorites:** mark videos with a heart and set how often they come up, from never to 10 times as often.
 - **Characters:** a companion appears and talks to you between rolls, at checkpoints and after an invasion. Use the animated Demon or add your own pictures and lines. Animated GIFs play too.
 - **Look:** the 8-bit style or the smooth one, a pixel-art landscape (meadow, forest, rocks, a tower, the moon and snow) or your own picture, and colors for each part of the page. Presets such as Nightfall and Autumn are included.
+- **Fonts:** choose the font for the text and the one for the titles: 8-bit fonts (Tiny5, Press Start 2P, Jacquard 12), smooth ones (Fraunces, IBM Plex Sans, IBM Plex Mono), or a font file of your own (`.ttf`, `.otf`, `.woff` or `.woff2`).
 - **Board music:** a track for each part of the board and one for before the run starts, or a folder of your own music.
 - **Video size:** fullscreen, or **Adaptive size**, which fits the video to the window and keeps **I lost** on screen.
 - **Devices:** add a `.funscript` with the same name as a video (`42.funscript`), and a device connected through [Intiface Central](https://intiface.com/central/) moves with it.
@@ -186,4 +187,4 @@ The workflow then builds the apps again and attaches `RollAndHero-Windows.7z`, `
 
 ## License
 
-[MIT](LICENSE). The fonts embedded in `index.html` (Press Start 2P, Tiny5, Fraunces, IBM Plex Sans and IBM Plex Mono) are under the SIL Open Font License.
+[MIT](LICENSE). The fonts embedded in `index.html` (Press Start 2P, Tiny5, Jacquard 12, Jersey 10, Fraunces, IBM Plex Sans and IBM Plex Mono) are under the SIL Open Font License.
