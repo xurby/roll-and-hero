@@ -50,7 +50,7 @@ Build your own map: in **Game settings → Mapping**, turn on **Mapper mode** be
 - **Even volume:** quiet and loud videos play at the same level.
 - **Pick up where you left off:** come back at your last checkpoint or on the exact space you left. Rest between rolls, or let the game roll for you.
 - **Auto roll keeps going:** every pop-up shows a rest-time bar, and when it runs out the game picks for you and rolls on.
-- **Fair runs:** once you roll, Game settings, presets and your hero are locked until the run ends. **Jump to** still ends it early.
+- **Fair runs:** once you roll, Game settings, presets and your hero are locked until the run ends. **Finish this run** ends it early, without adding it to your records.
 - **Save backup:** keep your unlocks, records and settings in one file, and restore them on any PC.
 - **Clear messages:** if a video can't play, the game tells you why and offers another one.
 

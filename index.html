@@ -5856,6 +5856,7 @@ html.pad .keys-hint .no-pad { display: none; }
     </div>
     <div class="run-lock-note" id="runLockNote" role="status" hidden>
       <span class="run-lock-text"><b>Game settings are locked during a run.</b></span>
+      <button type="button" class="add-folder-btn" id="runFinishBtn" title="End this run now and go back to the start. It won't be added to your records.">Finish this run</button>
     </div>
     <!-- ===== Favorite game presets ===== -->
     <div class="menu-favs">
@@ -19343,6 +19344,7 @@ var RHLogic = (function () {
   }
   function recordRoll() {
     if (!current.runRolls) { // a run's first roll: where and when it starts (for the run history)
+      current.recordsBefore = JSON.parse(JSON.stringify(records)); // Finish this run puts these back
       current.runStart = Date.now();
       current.startPos = runSpaceNow();
       current.maxPos = Math.max(current.maxPos || 0, current.startPos);
@@ -19433,7 +19435,8 @@ var RHLogic = (function () {
   (async function loadRecords() {
     try { const v = await loadSetting('records'); if (v) { const o = JSON.parse(v); records = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideos: +o.runVideos || 0, runVideo: +o.runVideo || 0, dates: o.dates || {} }; } } catch (e) { /* none yet */ }
     try { const v = await loadSetting('records-current'); if (v) { const o = JSON.parse(v); current = { segRolls: +o.segRolls || 0, runRolls: +o.runRolls || 0, runVideos: +o.runVideos || 0, runVideo: +o.runVideo || 0, runStart: +o.runStart || 0, startPos: +o.startPos || 0, maxPos: +o.maxPos || 0, wins: +o.wins || 0,
-      invasions: +o.invasions || 0, items: +o.items || 0, betsWon: +o.betsWon || 0, betsLost: +o.betsLost || 0, streak: +o.streak || 0, bestStreak: +o.bestStreak || 0 }; } } catch (e) { /* none yet */ }
+      invasions: +o.invasions || 0, items: +o.items || 0, betsWon: +o.betsWon || 0, betsLost: +o.betsLost || 0, streak: +o.streak || 0, bestStreak: +o.bestStreak || 0,
+      recordsBefore: o.recordsBefore && typeof o.recordsBefore === 'object' ? o.recordsBefore : null }; } } catch (e) { /* none yet */ }
     renderRecords();
   })();
   // ---- Run history: one line per finished run, newest first, kept in this browser ----
@@ -19441,12 +19444,18 @@ var RHLogic = (function () {
   let runHistory = [];
   let runEndNote = null; // how the run is about to end, noted just before: { how: 'lost' | 'won' | 'quit', space }
   function runSpaceNow() { try { return tiltOn() ? stepOf(position) : position; } catch (e) { return position; } }
+  var runNotCounted = false; // set by Finish this run while it ends the run
   function noteRunEnd(how) { runEndNote = { how, space: runSpaceNow() }; }
   function noteRunPosition() { const p = runSpaceNow(); if (p > (current.maxPos || 0)) current.maxPos = p; }
   function logRun() {
     const how = runEndNote ? runEndNote.how : 'quit';
     const end = runEndNote ? runEndNote.space : runSpaceNow();
     runEndNote = null;
+    if (runNotCounted) { // Finish this run: not kept, and the records it set go back
+      const b = current.recordsBefore;
+      if (b && typeof b === 'object') records = { segRolls: +b.segRolls || 0, runRolls: +b.runRolls || 0, runVideos: +b.runVideos || 0, runVideo: +b.runVideo || 0, dates: b.dates || {} };
+      return;
+    }
     if (!current.runRolls) return; // nothing rolled: not a run to keep
     runHistory.unshift({
       at: Date.now(), start: current.runStart || 0, from: current.startPos || 0,
@@ -26874,7 +26883,7 @@ var RHLogic = (function () {
   var RUN_LOCK_FREE = ['#gamePanelCloseBtn', '#gameHelpBtn', '#gameShowDescriptionsInput', '#advancedSettingsBtn', '#gameSearchInput',
     '#startPointSelect', '#startPointGoBtn', '.help-btn', '.sq-help-btn', '.mp-help-btn', '.qs-go',
     '#exportGamePresetsBtn', '#copyGamePresetsBtn', '#gamePresetNameInput', '#saveGamePresetBtn', '#saveCurrentGamePresetBtn',
-    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input'].join(', ');
+    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input', '#runFinishBtn'].join(', ');
   function runLockWanted() { try { return !!(questRun && questRun.rolled === true); } catch (e) { return false; } }
   function runLockFree(el) {
     if (el.matches(RUN_LOCK_FREE)) return true;
@@ -26927,6 +26936,15 @@ var RHLogic = (function () {
   }
   document.getElementById('gamePanel').addEventListener('click', runLockBlock, true);
   document.getElementById('gamePanel').addEventListener('keydown', runLockBlock, true);
+  // Finish this run: ends it now and goes back to the start, like Jump to → Start, but the run
+  // isn't kept: no line in the run history, and any record it set goes back to what it was
+  document.getElementById('runFinishBtn').addEventListener('click', () => {
+    if (!runLockOn) return;
+    if (!window.confirm('Finish this run?\n\nYou go back to the start. This run won\'t be added to your records: it won\'t show in your run history, and any record it set goes back to what it was.')) return;
+    runNotCounted = true;
+    try { startPointSelect.value = '0'; startPointGoBtn.click(); } finally { runNotCounted = false; }
+    showPuToast('Run finished. It wasn\'t added to your records');
+  });
   // a locked (disabled) control sends no click: say why as soon as it's pressed
   document.getElementById('gamePanel').addEventListener('pointerdown', (e) => {
     if (!runLockOn) return;
