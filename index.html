@@ -721,6 +721,10 @@
   #boardWidthInput { width: 120px; }
   #boardWidthNumInput { width: 58px; }
   #boardWidthResetBtn { padding: 3px 9px; font-size: calc(11px * var(--ts, 1)); }
+  .dev-move-row { align-items: center; gap: 8px; margin-top: 8px; }
+  .dev-move-row label { font: calc(12px * var(--ts, 1)) 'IBM Plex Mono', monospace; color: var(--ivory); }
+  #devMoveInput { width: 84px; background: rgba(241,233,216,0.08); border: 1px solid rgba(221,221,221,0.3); border-radius: 5px; color: var(--ivory); font: calc(12px * var(--ts, 1)) 'IBM Plex Mono', monospace; padding: 4px 6px; }
+  .dev-move-row[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
   /* a run locks the game settings: a note on top, the locked controls faded */
   .run-lock-note {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -782,6 +786,10 @@
   .sound-item:has(input:not(:checked)) .sound-test { opacity: 0.4; }
 
   #randomVideoMaxInput { width: 44px; }
+  .first-start-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9900; display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 6px 12px; background: rgba(20, 18, 16, 0.92); color: #f1e7d0; border: 2px solid #c9a227; border-radius: 6px; font-size: calc(13px * var(--ts, 1)); box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .first-start-bar button { font: inherit; padding: 4px 10px; background: #c9a227; color: #1a1408; border: 0; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .first-start-bar button:disabled { opacity: 0.6; cursor: default; }
   #randomVideoChanceInput {
     width: 70px;
     accent-color: var(--blue);
@@ -1866,6 +1874,9 @@
   }
   .video-pu-btn .pu-swatch { width: 14px; height: 14px; border-radius: 50%; }
   .video-pu-btn.show { display: inline-flex; }
+  /* Dev mode's Skip video button (only there while dev mode is on) */
+  .video-pu-btn.dev-skip-btn { padding: 3px 8px 3px 10px; border-color: #ffb74d; color: #ffcc80; }
+  body.dev-mode .video-pu-btn.dev-skip-btn { display: inline-flex; }
 
   /* ---- Side quests ---- */
   .sq-options { margin-top: 8px; }
@@ -1894,8 +1905,9 @@
     text-shadow: none; letter-spacing: 0.06em; -webkit-text-stroke: 0;
   }
   html.pixel .mapper-badge { border-radius: 0; }
-  body.mapper-mode .board .tile { cursor: pointer; }
-  body.mapper-mode .board .tile:hover { outline: 2px dashed #ff5252; outline-offset: -2px; }
+  body.mapper-mode .board .tile, body.dev-mode .board .tile { cursor: pointer; }
+  body.mapper-mode .board .tile:hover, body.dev-mode .board .tile:hover { outline: 2px dashed #ff5252; outline-offset: -2px; }
+  body.dev-mode .powerup-bar { cursor: pointer; outline: 1px dashed rgba(255,82,82,0.6); outline-offset: 4px; border-radius: 6px; }
   .mapper-pop {
     position: fixed; z-index: 9000;
     min-width: 200px; max-width: 280px; max-height: 70vh; overflow-y: auto;
@@ -1911,6 +1923,7 @@
     font: calc(12px * var(--ts, 1)) 'IBM Plex Sans', sans-serif; cursor: pointer;
   }
   .mapper-pop button:hover { background: rgba(255,82,82,0.25); }
+  .mapper-pop .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
   .mapper-pop .mapper-note { margin: 2px 4px 4px; color: rgba(241,233,216,0.75); }
   .quick-settings {
     margin: 4px 0 10px;
@@ -2950,6 +2963,11 @@
   @media (prefers-reduced-motion: reduce) { .fast-tip { transition: none; } }
 
   /* ---- Roguelike card pool (menu) ---- */
+  .start-cards-row { align-items: center; gap: 8px; }
+  #startCardSelect { min-width: 0; flex: 1 1 160px; max-width: 220px; }
+  .start-cards:empty::before { content: 'None: runs start with no cards.'; grid-column: 1 / -1; font-size: calc(12px * var(--ts, 1)); color: rgba(241,233,216,0.6); }
+  .start-cards .pool-card { position: relative; }
+  .start-cards .start-x { position: absolute; top: 1px; right: 4px; font-size: calc(11px * var(--ts, 1)); opacity: 0.8; }
   .card-pool {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
@@ -5455,7 +5473,7 @@ html.pad .keys-hint .no-pad { display: none; }
       </div>
       <div class="menu-sub">
         <p class="sub-title">Run history</p>
-        <p class="sub-hint">Your finished runs, newest first. <b class="hl">Hover a line</b> for the details. Runs with no rolls aren't kept.</p>
+        <p class="sub-hint">Your finished runs, newest first. <b class="hl">Hover a line</b> for the details. Runs with no rolls and dev mode runs aren't kept.</p>
         <label class="toggle" title="When you lose or finish the board, a card sums up the run: how far you got, rolls, videos, invasions, items, the Demon's bets and your best streak"><input type="checkbox" id="runSummaryInput" checked><span>Show a summary when a run ends</span></label>
         <p class="library-coverage" id="runHistorySummary"></p>
         <div class="run-history" id="runHistory"></div>
@@ -6465,6 +6483,16 @@ html.pad .keys-hint .no-pad { display: none; }
         <div class="card-pool" id="cardPool"></div>
       </div>
       <div class="menu-sub">
+        <p class="sub-title">Starting cards</p>
+        <p class="sub-hint">Cards you <b class="hl">hold when a run starts</b>, on top of your pick at space 1. Click one to take it out. Game presets save them.</p>
+        <div class="library-top menu-row start-cards-row">
+          <select id="startCardSelect" aria-label="Pick a starting card"></select>
+          <button type="button" class="add-folder-btn" id="startCardAddBtn">Add</button>
+          <button type="button" class="add-folder-btn" id="startCardClearBtn">Clear</button>
+        </div>
+        <div class="card-pool start-cards" id="startCardsList"></div>
+      </div>
+      <div class="menu-sub">
         <p class="sub-title">Ludopath Demon</p>
         <p class="sub-hint">The Demon's gambling sister. Before a round she may offer a bet: <b class="hl">Double modifier</b> (two modifiers at once) or <b class="hl">Double round</b> (two videos back to back). Finish it and <b class="hl">she pays you a card</b>. Skip merchants and chests and she shows up more often.</p>
         <div class="library-top menu-row">
@@ -6564,6 +6592,44 @@ html.pad .keys-hint .no-pad { display: none; }
         <div class="sq-help" id="mapperHelp" hidden><p>Turn on <b>Mapper mode</b>, then click any space to add or remove chests, merchants, wells, letters, altars, holy fountains, cursed spaces and ladders. Checkpoints stay empty.</p><p>Your map is used for the run you start next. To keep it for later runs, turn on <b>Lock map</b>, or save it in a game preset with <b>Save map layout</b> on. Mapper mode turns off when you roll.</p></div>
       </div>
     </details>
+    <!-- ===== Developer ===== -->
+    <details class="menu-section" data-section="dev" id="devSection" hidden>
+      <summary><span class="menu-title">Developer</span><span class="menu-hint">Test tools</span></summary>
+      <div class="menu-sub">
+        <label class="toggle">
+          <input type="checkbox" id="devModeInput">
+          <span>Dev mode</span>
+        </label>
+        <label class="toggle" id="firstStartViewRow" hidden title="Opens the game as a brand new player sees it: default settings, no progress, no folders. Your own game isn't touched; turn this off to get it back.">
+          <input type="checkbox" id="firstStartViewInput">
+          <span>Remove my changes (first-start view)</span>
+        </label>
+        <div class="library-top menu-row">
+          <button type="button" class="add-folder-btn" id="devStartTourBtn" title="The short tour new players see the first time they open the game">Show first-start tour</button>
+          <button type="button" class="add-folder-btn" id="devShowTipBtn" title="Scroll one of the rest tips across the board now">Show a tip</button>
+        </div>
+        <div class="library-top menu-row dev-move-row" aria-disabled="true">
+          <label for="devMoveInput">Move to space</label>
+          <input type="number" id="devMoveInput" min="0" max="100" step="1" placeholder="0–100">
+          <button type="button" class="add-folder-btn" id="devMoveBtn">Go</button>
+          <button type="button" class="add-folder-btn" id="devActivateBtn" title="Opens the object on the space you're on (ladder, chest, merchant, letter, altar, well or side quest), as if you had just landed there">Activate object</button>
+        </div>
+        <div class="library-top menu-row">
+          <label for="devForceSelect">Next landing</label>
+          <select id="devForceSelect" title="Dev mode: what the next space you land on gets, whatever its chance">
+            <option value="">As normal</option>
+            <option value="remix">Remix</option>
+            <option value="dimension">Dimensional switch</option>
+            <option value="ludo">Ludopath Demon</option>
+            <option value="traveler">Traveling Merchant</option>
+            <option value="comet">A comet (now)</option>
+          </select>
+        </div>
+
+        <p class="sub-hint" style="margin-top:6px">Click a space on the board to move there, play its video or change its map objects. Click the item box to give cards. <b class="hl-c">Nothing counts while dev mode is on.</b><button type="button" class="sq-help-btn vid-help-btn" aria-expanded="false" aria-controls="devHelp" title="What dev mode lets you do">?</button></p>
+        <div class="sq-help" id="devHelp" hidden><p>Click any space to move there, play its video, or add and remove chests, merchants, wells and ladders. <b>Go</b> only moves you: <b>Activate object</b> then opens the object on that space. Click the item box under the board to give yourself any card or side quest reward. Every hero is open to try. Videos show their own controls, so you can pause, skip ahead or rewind.</p><p>Game settings don't lock while dev mode is on. Enter the Konami code again to hide this section.</p><p>Nothing counts: videos aren't marked as watched or remembered for the next run, and records don't change.</p></div>
+      </div>
+    </details>
   </div>
   </div>
 
@@ -6633,6 +6699,7 @@ html.pad .keys-hint .no-pad { display: none; }
       <button class="video-pu-btn quest-btn" id="clawsVideoBtn" title="Take a 10 second break (once per round)"><span class="pu-swatch"></span><span class="pu-label">Monster Claws</span></button>
       </div>
       <div class="video-footer-end">
+        <button type="button" class="video-pu-btn dev-skip-btn" id="devSkipVideoBtn" title="Dev mode: end this video now, as if it was watched to the end (shortcut: S)">Skip video<span class="dev-key">S</span></button>
         <div class="video-volume" title="Video volume (same as Sound → Videos)">
           <button type="button" class="video-volume-icon" id="videoVolumeMute" aria-label="Mute video">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="vv-wave1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="vv-wave2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="vv-x" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
@@ -7059,12 +7126,12 @@ var RHLogic = (function () {
     'fullscreen-enabled', 'board-width-px', 'text-scale', 'caption-size', 'video-width-px', 'video-adaptive', 'board-rest-num', 'wait-tips',
     'hide-title-board', 'hide-howto', 'hide-keys-hint', 'hide-title-on-play', 'bg-custom-image', 'bg-section-images', 'custom-font-text', 'custom-font-title',
     'bg-main-b4', 'bg-main-v4', 'bg-main-v46', 'bg-main-v49', 'bg-forest-pine', 'bg-fx', 'run-summary', 'characters', 'captions-seeded',
-    'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size',
+    'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode', 'dev-unlocked',
     // game settings
     'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
     'checkpoint-pass-enabled', 'checkpoint-anim', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight', 'not-a-fan-weight',
     'funscript-settings',
-    'powerups-enabled', 'powerup-disabled', 'card-weights', 'modifier-settings', 'ludopath-settings', 'traveler-settings',
+    'powerups-enabled', 'powerup-disabled', 'card-weights', 'starting-cards', 'modifier-settings', 'ludopath-settings', 'traveler-settings',
     'random-video-settings', 'sidequests-enabled', 'sidequest-options', 'map-lock',
     'altar-settings', 'altar-layout', 'fountain-settings', 'fountain-layout', 'curse-settings', 'curse-layout', 'chest-settings', 'chest-layout', 'ladder-settings', 'ladder-layout',
     'letter-settings', 'letter-layout', 'merchant-settings', 'merchant-layout', 'well-settings', 'well-layout',
@@ -12864,16 +12931,28 @@ var RHLogic = (function () {
   let knightVariant = 'classic';
   // Heroes you have to earn first (only Classic starts unlocked)
   let heroUnlocks = new Set(Object.keys(KNIGHT_VARIANTS).filter(k => !KNIGHT_VARIANTS[k].unlock));
+  // dev mode: every hero is open while it's on; your real unlocks come back when it's off
+  function devOn() { try { return devMode; } catch (e) { return false; } }
   // heroes hidden from the picker (kept in the code, so they can come back by removing them here)
   const HIDDEN_HEROES = new Set(['gold', 'crimson', 'ice']);
-  function heroUnlocked(k) { return !HIDDEN_HEROES.has(k) && heroUnlocks.has(k); }
-  // Edge unlocks when you reach space 25, Ruiner at 50
+  function heroUnlocked(k) { return !HIDDEN_HEROES.has(k) && (devOn() || heroUnlocks.has(k)); }
+  let heroBeforeDev = null; // the hero you had before dev mode, to go back to
+  function onDevModeHeroes(on) {
+    if (on) heroBeforeDev = knightVariant;
+    else if (!heroUnlocks.has(knightVariant)) {
+      const back = heroBeforeDev && heroUnlocks.has(heroBeforeDev) ? heroBeforeDev : 'classic';
+      drawKnight(back);
+      saveSetting('knight-variant', JSON.stringify({ key: back }));
+    }
+    refreshHeroPicker();
+  }
+  // Edge unlocks when you reach space 25, Ruiner at 50 (dev mode doesn't count)
   function checkReachUnlocks() {
     if (position >= 25) unlockHero('edge');
     if (position >= 50) unlockHero('ruiner');
   }
   function unlockHero(k) {
-    if (!KNIGHT_VARIANTS[k] || heroUnlocks.has(k)) return;
+    if (devMode || !KNIGHT_VARIANTS[k] || heroUnlocks.has(k)) return; // dev mode doesn't count
     heroUnlocks.add(k);
     saveSetting('hero-unlocks', JSON.stringify(Array.from(heroUnlocks)));
     if (HIDDEN_HEROES.has(k)) return; // still earned, just not shown
@@ -12923,7 +13002,7 @@ var RHLogic = (function () {
       b.addEventListener('click', () => {
         if (!heroUnlocked(k)) { showPuToast(KNIGHT_VARIANTS[k].name + ' is locked. Unlock: ' + heroUnlockHint(KNIGHT_VARIANTS[k])); return; }
         drawKnight(k);
-        if (heroUnlocks.has(k)) saveSetting('knight-variant', JSON.stringify({ key: k }));
+        if (heroUnlocks.has(k)) saveSetting('knight-variant', JSON.stringify({ key: k })); // a hero borrowed in dev mode isn't remembered
         if (typeof applyHeroStart === 'function') applyHeroStart();
         showPuToast(KNIGHT_VARIANTS[k].name + ': ' + KNIGHT_VARIANTS[k].ability);
       });
@@ -13003,7 +13082,7 @@ var RHLogic = (function () {
   function watchKey(file) { return file ? file.name + '|' + (file.size || 0) : ''; }
   function isWatched(file) { return !!file && watchedVideos.has(watchKey(file)); }
   function markWatched(file) {
-    if (!file || isWatched(file)) return;
+    if (!file || isWatched(file) || devMode) return; // dev mode: nothing is remembered
     watchedVideos.add(watchKey(file));
     saveSetting('watched-videos', JSON.stringify(Array.from(watchedVideos)));
   }
@@ -13119,12 +13198,14 @@ var RHLogic = (function () {
   let runVideoSets = { current: new Set(), last: new Set() };
   function saveRunVideos() { saveSetting('run-videos', JSON.stringify({ current: Array.from(runVideoSets.current), last: Array.from(runVideoSets.last) })); }
   function noteRunVideo(file) {
+    if (devMode) return;
     const k = watchKey(file);
     if (!k || runVideoSets.current.has(k)) return;
     runVideoSets.current.add(k);
     saveRunVideos();
   }
   function onNewRunVideos() {
+    if (devMode) return;
     runVideoSets = { last: runVideoSets.current, current: new Set() };
     saveRunVideos();
   }
@@ -14750,6 +14831,7 @@ var RHLogic = (function () {
   });
   tourBackBtn.addEventListener('click', () => showTourStep(tourIndex - 1));
   tourSkipBtn.addEventListener('click', endTour);
+  document.getElementById('devStartTourBtn').addEventListener('click', () => startTour('start'));
   helpBtn.addEventListener('click', () => startTour('menu'));
 
   // ---- Pop-up text alignment: centered, unless a block runs past 3 lines ----
@@ -16219,6 +16301,7 @@ var RHLogic = (function () {
   });
   var dimPlan = null;         // { points, idx, used, baseDur, last }
   var dimSwitching = false;   // the next video is loading: the round's timings carry over
+  var devForceNext = '';      // dev mode: 'remix' | 'dimension' | 'ludo' for the next landing, 'traveler' after the next round
   const cutChanceInput = document.getElementById('cutChanceInput');
   const remixEnabledInput = document.getElementById('remixEnabledInput');
   const dimensionEnabledInput = document.getElementById('dimensionEnabledInput');
@@ -16269,9 +16352,24 @@ var RHLogic = (function () {
     activeCutType = null;
     cutAlarmShown = false;
     if (isCheckpointSpace(n)) return;
+    const forced = devMode && (devForceNext === 'remix' || devForceNext === 'dimension') ? devForceNext : '';
+    if (forced) { clearDevForce(); if (forced === 'remix' || dimensionChoices(n).length >= 2) { activeCutType = forced; return; } showPuToast('Dev: this space has only 1 video, no Dimensional switch'); }
     const options = cutOptions(n);
     if (options.length && Math.random() < cutChance * curseModMul() / 100) activeCutType = options[Math.floor(Math.random() * options.length)];
   }
+  function clearDevForce() { devForceNext = ''; const sel = document.getElementById('devForceSelect'); if (sel) sel.value = ''; }
+  document.getElementById('devForceSelect').addEventListener('change', (e) => {
+    if (e.target.value === 'comet') { // not for a landing: a comet right away, to look at
+      e.target.value = devForceNext || '';
+      if (!devMode) { showPuToast('Turn dev mode on for this to count'); return; }
+      const menu = document.querySelector('.menu-panel.open, #menuPanel.open');
+      showPuToast('A comet is coming: look at the top of the screen');
+      setTimeout(() => spawnComet(true), menu ? 600 : 300);
+      return;
+    }
+    devForceNext = e.target.value;
+    if (devForceNext && !devMode) showPuToast('Turn dev mode on for this to count');
+  });
   function clearCutPlans() {
     remixRiserStop(true);
     remixPlan = null; remixDone = false;
@@ -16742,6 +16840,7 @@ var RHLogic = (function () {
   (async () => {
     try { const v = await loadSetting('wait-tips'); if (v) { const o = JSON.parse(v); if (typeof o.enabled === 'boolean') { waitTipsOn = o.enabled; waitTipsInput.checked = o.enabled; } } } catch (e) { /* default on */ }
   })();
+  document.getElementById('devShowTipBtn').addEventListener('click', () => showWaitTip(0));
 
   // ---- Invasions between rolls: with the switch on, an invasion can cut into the wait at a random second
   // (same chance as in a video). The countdown stops while it plays and carries on after. ----
@@ -16859,8 +16958,9 @@ var RHLogic = (function () {
   }
   function resumeCooldown() { if (waitingForRoll && cooldownLeft > 0) runCooldown(cooldownLeft); else if (waitingForRoll) finishCooldown(); }
 
+  let devSkipping = false; // dev mode's Skip video counts as watching to the end
   function videoWatchedToEnd() {
-    return remixDone || videoEl.ended || (isFinite(videoEl.duration) && videoEl.duration > 0 && videoEl.currentTime >= videoEl.duration - 0.3);
+    return devSkipping || remixDone || videoEl.ended || (isFinite(videoEl.duration) && videoEl.duration > 0 && videoEl.currentTime >= videoEl.duration - 0.3);
   }
   let chopBonus = null; // a card for watching to the end: { space, tier, from } (Chopsticks on a top-half space, or Random Channel on 76+)
   function handlePlaybackFinished() {
@@ -17006,7 +17106,7 @@ var RHLogic = (function () {
   let winChoiceTimer = null;
   function winRun() {
     unlockHero('royal');
-    current.wins = (current.wins || 0) + 1; noteRunPosition(); saveRecordsSoon(); // for the run history
+    if (!devMode) { current.wins = (current.wins || 0) + 1; noteRunPosition(); saveRecordsSoon(); } // for the run history
     triggerWinAnimation();
     liveRegion.textContent = 'You win! Space 100 reached.';
     exitFullscreenIfActive();
@@ -19000,6 +19100,7 @@ var RHLogic = (function () {
     updateDieOutline();
     if (powerupsEnabled && !run.forceZero && !preciseNext) { // a Precise Dice roll already decides the number
       for (const k of ['zeroDie', 'threeSided']) {
+        if (k === 'zeroDie' && armed.zeroDie && !devMode) { armed.zeroDie = false; continue; } // dev mode only
         if (armed[k] && useOnce(k)) { armed[k] = false; oneRollDie = k; renderPowerups(); showPuToast(POWERUPS[k].name + ' used for this roll'); break; }
       }
     }
@@ -19048,7 +19149,7 @@ var RHLogic = (function () {
         function finishThrow(roll) {
         cloverRoll = false; // Lucky Clover: only the first throw
         setDieFace(roll);
-        sixStreak = roll === 6 ? sixStreak + 1 : 0; if (sixStreak >= 3) unlockHero('gold');
+        if (!devMode) { sixStreak = roll === 6 ? sixStreak + 1 : 0; if (sixStreak >= 3) unlockHero('gold'); }
         lastRollStart = roundStart; // Hand Slipped undoes the whole round
         const throwFrom = position;
         const bonus = (!forcedZero && roll > 0 && oneRollDie !== 'zeroDie' && (diceMode() !== 'randomDice' || oneRollDie || precise)) ? movementBonus() : 0; // a Zero Die roll never moves
@@ -19200,6 +19301,7 @@ var RHLogic = (function () {
   function idleRollLabel() { return questRun && questRun.rolled === false ? 'Start' : 'Roll dice'; }
   function refreshRollLabel() {
     refreshRunLock(); // Start: the game settings are open; Roll dice: a run is on and they're locked
+    syncStartingCards(); // a run that hasn't rolled yet holds the starting cards
     if (busy || waitingForRoll) return;
     if (rollBtn.textContent === 'Roll dice' || rollBtn.textContent === 'Start') rollBtn.textContent = idleRollLabel();
   }
@@ -19343,6 +19445,7 @@ var RHLogic = (function () {
     renderRecords();
   }
   function recordRoll() {
+    if (devMode) return; // dev mode doesn't count towards records
     if (!current.runRolls) { // a run's first roll: where and when it starts (for the run history)
       current.recordsBefore = JSON.parse(JSON.stringify(records)); // Finish this run puts these back
       current.runStart = Date.now();
@@ -19355,21 +19458,25 @@ var RHLogic = (function () {
     checkRecord('runRolls');
   }
   function recordUndoRoll() {
+    if (devMode) return;
     current.segRolls = Math.max(0, current.segRolls - 1);
     current.runRolls = Math.max(0, current.runRolls - 1);
     saveRecordsSoon();
   }
   // one more video started in this run (not the video picking up again after an invasion, nor a modifier's intro clip)
   function recordVideoPlayed() {
+    if (devMode) return;
     current.runVideos = (current.runVideos || 0) + 1;
     checkRecord('runVideos');
   }
   // for the summary at the end of a run
   function recordRunCount(key, n) {
+    if (devMode) return;
     current[key] = (current[key] || 0) + (n || 1);
     saveRecordsSoon();
   }
   function recordStreak(good) { // good rolls in a row
+    if (devMode) return;
     current.streak = good ? (current.streak || 0) + 1 : 0;
     if (current.streak > (current.bestStreak || 0)) current.bestStreak = current.streak;
     saveRecordsSoon();
@@ -19388,7 +19495,7 @@ var RHLogic = (function () {
     const t = videoEl.currentTime;
     if (lastVideoT !== null && !videoEl.paused) {
       const d = t - lastVideoT;
-      if (d > 0 && d < 2) { current.runVideo += d; if (Math.floor(current.runVideo) !== Math.floor(current.runVideo - d)) checkRecord('runVideo'); }
+      if (d > 0 && d < 2 && !devMode) { current.runVideo += d; if (Math.floor(current.runVideo) !== Math.floor(current.runVideo - d)) checkRecord('runVideo'); }
     }
     lastVideoT = t;
   });
@@ -19446,7 +19553,7 @@ var RHLogic = (function () {
   function runSpaceNow() { try { return tiltOn() ? stepOf(position) : position; } catch (e) { return position; } }
   var runNotCounted = false; // set by Finish this run while it ends the run
   function noteRunEnd(how) { runEndNote = { how, space: runSpaceNow() }; }
-  function noteRunPosition() { const p = runSpaceNow(); if (p > (current.maxPos || 0)) current.maxPos = p; }
+  function noteRunPosition() { if (devMode) return; const p = runSpaceNow(); if (p > (current.maxPos || 0)) current.maxPos = p; }
   function logRun() {
     const how = runEndNote ? runEndNote.how : 'quit';
     const end = runEndNote ? runEndNote.space : runSpaceNow();
@@ -19456,7 +19563,7 @@ var RHLogic = (function () {
       if (b && typeof b === 'object') records = { segRolls: +b.segRolls || 0, runRolls: +b.runRolls || 0, runVideos: +b.runVideos || 0, runVideo: +b.runVideo || 0, dates: b.dates || {} };
       return;
     }
-    if (!current.runRolls) return; // nothing rolled: not a run to keep
+    if (devMode || !current.runRolls) return; // nothing rolled, or dev mode: not a run to keep
     runHistory.unshift({
       at: Date.now(), start: current.runStart || 0, from: current.startPos || 0,
       best: Math.max(current.maxPos || 0, end || 0), end: end || 0,
@@ -21842,8 +21949,10 @@ var RHLogic = (function () {
   }
   // Landing: she may show up before the round. then() plays the round
   function maybeOfferLudopath(then) {
-    if (!ludoEnabled || !powerupsEnabled) return false;
+    const forced = devMode && devForceNext === 'ludo';
+    if (!forced && (!ludoEnabled || !powerupsEnabled)) return false;
     if (ludoBet || position < 1 || position >= 100 || isCheckpointSpace(position) || !spaceHasVideo(position) || !draftPool().length) return false;
+    if (forced) clearDevForce();
     else if (Math.random() * 100 >= ludoChanceNow()) { ludoHeat += LUDO_STEP; updateLudoStatus(); return false; }
     ludoHeat = 0;
     updateLudoStatus();
@@ -22139,8 +22248,10 @@ var RHLogic = (function () {
   function maybeOfferTraveler() {
     travelerHandledThisTurn = true;
     travelerWalkedPast();
-    if (!travelerEnabled || !powerupsEnabled) return false;
+    const forced = devMode && devForceNext === 'traveler';
+    if (!forced && (!travelerEnabled || !powerupsEnabled)) return false;
     if (ludoBet || position < 1 || position >= 100 || !draftPool().length) return false;
+    if (forced) clearDevForce();
     else if (Math.random() * 100 >= travelerChanceNow()) return false;
     travelerHeat = 0; // she came: back to her base chance
     updateTravelerStatus();
@@ -23146,7 +23257,7 @@ var RHLogic = (function () {
         fullscreenEnabled: fullscreenEnabled
       },
       checkpoints: { enabled: checkpointEnabled, playPassed: checkpointPassEnabled, anim: checkpointAnimStyle },
-      powerups: { enabled: powerupsEnabled, disabledCards: Array.from(disabledCards), weights: Object.assign({}, cardWeights) },
+      powerups: { enabled: powerupsEnabled, disabledCards: Array.from(disabledCards), weights: Object.assign({}, cardWeights), startCards: startingCards.slice() },
       colors: JSON.parse(JSON.stringify(colorSettings)),
       randomVideo: {
         enabled: randomVideoEnabled,
@@ -23393,6 +23504,7 @@ var RHLogic = (function () {
       if (data.powerups.weights && typeof data.powerups.weights === 'object') { cardWeights = Object.assign({}, data.powerups.weights); saveCardWeights(); }
       saveDisabledCards();
       renderCardPool();
+      setStartingCards(Array.isArray(data.powerups.startCards) ? data.powerups.startCards : []); // a preset without any: none
     }
     if (data.checkpoints && typeof data.checkpoints.anim === 'string') setCheckpointAnimStyle(data.checkpoints.anim);
     if (data.checkpoints && typeof data.checkpoints.playPassed === 'boolean') {
@@ -25152,6 +25264,10 @@ var RHLogic = (function () {
       toggleNotFan(); // the thumbs-down next to it
       return;
     }
+    if (key === 's' && devMode && videoPanel.classList.contains('open') && !questOpen && !draftOpenNow && !choiceOpen) {
+      e.preventDefault();
+      devSkipVideo();
+    }
   });
 
   // ---- Controller (gamepad): its buttons press the keys ----
@@ -25404,7 +25520,7 @@ var RHLogic = (function () {
     doubleDice:   { name: 'Double Dice', kind: 'once', color: '#4dd0e1', image: null,
       desc: '*Throw your dice twice* in one turn. Only one round plays.', use: 'Used on the board.' },
     zeroDie:      { name: 'Zero Die', kind: 'once', devOnly: true, color: '#b0bec5', image: null,
-      desc: 'A test card, never in the deck. *You roll a 0*: you stay put and the round plays again.', use: 'Used on the board.' },
+      desc: 'Dev mode only. *You roll a 0*: you stay put and the round plays again.', use: 'Used on the board.' },
     preciseDice:  { name: 'Precise Dice', kind: 'once', color: '#ffe082', image: null,
       desc: '*Choose 1, 2 or 3*, and that is what you roll.', use: 'Used on the board.' },
     threeSided:   { name: '3 Sided Die', kind: 'once', color: '#ce93d8', image: null,
@@ -25690,6 +25806,7 @@ var RHLogic = (function () {
     armed = { doubleOrNothing: false, doubleDice: false, threeSided: false, zeroDie: false, chopsticks: false };
     saveRun();
     renderPowerups();
+    syncStartingCards();
   }
 
   function onceCount(key) { return run.once[key] || 0; }
@@ -25896,6 +26013,7 @@ var RHLogic = (function () {
     }
     // Cards that only change your next roll can be readied during the wait between
     // rolls or while resting at a well
+    if (k === 'zeroDie' && !devMode) { showPuToast('Zero Die only works in dev mode'); return; }
     const EQUIP_KEYS = ['doubleOrNothing', 'doubleDice', 'threeSided', 'zeroDie', 'preciseDice', 'luckyClover'];
     const breakTime = busy && (waitingForRoll || (typeof wellTimer !== 'undefined' && wellTimer));
     const onlyCooldown = busy && waitingForRoll; // the rest between rolls after a round
@@ -26255,7 +26373,7 @@ var RHLogic = (function () {
   function draftPool() {
     return Object.keys(POWERUPS).filter(k => {
       const p = POWERUPS[k];
-      if (p.devOnly) return false;            // test cards are never offered
+      if (p.devOnly) return false;            // dev-mode test cards are never offered
       if (disabledCards.has(k)) return false; // switched off in the menu
       if (k === 'carveOneOut' && diceMode() === 'randomDice') return false; // would do nothing
       if (k === 'dogCollar' && !collarCaptions().length) return false;   // no captions to put on: would do nothing
@@ -26407,6 +26525,19 @@ var RHLogic = (function () {
     showEverything();
   }
 
+  // Dev mode: skip the video on screen, as if it had played to the end. Everything that
+  // normally follows still happens (an invasion goes back to its round, a side quest or the
+  // merchant counts as done, the turn ends...); dev mode keeps it out of records and watched lists.
+  function devSkipVideo() {
+    if (!devMode || !videoPanel.classList.contains('open')) return;
+    if (breakActive) stopVideoBreak();       // a Magic Watch / Ring pause would restart it later
+    if (!chopPicker.hidden) chopPicker.hidden = true;
+    videoEl.pause();
+    devSkipping = true;
+    try { handlePlaybackFinished(); } finally { devSkipping = false; }
+    showPuToast('Dev: video skipped');
+  }
+  document.getElementById('devSkipVideoBtn').addEventListener('click', devSkipVideo);
 
   flySwatterVideoBtn.addEventListener('click', () => {
     if (!useOnce('flySwatter')) return;
@@ -26576,7 +26707,8 @@ var RHLogic = (function () {
   });
 
   // ---- A comet: now and then, when you're back on the board after a video, a comet crosses the top
-  // of the screen. Click it to unlock the Demon. Only while that hero is still locked.
+  // of the screen. Click it to unlock the Demon. Only while that hero is still locked (and not in
+  // dev mode, where nothing counts; Developer → Next landing → Comet shows one to look at).
   const COMET_CHANCE = 0.1;        // each time the player closes and you're back on the board
   const COMET_MS = 9000;            // how long it takes to cross: slow enough to catch
   let cometEl = null, cometAnim = null;
@@ -26607,7 +26739,7 @@ var RHLogic = (function () {
   }
   function spawnComet(force) {
     if (cometEl) return;
-    if (!force && (heroUnlocks.has('comet') || !cometOnBoard())) return;
+    if (!force && (heroUnlocks.has('comet') || devMode || !cometOnBoard())) return;
     const W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1;
     const y0 = H * (0.05 + Math.random() * 0.15), y1 = y0 + H * (0.06 + Math.random() * 0.12);
     const x0 = dir > 0 ? -140 : W + 40, x1 = dir > 0 ? W + 40 : -140;
@@ -26648,6 +26780,7 @@ var RHLogic = (function () {
     const r = cometEl.getBoundingClientRect();
     cometBurst(r.left + r.width / 2, r.top + r.height / 2);
     removeComet();
+    if (devMode) { showPuToast('You caught the comet! (Dev mode: it doesn\'t unlock anything)'); return; }
     if (heroUnlocks.has('comet')) { showPuToast('You caught the comet! Make a wish'); return; }
     unlockHero('comet'); // "New hero unlocked: Demon!" and its sound
   }
@@ -26658,7 +26791,7 @@ var RHLogic = (function () {
     if (open === cometPanelWasOpen) return; // some other class changed
     cometPanelWasOpen = open;
     if (open) { removeComet(); return; }
-    if (heroUnlocks.has('comet') || Math.random() >= COMET_CHANCE) return;
+    if (heroUnlocks.has('comet') || devMode || Math.random() >= COMET_CHANCE) return;
     setTimeout(() => spawnComet(false), 1200);
   }).observe(videoPanel, { attributes: true, attributeFilter: ['class'] });
 
@@ -26883,8 +27016,9 @@ var RHLogic = (function () {
   var RUN_LOCK_FREE = ['#gamePanelCloseBtn', '#gameHelpBtn', '#gameShowDescriptionsInput', '#advancedSettingsBtn', '#gameSearchInput',
     '#startPointSelect', '#startPointGoBtn', '.help-btn', '.sq-help-btn', '.mp-help-btn', '.qs-go',
     '#exportGamePresetsBtn', '#copyGamePresetsBtn', '#gamePresetNameInput', '#saveGamePresetBtn', '#saveCurrentGamePresetBtn',
-    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input', '#runFinishBtn'].join(', ');
-  function runLockWanted() { try { return !!(questRun && questRun.rolled === true); } catch (e) { return false; } }
+    '#gamePresetPositionsInput', '#gamePresetPositionsPicker input', '#runFinishBtn',
+    '#devSection input', '#devSection select', '#devSection button'].join(', ');
+  function runLockWanted() { try { return !devMode && !!(questRun && questRun.rolled === true); } catch (e) { return false; } }
   function runLockFree(el) {
     if (el.matches(RUN_LOCK_FREE)) return true;
     if (el.tagName === 'LABEL') { const c = el.control || el.querySelector('input, select'); return !!(c && c.matches(RUN_LOCK_FREE)); }
@@ -26988,7 +27122,7 @@ var RHLogic = (function () {
     return b;
   }
   document.addEventListener('click', (e) => {
-    if (!mapperPop.hidden && !mapperPop.contains(e.target) && !e.target.closest('.tile')) closeMapperPop();
+    if (!mapperPop.hidden && !mapperPop.contains(e.target) && !e.target.closest('.tile') && !e.target.closest('#powerupBar')) closeMapperPop();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mapperPop.hidden) closeMapperPop(); });
 
@@ -27005,11 +27139,15 @@ var RHLogic = (function () {
       openMapperPop(x, y);
       return;
     }
-    const done = (msg) => {
+    appendMapObjectButtons(n, (msg) => {
       closeMapperPop();
       if (!mapLocked && !mapperLockHinted) { mapperLockHinted = true; msg += '. Turn on Lock map to keep this map for later runs'; }
       showPuToast('Mapper: ' + msg);
-    };
+    });
+    openMapperPop(x, y);
+  }
+  // add / remove buttons for every map object on space n (Mapper mode and dev mode)
+  function appendMapObjectButtons(n, done) {
     const bySpace = (a, b) => a.space - b.space;
     const hasChest = chests.some(c => c.space === n);
     mapperPop.appendChild(mapperButton(hasChest ? 'Remove chest' : 'Add chest', () => {
@@ -27074,14 +27212,223 @@ var RHLogic = (function () {
         }));
       });
     }
-    openMapperPop(x, y);
   }
   boardEl.addEventListener('click', (e) => {
-    if (!mapperMode || pickingVideo) return;
+    if ((!mapperMode && !devMode) || pickingVideo) return;
     const tile = e.target.closest('.tile');
     if (!tile) return;
     e.stopPropagation();
-    mapperTileMenu(Number(tile.dataset.n), e.clientX + 8, e.clientY + 8);
+    (devMode ? devTileMenu : mapperTileMenu)(Number(tile.dataset.n), e.clientX + 8, e.clientY + 8);
+  });
+
+  // ======================================================================
+  // ---- Developer tools: hidden until the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) ----
+  // ======================================================================
+  // Dev mode: click a space to move there, play its video, open its object or change its map
+  // objects; click the item box to give any card; Skip video; every hero open; Next landing.
+  // Nothing counts while it's on, and the game settings don't lock.
+  const devModeInput = document.getElementById('devModeInput');
+  var devMode = false, devUnlocked = false;
+  function setDevUnlocked(on, save) {
+    devUnlocked = on;
+    document.getElementById('devSection').hidden = !on;
+    if (!on && devMode) setDevMode(false, true);
+    if (save) saveSetting('dev-unlocked', JSON.stringify({ on }));
+  }
+  // the Konami code shows the Developer section, and hides it again
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let konamiKeys = [];
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) { konamiKeys = []; return; }
+    konamiKeys.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (konamiKeys.length > KONAMI.length) konamiKeys.shift();
+    if (konamiKeys.join() !== KONAMI.join()) return;
+    konamiKeys = [];
+    setDevUnlocked(!devUnlocked, true);
+    showPuToast(devUnlocked ? 'Developer tools unlocked: Game settings \u2192 Developer' : 'Developer tools hidden');
+  }, true);
+  function setDevMode(on, save) {
+    devMode = on;
+    devModeInput.checked = on;
+    document.body.classList.toggle('dev-mode', on);
+    videoEl.controls = on; // dev mode: the video's own play, seek and volume bar
+    document.querySelector('.dev-move-row').setAttribute('aria-disabled', String(!on));
+    let badge = document.getElementById('devBadge');
+    const title = document.querySelector('h1');
+    if (on && !badge && title) { badge = document.createElement('span'); badge.id = 'devBadge'; badge.className = 'mapper-badge'; badge.textContent = 'DEV'; title.appendChild(badge); }
+    if (!on && badge) badge.remove();
+    if (!on) closeMapperPop();
+    if (typeof onDevModeHeroes === 'function') onDevModeHeroes(on);
+    if (save) saveSetting('dev-mode', JSON.stringify({ on }));
+    refreshRunLock(); // dev mode: the game settings don't lock
+  }
+  devModeInput.addEventListener('change', () => setDevMode(devModeInput.checked, true));
+  // "Remove my changes": the desktop app opens the game again on empty storage (a new player's
+  // first start). Your saves aren't read or changed, and come back when it's turned off.
+  (function setupFirstStartView() {
+    const desk = window.rhDesktop;
+    if (!desk || typeof desk.setFirstStartView !== 'function') return; // desktop app only
+    const row = document.getElementById('firstStartViewRow'), input = document.getElementById('firstStartViewInput');
+    row.hidden = false;
+    input.checked = !!desk.firstStartView;
+    input.addEventListener('change', () => {
+      showPuToast(input.checked ? 'Opening the game as a new player sees it…' : 'Back to your own game…');
+      setTimeout(() => desk.setFirstStartView(input.checked), 250);
+    });
+    if (!desk.firstStartView) return;
+    const bar = document.createElement('div');
+    bar.className = 'first-start-bar';
+    bar.innerHTML = '<span><b>First-start view:</b> what a new player sees. Your own game is untouched.</span>';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = 'Back to my game';
+    back.addEventListener('click', () => { back.disabled = true; desk.setFirstStartView(false); });
+    bar.appendChild(back);
+    document.body.appendChild(bar);
+  })();
+  (async () => {
+    try {
+      const u = await loadSetting('dev-unlocked');
+      if (!(u && JSON.parse(u).on)) return;
+      setDevUnlocked(true, false);
+      const v = await loadSetting('dev-mode');
+      if (v && JSON.parse(v).on) setDevMode(true, false);
+    } catch (e) { /* hidden */ }
+  })();
+
+  function devMoveTo(n) {
+    position = n;
+    posValueEl.textContent = n > 0 ? String(position) : 'Start';
+    updateBoardHighlight();
+    saveCheckpointProgress();
+    saveExactProgress();
+    showPuToast('Dev: moved to ' + (n > 0 ? 'space ' + n : 'the start'));
+  }
+  const devMoveInput = document.getElementById('devMoveInput');
+  function devMoveFromInput() {
+    if (!devMode) { showPuToast('Turn dev mode on first'); return; }
+    const n = Math.round(Number(devMoveInput.value));
+    if (!(n >= 0 && n <= 100) || devMoveInput.value === '') { devMoveInput.focus(); showPuToast('Dev: type a space from 0 (start) to 100'); return; }
+    devMoveTo(n);
+  }
+  document.getElementById('devMoveBtn').addEventListener('click', devMoveFromInput);
+  // ---- Dev: open the object on the space you're on, as if you had just landed there ----
+  function devObjectsAt(n) {
+    const out = [];
+    if (laddersEnabled && ladders.some(l => l.bottom === n)) out.push('ladder');
+    try { if (sidequestsEnabled && questsOnBoard() && questSpaces().includes(n)) out.push('side quest'); } catch (e) { /* no quests */ }
+    if (chests.some(c => c.space === n && !c.opened)) out.push('chest');
+    if (merchants.some(m => m.space === n && !m.sold)) out.push('merchant');
+    if (letters.some(l => l.space === n && !l.read)) out.push('letter');
+    if (altars.some(a => a.space === n && !a.used)) out.push('altar');
+    if (fountains.some(f => f.space === n && !f.used)) out.push('holy fountain');
+    if (cursesEnabled && curses.some(c => c.space === n)) out.push('cursed space');
+    if (wells.some(w => w.space === n)) out.push('well');
+    return out;
+  }
+  function devActivateObject() {
+    if (!devMode) { showPuToast('Turn dev mode on first'); return; }
+    // the rest between rolls still counts as busy, but it's fine to open an object then: the wait just ends
+    if ((busy && !waitingForRoll) || draftOpen || questLayer.classList.contains('open') || videoPanel.classList.contains('open')) { showPuToast('Dev: finish the turn first'); return; }
+    const here = devObjectsAt(position);
+    if (!here.length) { showPuToast('Dev: no object on ' + (position > 0 ? 'space ' + position : 'the start')); return; }
+    // a fresh turn on this space: each object can show once, nothing counts as passed on the way
+    cancelWaitBetweenRolls(); // the countdown, its music and a wait invasion that was due
+    busy = true;
+    rollBtn.disabled = true;
+    clearInterval(cooldownTimer);
+    waitingForRoll = false;
+    decisionLeft = null;
+    landedThisRound = [];
+    startQuestRound();
+    chestHandledThisTurn = merchantHandledThisTurn = wellHandledThisTurn = letterHandledThisTurn = altarHandledThisTurn = fountainHandledThisTurn = false;
+    // the same order as a real landing: the ladder first, then the rest after the space's video
+    if (here[0] === 'ladder') maybeOfferLadder() || afterRoundVideos();
+    else if (here.includes('cursed space')) maybeOfferCurse(() => maybeShowSubtitleThenPlay(position)) || afterRoundVideos(); // the curse comes before the video
+    else afterRoundVideos();
+    if (!questLayer.classList.contains('open') && !draftOpen && !videoPanel.classList.contains('open')) {
+      showPuToast('Dev: the ' + here.join(' and ') + ' here didn\u2019t open (turned off, or missing its videos or Cards)');
+    }
+  }
+  document.getElementById('devActivateBtn').addEventListener('click', devActivateObject);
+  // ---- Dev: play a space's video as if you had just landed there (the turn then ends as usual) ----
+  function devPlaySpace(n) {
+    if (!devMode) { showPuToast('Turn dev mode on first'); return; }
+    if ((busy && !waitingForRoll) || draftOpen || pickingVideo || questLayer.classList.contains('open') || videoPanel.classList.contains('open')) { showPuToast('Dev: finish the turn first'); return; }
+    cancelWaitBetweenRolls(); // the countdown, its music and a wait invasion that was due
+    busy = true;
+    rollBtn.disabled = true;
+    clearInterval(cooldownTimer);
+    waitingForRoll = false;
+    hideWaitTip();
+    decisionLeft = null;
+    landedThisRound = [];
+    decideSpent = 0; decideSince = null;
+    startQuestRound();
+    chestHandledThisTurn = merchantHandledThisTurn = travelerHandledThisTurn = wellHandledThisTurn = letterHandledThisTurn = altarHandledThisTurn = fountainHandledThisTurn = false;
+    position = n;
+    posValueEl.textContent = String(n);
+    updateBoardHighlight();
+    saveCheckpointProgress();
+    saveExactProgress();
+    showPuToast('Dev: playing space ' + n);
+    maybeShowSubtitleThenPlay(n);
+  }
+  devMoveInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); devMoveFromInput(); } });
+  function devTileMenu(n, x, y) {
+    mapperPop.innerHTML = '';
+    const h = document.createElement('h4');
+    h.textContent = 'Space ' + n;
+    mapperPop.appendChild(h);
+    const done = (msg) => { closeMapperPop(); showPuToast('Dev: ' + msg); };
+    mapperPop.appendChild(mapperButton('Move here', () => { devMoveTo(n); closeMapperPop(); }));
+    if (n >= 1) mapperPop.appendChild(mapperButton('Play video', () => { closeMapperPop(); devPlaySpace(n); }));
+    const objsHere = devObjectsAt(n);
+    if (objsHere.length) mapperPop.appendChild(mapperButton('Move here and activate (' + objsHere.join(', ') + ')', () => { closeMapperPop(); devMoveTo(n); devActivateObject(); }));
+    if (n >= 2 && n <= 99 && !isCheckpointSpace(n)) appendMapObjectButtons(n, done);
+    openMapperPop(x, y);
+  }
+
+  function devItemsMenu(x, y) {
+    mapperPop.innerHTML = '';
+    const h1 = document.createElement('h4');
+    h1.textContent = 'Give a card';
+    mapperPop.appendChild(h1);
+    const grid = document.createElement('div');
+    grid.className = 'dev-grid';
+    Object.keys(POWERUPS).forEach(k => grid.appendChild(mapperButton(POWERUPS[k].name, () => {
+      if (!powerupsEnabled) { showPuToast('Dev: turn Cards on to use cards'); return; }
+      const replaced = grantCard(k);
+      showPuToast('Dev: gave ' + POWERUPS[k].name + (replaced && replaced !== k ? ' (replaced ' + POWERUPS[replaced].name + ')' : ''));
+    })));
+    mapperPop.appendChild(grid);
+    const h2 = document.createElement('h4');
+    h2.textContent = 'Give a side quest reward';
+    mapperPop.appendChild(h2);
+    const grid2 = document.createElement('div');
+    grid2.className = 'dev-grid';
+    Object.keys(QUEST_ITEMS).forEach(num => {
+      const item = QUEST_ITEMS[num];
+      grid2.appendChild(mapperButton(item.name, () => {
+        if (!questRun.items.includes(item.key)) questRun.items.push(item.key);
+        if (item.key === 'phoenixFeather') questRun.phoenix += 1;
+        if (item.key === 'heartSoul') questRun.heartSoul = { mode: 'heart', canSwitch: true };
+        saveQuestRun(); renderPowerups();
+        showPuToast('Dev: gave ' + item.name);
+      }));
+    });
+    mapperPop.appendChild(grid2);
+    const h3 = document.createElement('h4');
+    h3.textContent = 'Clear';
+    mapperPop.appendChild(h3);
+    mapperPop.appendChild(mapperButton('Remove all cards', () => { run.once = {}; run.persist = []; run.forceZero = false; saveRun(); renderPowerups(); showPuToast('Dev: cards removed'); }));
+    mapperPop.appendChild(mapperButton('Remove all quest rewards', () => { questRun.items = []; questRun.phoenix = 0; saveQuestRun(); renderPowerups(); showPuToast('Dev: quest rewards removed'); }));
+    openMapperPop(x, y);
+  }
+
+  powerupBar.addEventListener('click', (e) => {
+    if (!devMode || e.target.closest('.pu-chip')) return; // chips still work as usual
+    devItemsMenu(e.clientX + 8, e.clientY - 20);
   });
   refreshRunLock();
 
@@ -27156,7 +27503,7 @@ var RHLogic = (function () {
   spaceVideosLayer.addEventListener('click', (e) => { if (e.target === spaceVideosLayer) closeSpaceVideos(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && spaceVideosLayer.classList.contains('open')) { e.preventDefault(); closeSpaceVideos(); } });
   boardEl.addEventListener('click', (e) => {
-    if (mapperMode || pickingVideo || footPick) return; // those use clicks on the board for themselves
+    if (devMode || mapperMode || pickingVideo || footPick) return; // those use clicks on the board for themselves
     const tile = e.target.closest('.tile');
     if (!tile) return;
     hideTileTip();
@@ -27181,6 +27528,7 @@ var RHLogic = (function () {
     }
     saveSetting('powerups-enabled', JSON.stringify({ enabled: on }));
     renderPowerups();
+    syncStartingCards();
     showPuToast(on ? 'Cards on: power-ups are active' : 'Cards off: your items are kept for later');
   }
 
@@ -27312,6 +27660,102 @@ var RHLogic = (function () {
     renderCardPool();
   });
 
+  // ---- Starting cards: held from the start of every run, on top of the pick at space 1 ----
+  // Until the run's first roll, the run holds exactly the cards on this list (run.startGiven is what
+  // it was given, so a change before the first roll swaps them). After that they're normal cards.
+  // (var and try: the roll label asks for this before this part of the code has run.)
+  var startingCards = [], startingCardsLoaded = false;
+  const START_CARDS_MAX = 10;
+  function startCardKeys() { return Object.keys(POWERUPS).filter(k => !POWERUPS[k].devOnly).sort((a, b) => POWERUPS[a].name.localeCompare(POWERUPS[b].name)); }
+  // one copy of a card that lasts the run (unless it stacks), one die, at most 10 cards
+  function cleanStartingCards(list) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(k => {
+      const p = POWERUPS[k];
+      if (!p || p.devOnly || out.length >= START_CARDS_MAX) return;
+      if (p.kind === 'persist' && !p.stack && out.includes(k)) return;
+      if (p.dice) { const i = out.findIndex(x => POWERUPS[x].dice); if (i >= 0) out.splice(i, 1); }
+      out.push(k);
+    });
+    return out;
+  }
+  function sameCardList(a, b) { return a.length === b.length && a.slice().sort().join() === b.slice().sort().join(); }
+  function syncStartingCards() {
+    try {
+      if (!startingCardsLoaded || !questRunLoaded || questRun.rolled === true || !powerupsEnabled || !run) return;
+      const had = Array.isArray(run.startGiven) ? run.startGiven : [];
+      if (sameCardList(had, startingCards)) return;
+      had.forEach(k => { // take back what an earlier list gave
+        if (!POWERUPS[k]) return;
+        if (POWERUPS[k].kind === 'once') { if (run.once[k] > 1) run.once[k]--; else delete run.once[k]; }
+        else run.persist = RHLogic.withoutOneCopy(run.persist, k);
+      });
+      startingCards.forEach(k => {
+        if (POWERUPS[k].kind === 'once') run.once[k] = onceCount(k) + 1;
+        else {
+          if (POWERUPS[k].dice) run.persist = run.persist.filter(x => !(POWERUPS[x] && POWERUPS[x].dice));
+          if (POWERUPS[k].stack || !run.persist.includes(k)) run.persist.push(k);
+        }
+      });
+      run.startGiven = startingCards.slice();
+      saveRun();
+      renderPowerups();
+    } catch (e) { /* the run isn't set up yet: asked again once it is */ }
+  }
+  function setStartingCards(list) {
+    startingCards = cleanStartingCards(list);
+    saveSetting('starting-cards', JSON.stringify(startingCards));
+    renderStartingCards();
+    syncStartingCards();
+  }
+  function renderStartingCards() {
+    const sel = document.getElementById('startCardSelect'), listEl = document.getElementById('startCardsList');
+    if (!sel.options.length) startCardKeys().forEach(k => {
+      const o = document.createElement('option');
+      o.value = k;
+      o.textContent = POWERUPS[k].name + (POWERUPS[k].kind === 'persist' ? ' (lasts the run)' : '');
+      sel.appendChild(o);
+    });
+    listEl.innerHTML = '';
+    startingCards.forEach((k, i) => {
+      const p = POWERUPS[k];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pool-card' + (p.kind === 'persist' ? ' persist' : '') + (p.auto ? ' auto' : '') + ' rarity-' + rarityOf(k);
+      btn.title = p.name + ': ' + cardText(p) + '\nClick to take it out';
+      const art = document.createElement('span');
+      art.className = 'pool-art';
+      paintSwatch(art, k);
+      const name = document.createElement('span');
+      name.className = 'pool-name';
+      name.textContent = p.name;
+      const x = document.createElement('span');
+      x.className = 'start-x';
+      x.textContent = '\u00d7';
+      x.setAttribute('aria-hidden', 'true');
+      btn.append(art, name, x);
+      btn.setAttribute('aria-label', 'Take out ' + p.name);
+      btn.addEventListener('click', () => { const next = startingCards.slice(); next.splice(i, 1); setStartingCards(next); });
+      listEl.appendChild(btn);
+    });
+  }
+  document.getElementById('startCardAddBtn').addEventListener('click', () => {
+    const k = document.getElementById('startCardSelect').value, p = POWERUPS[k];
+    if (!p) return;
+    if (startingCards.length >= START_CARDS_MAX) { showPuToast('Up to ' + START_CARDS_MAX + ' starting cards'); return; }
+    if (p.kind === 'persist' && !p.stack && startingCards.includes(k)) { showPuToast(p.name + ' is already a starting card'); return; }
+    const die = p.dice ? startingCards.find(x => POWERUPS[x].dice && x !== k) : null;
+    setStartingCards(startingCards.concat([k]));
+    showPuToast('Starting card: ' + p.name + (die ? ' (replaces ' + POWERUPS[die].name + ')' : ''));
+  });
+  document.getElementById('startCardClearBtn').addEventListener('click', () => setStartingCards([]));
+  (async () => {
+    try { const v = await loadSetting('starting-cards'); if (v) startingCards = cleanStartingCards(JSON.parse(v)); } catch (e) { /* none */ }
+    startingCardsLoaded = true;
+    renderStartingCards();
+    syncStartingCards();
+  })();
+
   async function loadRun() {
     let savedRunRolled; // the saved run's Start label state (older saves don't have it)
     try {
@@ -27357,7 +27801,8 @@ var RHLogic = (function () {
           milestone: Math.min(Number(parsed && parsed.milestone) || 0, Math.floor(position / 25) * 25),
           // older saves: a run already under way doesn't get the start card late
           startCard: parsed && typeof parsed.startCard === 'boolean' ? parsed.startCard : position >= 1,
-          forceZero: !!(parsed && parsed.forceZero)
+          forceZero: !!(parsed && parsed.forceZero),
+          startGiven: parsed && Array.isArray(parsed.startGiven) ? parsed.startGiven.filter(k => POWERUPS[k]) : null
         };
         Object.keys(run.once).forEach(k => { if (!POWERUPS[k]) delete run.once[k]; });
       } else {

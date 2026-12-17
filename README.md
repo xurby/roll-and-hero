@@ -11,7 +11,7 @@ FL game with side quests, invasions, modifiers, card mechanics, reward rounds, a
 ### The Game
 - **Roll and watch:** load the new rounds and original FL rounds from the [round packs](#round-packs), side quests, invasions below, plus the merchant rounds if you like. Then see how far you can go!
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own special videos.
-- **Cards:** every 25 spaces, pick 1 of 3 cards to help you through: Fly Swatter, Hand Slipped, Magic Watch, Golden Ticket, Magpie, 0-9 Dice and more. Some are used once, others last the whole run.
+- **Cards:** every 25 spaces, pick 1 of 3 cards to help you through: Fly Swatter, Hand Slipped, Magic Watch, Golden Ticket, Magpie, 0-9 Dice and more. Some are used once, others last the whole run. A game preset can also give you **starting cards** for every run.
 - **Heroes:** knights with their own powers, and a secret one to find.
 - **Checkpoint gates:** reach a checkpoint and a gate swings open onto its video.
 - **Invasions:** a surprise clip can cut into your video at any moment. Then you're back where you left off. Turn on **Invasions between rolls** and one can even cut into the wait.

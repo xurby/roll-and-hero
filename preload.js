@@ -10,5 +10,8 @@ contextBridge.exposeInMainWorld('rhDesktop', {
   listDir: (dir) => ipcRenderer.invoke('rh-list-dir', dir),
   dirExists: (dir) => ipcRenderer.invoke('rh-dir-exists', dir),
   // the ready-made pack this app was started from ({ root, manifest }), or null
-  pack: ipcRenderer.sendSync('rh-pack-info')
+  pack: ipcRenderer.sendSync('rh-pack-info'),
+  // Developer: "First-start view" opens the game on empty storage, as a new player sees it
+  firstStartView: ipcRenderer.sendSync('rh-fresh-view-info'),
+  setFirstStartView: (on) => ipcRenderer.send('rh-fresh-view', !!on)
 });
