@@ -9,15 +9,15 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 ## Features
 
 ### The Game
-- **Roll and watch:** roll the die and watch the video on the space you land on. Use the new rounds and the original FL rounds from the [round packs](#round-packs), plus side quests, invasions and, if you want, merchant rounds.
+- **Roll and watch:** roll the die and watch the video on the space you land on. Get videos from the [round packs](#round-packs).
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
-- **Cards:** every 25 spaces you pick 1 of 3 cards, such as Fly Swatter, Hand Slipped, Magic Watch, Golden Ticket, Magpie and 0-9 Dice. Some are used once and others last the whole run. A game preset can also give you **starting cards** for every run.
+- **Cards:** every 25 spaces, pick 1 of 3 cards. Some are used once, others last the run. Presets can also give you **starting cards**.
 - **Heroes:** knights with their own powers.
 - **Checkpoint gates:** when you reach a checkpoint, a gate opens onto its video.
-- **Invasions:** a short clip can interrupt your video at any time. Then your video continues from where it stopped. With **Invasions between rolls** on, one can also play while you wait between rolls.
+- **Invasions:** a short clip can interrupt your video, which then continues where it stopped. They can also come between rolls.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions during a round.
-- **Rewards:** win the run and a reward video plays. Then you can **keep playing** around the board in the same run, or start a new one.
-- **Records:** the game keeps your best Between Checkpoints, Longest Run and Watch Time.
+- **Rewards:** win the run for a reward video, then **keep playing** or start a new run.
+- **Records:** your best runs are kept.
 
 ### The Board
 - **Ladders:** climb 1 or 2 rows. You watch every video on the way.
@@ -27,32 +27,32 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Wells:** rest for 10 seconds, with a chance of falling to the row below.
 - **Letters:** choose 1 of up to 3 side quests you haven't done this run.
 - **Altars:** play 4 random rounds to take any card in the game.
-- **Holy fountains:** in the top half of the board. Remove a card that lasts the run, for 3 other cards or one round.
-- **Cursed spaces:** marked with a skull. When you land on one, pick a curse for that round: double invasions or double modifiers.
+- **Holy fountains:** remove a card that lasts the run, for a price.
+- **Cursed spaces:** land on one and pick a curse for that round.
 - **Towers and side quests:** finish a quest video to get its reward item.
 
 Hover over a space to see what's on it and which videos can play there.
 
-To build your own map, go to **Game settings → Mapping** and turn on **Mapper mode** before a run. Click a space to place or remove chests, merchants, wells, letters, altars, holy fountains, cursed spaces and ladders. **Lock map** keeps the map, and **Save map layout** stores it in a game preset so you can share it.
+To build your own map, turn on **Game settings → Mapping → Mapper mode** before a run and click a space to add or remove objects. Save the map in a game preset to share it.
 
 ### Customization
-- **Your videos:** name them by number (`42.mp4` plays on space 42), let the game place them across the board, or drag them onto spaces. Zip files work too.
-- **Favorites:** mark videos with a heart and set how often they come up, from never to 10 times as often.
-- **Characters:** a companion appears and talks to you between rolls, at checkpoints and after an invasion. Use the animated Demon or add your own pictures and lines. Animated GIFs play too.
-- **Look:** the 8-bit style or the smooth one, a pixel-art landscape (meadow, forest, rocks, a tower, the moon and snow) or your own picture, and colors for each part of the page. Presets such as Nightfall and Autumn are included.
-- **Fonts:** choose the font for the text and the one for the titles: 8-bit fonts (Tiny5, Press Start 2P, Jacquard 12), smooth ones (Fraunces, IBM Plex Sans, IBM Plex Mono), or a font file of your own (`.ttf`, `.otf`, `.woff` or `.woff2`).
-- **Board music:** a track for each part of the board and one for before the run starts, or a folder of your own music.
-- **Video size:** fullscreen, or **Adaptive size**, which fits the video to the window and keeps **I lost** on screen.
-- **Devices:** add a `.funscript` with the same name as a video (`42.funscript`), and a device connected through [Intiface Central](https://intiface.com/central/) moves with it.
-- **Sounds:** separate volumes for the dice, cards, alarms, character voices and more.
-- **Presets:** save your setups, switch between them, and share them as a file or as text.
+- **Your videos:** name them by number (`42.mp4` plays on space 42), or let the game place them. Zip files work too.
+- **Favorites:** heart videos to see them more often.
+- **Characters:** a companion talks to you between rolls. Use the Demon or add your own pictures and lines.
+- **Look:** 8-bit or smooth style, a pixel-art landscape or your own picture, and your own colors.
+- **Fonts:** pick the text and title fonts, or use your own font file.
+- **Board music:** built-in tracks or a folder of your own music.
+- **Video size:** fullscreen, or fitted to the window.
+- **Devices:** a `.funscript` with the same name as a video drives a device connected through [Intiface Central](https://intiface.com/central/).
+- **Sounds:** a volume for each sound.
+- **Presets:** save your setups and share them.
 
 ### Quality of Life
 - **Even volume:** quiet and loud videos play at the same level.
-- **Continue a run:** start again from your last checkpoint or from the exact space you left. Rest between rolls, or let the game roll for you.
-- **Auto roll:** every pop-up shows a rest-time bar. When it runs out, the game picks for you and rolls.
-- **Locked settings during a run:** after your first roll, Game settings, presets and your hero are locked until the run ends. **Finish this run** ends the run early, and it isn't added to your records.
-- **Save backup:** save your unlocks, records and settings to one file and restore them on any PC.
+- **Continue a run:** pick up from your last checkpoint or the space you left.
+- **Auto roll:** when the rest time runs out, the game picks for you and rolls.
+- **Locked settings during a run:** Game settings lock once you roll. **Finish this run** ends it early without adding it to your records.
+- **Save backup:** keep your progress and settings in one file.
 - **Error messages:** if a video can't play, the game says why and offers another one.
 
 ## Change the look
@@ -69,24 +69,24 @@ To build your own map, go to **Game settings → Mapping** and turn on **Mapper 
 </table>
 
 What you can change:
-- **Style:** 8-bit (pixel fonts, thick borders, a pixel die) or smooth.
-- **24 colors**, each with its own opacity: the four parts of the board, the special spaces, every map object, the page and the text.
-- **Backgrounds:** 8 pixel-art landscapes or your own picture, or a different picture for each part of the board that fades in at checkpoints 25, 50 and 75.
-- **Background effects:** shooting stars, fireflies, drifting seeds and falling snow.
-- **The board:** snow from any row, rope or wooden ladders, spaces colored by their objects, and an option to tint the board with the color of your current section.
-- **Presets:** Default, Mountain, Classic, Nightfall and Autumn are included, and you can save your own.
+- **Style:** 8-bit or smooth.
+- **24 colors**, each with its own opacity.
+- **Backgrounds:** 8 pixel-art landscapes or your own pictures, one for each part of the board if you like.
+- **Background effects:** shooting stars, fireflies and snow.
+- **The board:** snow, ladder styles and space colors.
+- **Presets:** 5 built-in looks, plus your own.
 
 ## Share your game settings
 
 Export your game settings as a file so other people can play with them.
 
-A game preset holds the rules of the game: how often captions, speed changes, video cuts and invasions come up, which cards are in the deck and which ones you start with, how many chests, merchants, ladders, wells, letters, altars, holy fountains and cursed spaces are on the board, checkpoints, auto roll, the Ludopath Demon and the Traveling Merchant.
+A game preset holds the rules: modifiers, invasions, cards, map objects, checkpoints and auto roll.
 
 - **FL Classic**, **Casual** and **Normal** come with the app.
-- Make your own in **Game settings**: type a name and press **Save new**, or **Save into** the preset you have loaded. Turn on **Save map layout** to also save where the map objects are.
-- Share it with **Export** (a file) or the **Copy** icon (as text), at the top of the presets. The **?** next to them lists what a preset saves.
-- Others load it with **Import** or the **Paste** icon. Your repeating captions are included. Intro video clips are files on your PC, so they aren't included.
-- Shared presets and save backups are safe to load. The game doesn't go online, so it won't open a link inside a file, and names in a file are shown as plain text.
+- Make your own in **Game settings** with **Save new**.
+- Share it with **Export** (a file) or **Copy** (text).
+- Others load it with **Import** or **Paste**.
+- Shared files are safe to load: the game doesn't go online or open links inside them.
 
 ## Download
 
@@ -112,7 +112,7 @@ Videos you can play with the game:
 
 ## Getting started
 
-1. Open the **cog** menu and add your video folders under **Videos and characters**. In the desktop app, **Select folders…** opens the Windows folder dialog so you can pick several folders at once (Ctrl or Shift + click), and **Add every folder inside a folder…** adds all the folders inside one (for example a `Rounds` folder). Folders picked this way open again by themselves the next time you start the app.
+1. Open the **cog** menu and add your video folders under **Videos and characters**. The desktop app remembers them.
 2. Choose how the game plays in **Game settings**, or load one of its presets.
 3. Press **Roll dice** (or `R`).
 
@@ -168,11 +168,11 @@ npm run build      # build releases/RollAndHero-Windows.7z and releases/RollAndH
 
 `npm run build` runs `scripts/build.sh`, so it needs a shell with `tar` and `xz`: Linux, macOS or WSL. Both apps can be built from any of these, and building the Windows app doesn't need Wine. Packing takes a few minutes because it uses the strongest compression.
 
-**Download size:** the Windows app is packed as `.7z` and the Linux app as `.tar.xz`, which are much smaller than `.zip` and `.tar.gz`. The Windows app also leaves out WebGPU's shader compiler (`dxcompiler.dll`, `dxil.dll`), which the game doesn't use, and keeps only the English and Spanish menus. Electron is pinned to one version, because newer ones can be bigger. The `releases/` folder is ignored by git, and builds go on the Releases page (see below) so they don't add to the repository's size.
+**Download size:** the apps are packed as `.7z` and `.tar.xz`, unused Electron files are left out, and Electron is pinned to one version. Builds go on the Releases page, not in git.
 
 To change the game, edit `index.html` and open it in a browser to test it. There is no build step.
 
-**Tests:** the game rules that don't touch the page (space numbers from file names, sorting by length and BPM, subtitles, the die and its cards and heroes, shorter rounds, the Chopsticks bonus, holy fountain spaces, cards that stack, the save backup file, the error messages and video check, and funscripts) are in their own `<script id="rh-logic">` block at the top of the game's code. `npm test` loads that block in Node and checks it. It also checks that every script in `index.html` parses and that the save backup includes every setting the game saves. GitHub Actions runs the tests before each build.
+**Tests:** the game rules that don't touch the page are in the `<script id="rh-logic">` block. `npm test` checks them, that every script parses, and that the save backup covers every setting. GitHub Actions runs the tests before each build.
 
 ## Releases
 
