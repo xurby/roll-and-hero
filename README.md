@@ -97,17 +97,24 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 
 ### Round packs
 
-Videos you can play with the game:
+Videos you can play with the game.
+
+> [!TIP]
+> **CG and 3D rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) (Pixeldrain)
+
+**Rounds only:**
 
 - **Original FL:** [MEGA 1](https://mega.nz/folder/ckNSjADD#sh8KuJGzKGlYgKDv25kiFQ) · [MEGA 2](https://mega.nz/folder/EpNkjY7I#yNNrmuaoK_YlZq5weeuePA)
 - **Alternate rounds:** [MEGA](https://mega.nz/folder/wNByCbRK#z5B7Z82RTQvUIe64I_0Q8w)
 - **Remaster rounds:** [Google Drive 1](https://drive.google.com/file/d/1ff7Qhi4UWLVla5XFiw-gTgjAyRrdc9IB/view) · [Google Drive 2](https://drive.google.com/file/d/1CECGmg8cVzXQeah5vAoiPzJY0-sveMhx/view)
 - **Side quests:** [MEGA](https://mega.nz/folder/lwNUkCbY#6YiD7RwGKwmqKBKCP1vs3Q/folder/ZxF13Sab)
-- **Full game, CG and 3D rounds (older version set-up):** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
-- **3D rounds only:** [Pixeldrain](https://pixeldrain.com/l/rcvRLaCy)
-- **CG rounds only (older version set-up):** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
 
-> **Note:** the full-game MEGA pack and the Google Drive pack come with an older version of the game. For the newest version, download the app [above](#download) and play the pack's rounds in it.
+**Rounds with an older version of the game:**
+
+- **Full game, CG and 3D rounds:** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
+- **CG rounds:** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
+
+For the newest version, download the app [above](#download) and play these rounds in it.
 
 ## Getting started
 
