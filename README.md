@@ -11,9 +11,13 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 ### The Game
 - **Roll and watch:** roll the die and watch the video on the space you land on. Get videos from the [round packs](#round-packs).
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
-- **Heroes:** knights with their own powers.
+- **Heroes:** knights with their own powers. More heroes and hats unlock as you play.
 - **Checkpoint gates:** when you reach a checkpoint, a gate opens onto its video.
+- **Boss rounds:** a boss video plays before checkpoints 25, 50, 75 and 100. Lose to a boss and you go back to the last checkpoint. Without boss videos, the hardest round you haven't landed on this run plays.
 - **Invasions:** a short clip can interrupt your video, which then continues where it stopped. They can also come between rolls.
+- **Creatures:** a fairy, a ghost and the section demons move on the board between turns. The fairy gives a rare card, the ghost makes you play a round you skipped, and a section demon steals a card or invades you.
+- **Scrambled and Tilted boards:** the Scrambled board shuffles the numbers, except the checkpoints. The Tilted board turns the route the way the Tilted Die card does.
+- **Beaten back:** when you lose, you go back to your last checkpoint and keep half your cards.
 - **Modifiers:** speed-ups, slow-downs, bursts and captions during a round.
 - **Rewards:** win the run for a reward video, then **keep playing** or start a new run.
 - **Records:** your best runs are kept.
@@ -37,14 +41,15 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 ### Customization
 - **Your videos:** name them by number (`42.mp4` plays on space 42), or let the game place them. Zip files work too.
 - **Favorites:** heart videos to see them more often.
-- **Characters:** a companion talks to you between rolls. Use the Demon or add your own pictures and lines.
-- **Look:** 8-bit or smooth style, a pixel-art landscape or your own picture, and your own colors.
+- **Characters:** companions talk to you between rolls. The game comes with one for each part of the board. Add your own pictures and lines, and choose who speaks after checkpoints.
+- **Look:** 8-bit or smooth style, a pixel-art landscape, a painted background or your own picture, and your own colors.
 - **Fonts:** pick the text and title fonts, or use your own font file.
 - **Board music:** built-in tracks or a folder of your own music.
 - **Video size:** fullscreen, or fitted to the window.
 - **Devices:** a `.funscript` with the same name as a video drives a device connected through [Intiface Central](https://intiface.com/central/).
 - **Sounds:** a volume for each sound.
-- **Presets:** save your setups and share them.
+- **Presets:** save your setups with a description and share them.
+- **Christmas decorations:** in December the board has lights and the title a hat. Click the lights to remove them.
 
 ### Quality of Life
 - **Even volume:** quiet and loud videos play at the same level.
@@ -70,7 +75,7 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 What you can change:
 - **Style:** 8-bit or smooth.
 - **24 colors**, each with its own opacity.
-- **Backgrounds:** 8 pixel-art landscapes or your own pictures, one for each part of the board if you like.
+- **Backgrounds:** 8 pixel-art landscapes, 4 painted pictures or your own pictures, one for each part of the board if you like.
 - **Background effects:** shooting stars, fireflies and snow.
 - **The board:** snow, ladder styles and space colors.
 - **Presets:** 5 built-in looks, plus your own.
@@ -81,7 +86,7 @@ Export your game settings as a file so other people can play with them.
 
 A game preset holds the rules: modifiers, invasions, cards, map objects, checkpoints and auto roll.
 
-- **FL Classic**, **Casual** and **Normal** come with the app.
+- **FL Classic**, **Normal** and **Boss** come with the app.
 - Make your own in **Game settings** with **Save new**.
 - Share it with **Export** (a file) or **Copy** (text).
 - Others load it with **Import** or **Paste**.
@@ -89,7 +94,7 @@ A game preset holds the rules: modifiers, invasions, cards, map objects, checkpo
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.9.2](https://github.com/xurby/roll-and-hero/releases/tag/v1.9.2):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.10.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.10.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
@@ -118,7 +123,7 @@ For the newest version, download the app [above](#download) and play these round
 
 ## Getting started
 
-1. Open the **cog** menu and add your video folders under **Videos and characters**. The desktop app remembers them.
+1. Open the **cog** menu and add your video folders under **Videos**. The desktop app remembers them.
 2. Choose how the game plays in **Game settings**, or load one of its presets.
 3. Press **Roll dice** (or `R`).
 

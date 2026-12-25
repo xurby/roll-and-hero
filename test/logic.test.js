@@ -63,6 +63,21 @@ test('sorting settings are cleaned up', () => {
   assert.equal(L.mixLabel(100), 'Length only');
   assert.equal(L.mixLabel(70), 'Mostly length (70%)');
   assert.equal(L.mixLabel(20), 'Mostly BPM (80%)');
+  assert.equal(L.normalizeBpmSample(30), 30);
+  assert.equal(L.normalizeBpmSample('120'), 120);
+  assert.equal(L.normalizeBpmSample(0), 0); // the whole video
+  assert.equal(L.normalizeBpmSample(undefined), 300); // 5 min by default
+  assert.equal(L.normalizeBpmSample(null), 300);
+  assert.equal(L.normalizeBpmSample(45), 300);
+  assert.equal(L.normalizeBpmSample(60), 60);
+  // saved folders: 1 min without the "picked" mark was the old default and follows the new one
+  assert.equal(L.bpmSampleFromSaved({}), null);
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 60 })), JSON.stringify({ sample: 300, set: false }));
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 60, bpmSampleSet: true })), JSON.stringify({ sample: 60, set: true }));
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 15 })), JSON.stringify({ sample: 15, set: true }));
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 0 })), JSON.stringify({ sample: 0, set: true }));
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 300, bpmSampleSet: false })), JSON.stringify({ sample: 300, set: false }));
+  assert.equal(JSON.stringify(L.bpmSampleFromSaved({ bpmSample: 15, bpmSampleSet: false })), JSON.stringify({ sample: 300, set: false })); // not picked: the default
 });
 
 test('rankValues: 0 to 1, ties share the average rank', () => {
@@ -163,12 +178,12 @@ test('dieFaces: cards and heroes', () => {
   assert.deepEqual(faces({ mode: 'gamblersDice' }), [1, 2, 3, 10]);
   assert.deepEqual(faces({ mode: 'gamblersDice', carves: 1 }), [1, 2, 3, 10, 11]);
   assert.deepEqual(faces({ mode: 'nineSided' }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.deepEqual(faces({ mode: 'heavyDice' }), [2, 3, 4, 5]); // Heavy Dice: never a 1, never above 5
+  assert.deepEqual(faces({ mode: 'heavyDice' }), [2, 3, 4, 5]); // Heavy Die: never a 1, never above 5
   assert.deepEqual(faces({ mode: 'heavyDice', carves: 1 }), [2, 3, 4, 5, 6]);
   assert.equal(L.dieFaces({ mode: 'randomDice' }), null); // any number 1-100
   // a one-round die is exactly its faces: nothing added, even for Royal
   assert.deepEqual(faces({ mode: 'd6', oneRollDie: 'threeSided', royal: true, carves: 3 }), [1, 2, 3]);
-  assert.deepEqual(faces({ mode: 'randomDice', oneRollDie: 'threeSided' }), [1, 2, 3]); // a one-round die beats Random Dice
+  assert.deepEqual(faces({ mode: 'randomDice', oneRollDie: 'threeSided' }), [1, 2, 3]); // a one-round die beats Random Die
   assert.deepEqual(faces({ mode: 'd6', oneRollDie: 'zeroDie' }), [0]);
 });
 
@@ -181,14 +196,14 @@ test('rollDie: a normal die lands only on its faces, each about equally', () => 
 
 test('rollDie: special dice and heroes', () => {
   assert.equal(L.rollDie([4], { mode: 'd6' }, () => 0.5), 4); // one face
-  assert.equal(L.rollDie(null, { mode: 'randomDice' }, () => 0), 1); // Random Dice: 1-100
+  assert.equal(L.rollDie(null, { mode: 'randomDice' }, () => 0), 1); // Random Die: 1-100
   assert.equal(L.rollDie(null, { mode: 'randomDice' }, () => 0.999), 100);
-  // Gambler's Dice: 1, 2, 3 weigh 3 each, 10 weighs 1 (total 10)
+  // Gambler's Die: 1, 2, 3 weigh 3 each, 10 weighs 1 (total 10)
   const g = { mode: 'gamblersDice' }, gf = [1, 2, 3, 10];
   assert.equal(L.rollDie(gf, g, () => 0.05), 1);
   assert.equal(L.rollDie(gf, g, () => 0.65), 3);
   assert.equal(L.rollDie(gf, g, () => 0.95), 10);
-  // 0-9 Dice: the zero chance first, then the other faces
+  // 0-9 Die: the zero chance first, then the other faces
   const n = { mode: 'nineSided', zeroChance: 0.25 }, nf = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   assert.equal(L.rollDie(nf, n, seq(0.1)), 0);
   assert.equal(L.rollDie(nf, n, seq(0.9, 0)), 1);
@@ -410,13 +425,13 @@ test('Chopsticks: spaces 51-74 give a common card, 76-99 a rare card', () => {
   assert.match(html, /Spaces 51-74 also give \*a common card\*, 76-99 \*a rare card\*/);
 });
 
-test('shorter rounds: Random Dice cuts 35%, Speed Demon 5%, both multiply', () => {
+test('shorter rounds: Random Die cuts 35%, Speed Demon 5%, both multiply', () => {
   const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' is not ' + b);
   close(L.roundCutFraction(false, false), 1);
   close(L.roundCutFraction(false, true), 0.65);
   close(L.roundCutFraction(true, false), 0.95);
   close(L.roundCutFraction(true, true), 0.95 * 0.65);
-  // a 111 s round with Random Dice ends at about 72 s
+  // a 111 s round with Random Die ends at about 72 s
   close(111 * L.roundCutFraction(false, true), 72.15);
   // the card text says the same
   assert.match(html, /\*Rounds are 35% shorter\.\*/);
@@ -464,11 +479,11 @@ test('stacking cards: copies count, and losing one takes only one copy', () => {
 
 test('Golden Ticket and Magpie: rare, one ticket at a time, and the card text matches the rules', () => {
   // rare by default (weights 3-4 are rare) when no weight is saved yet
-  assert.match(html, /const CARD_BASE_WEIGHT = \{ goldenTicket: 3, magpie: 4 \}/);
+  assert.match(html, /const CARD_BASE_WEIGHT = \{ goldenTicket: 3, magpie: 4, comfyPillow: 4, scramble: 3 \}/); // Comfy Pillow (4) and Scramble (3) rare too
   // a ticket is never offered while you hold one (it can't buy another)
   assert.match(html, /if \(k === 'goldenTicket' && onceCount\('goldenTicket'\) > 0\) return false;/);
   // checkpoint picks only, until the last one is behind you
-  assert.match(html, /const ticket = picks\.length >= 2 && goldenTicketFor\(!chestDraft\);/);
+  assert.match(html, /const ticket = !fairy && picks\.length >= 2 && goldenTicketFor\(!chestDraft\);/);
   assert.match(html, /desc: 'At your next checkpoint card pick, \*keep 2 cards\*\. After the last checkpoint pick, it works on the next card pick instead\.'/);
   // Magpie: 25% per invasion, on both kinds of invasion
   assert.match(html, /if \(!hasPersist\('magpie'\) \|\| Math\.random\(\) >= 0\.25\) return;/);
