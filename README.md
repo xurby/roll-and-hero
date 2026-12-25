@@ -4,7 +4,7 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 
 **[Download the latest release (Windows, Linux and browser)](https://github.com/xurby/roll-and-hero/releases/latest)**
 
-![Roll & Hero in its 8-bit style: the board, the Sources & Display menu and Game settings, with the night landscape behind them](docs/screenshot.png)
+![Roll & Hero in its 8-bit style: the board between the Settings menu and Game settings with its quick settings, with the snowy night landscape behind them](docs/screenshot.png)
 
 ## Features
 
@@ -94,7 +94,7 @@ A game preset holds the rules: modifiers, invasions, cards, map objects, checkpo
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.10.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.10.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.10.1](https://github.com/xurby/roll-and-hero/releases/tag/v1.10.1):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
@@ -104,8 +104,7 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 
 Videos you can play with the game.
 
-> [!TIP]
-> **CG and 3D rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) (Pixeldrain)
+**CG and 3D rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) (Pixeldrain)
 
 **Rounds only:**
 
@@ -124,6 +123,9 @@ For the newest version, download the app [above](#download) and play these round
 ## Getting started
 
 1. Open the **cog** menu and add your video folders under **Videos**. The desktop app remembers them.
+
+   <img src="docs/adding-folder.gif" width="300" alt="Adding a folder of videos under Videos in the cog menu, then choosing how its videos are sorted">
+
 2. Choose how the game plays in **Game settings**, or load one of its presets.
 3. Press **Roll dice** (or `R`).
 
