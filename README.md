@@ -23,6 +23,8 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Records:** your best runs are kept.
 
 ### The Board
+![The 8-bit board at space 23 with ladders, chests, wells and towers on it, and four cards in the hand below: Chopsticks, Monkey's Paw, Lucky Clover and Speed Demon](docs/board-cards.png)
+
 - **Ladders:** climb 1 or 2 rows. You watch every video on the way.
 - **Chests:** open one for a random card or an invasion.
 - **Merchants:** pick 1 of 2 cards and watch one extra video to get it.
