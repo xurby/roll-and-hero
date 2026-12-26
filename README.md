@@ -106,7 +106,7 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 
 Videos you can play with the game.
 
-**CG and 3D rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) (Pixeldrain)
+**CG, 3D and Bliss rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) · [Bliss rounds](https://pixeldrain.com/l/zVZa9p6i) (Pixeldrain)
 
 **Rounds only:**
 
