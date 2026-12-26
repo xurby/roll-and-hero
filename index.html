@@ -230,7 +230,15 @@
   .celebrate .cel-rays { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; opacity: 0.55;
     background: repeating-conic-gradient(rgba(255, 228, 120, 0.85) 0 10deg, transparent 10deg 30deg);
     -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: celSpin 6s linear infinite; }
-  html.pixel .celebrate .cel-rays { -webkit-mask: radial-gradient(circle, #000 45%, transparent 46%); mask: radial-gradient(circle, #000 45%, transparent 46%); opacity: 0.4; }
+  html.pixel .celebrate .cel-rays { background: none; -webkit-mask: none; mask: none; animation: none; border-radius: 0; opacity: 0.6; }
+  .celebrate .cel-rays canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* the hero or hat's name under it, coming in with the colors */
+  .celebrate .cel-name { position: absolute; left: 0; top: 62px; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.3s ease;
+    font: 700 18px/1.2 'IBM Plex Sans', sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 2px 4px rgba(0,0,0,0.9), 0 0 10px rgba(255, 200, 80, 0.6); }
+  .celebrate.named .cel-name { opacity: 1; }
+  html.pixel .celebrate .cel-name[class] { font: 400 14px/1 'Press Start 2P', monospace !important; letter-spacing: 0 !important; }
+  html.pixel .celebrate .cel-name { font: 400 14px/1 'Press Start 2P', monospace; letter-spacing: 0; transition: none;
+    text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 4px 0 rgba(0,0,0,0.5); }
   @keyframes celSpin { to { transform: rotate(360deg); } }
   .celebrate .cel-icon { position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; display: flex; align-items: flex-end; justify-content: center; }
   #knightSvg, .boot-knight, .celebrate .cel-icon svg { overflow: visible; } /* a hat can stick out a pixel above the picture */
@@ -430,6 +438,18 @@
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--wb) 55%, #fff), inset 0 0 0 4px var(--wb), inset 0 0 0 6px color-mix(in srgb, var(--wb) 55%, #000), 4px 4px 0 rgba(0,0,0,0.45) !important; }
   html.pixel #rollBtn.at-well .rb-main { font-family: 'RH Numbers', 'Jacquard 12', 'Press Start 2P', monospace !important; font-size: 28px !important; line-height: 30px !important; } /* the button's own big letters, a bit smaller to fit the row */
   html.pixel #rollBtn.at-well .rb-sub { font-family: 'Tiny5', 'IBM Plex Mono', monospace !important; font-size: 16px !important; line-height: 1 !important; letter-spacing: 0 !important; margin-top: 2px; }
+  #rollBtn.at-well .rb-main { display: inline-block; transform-origin: 0 50%; }
+  /* the rest changing (restDeltaAnim): "+5s" in the color of what adds it, "-3s" in red with what it's for above it */
+  #rollBtn .rb-num { display: inline-block; }
+  .rest-delta { position: fixed; z-index: 2147482000; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; opacity: 0; transform: translate(-50%, -100%); }
+  .rest-delta .rd-n { font: 700 calc(26px * var(--ts, 1))/1 'IBM Plex Sans', sans-serif; color: color-mix(in srgb, var(--rd-c) 55%, #fff);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 12px color-mix(in srgb, var(--rd-c) 70%, transparent); }
+  .rest-delta .rd-cap { font: 700 calc(12px * var(--ts, 1))/1.2 'IBM Plex Sans', sans-serif; letter-spacing: 0.04em; color: #ffd6d6; padding: 3px 8px; border-radius: 6px;
+    background: rgba(40, 6, 6, 0.85); box-shadow: 0 0 0 1px rgba(255, 82, 82, 0.5); }
+  .rest-delta.minus .rd-n { color: #ff6b6b; text-shadow: 0 2px 0 rgba(0,0,0,0.65), 0 0 10px rgba(255, 60, 60, 0.6); }
+  html.pixel .rest-delta .rd-n { font: 400 calc(20px * var(--ts, 1))/1 'Press Start 2P', monospace !important; letter-spacing: 0 !important;
+    text-shadow: 3px 0 0 #000, -3px 0 0 #000, 0 3px 0 #000, 0 -3px 0 #000, 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000; }
+  html.pixel .rest-delta .rd-cap { font: 400 calc(16px * var(--ts, 1))/1 'Tiny5', monospace !important; letter-spacing: 0 !important; border-radius: 0; padding: 3px 6px 4px; box-shadow: 0 0 0 2px #000; }
   .well-rest { display: flex; justify-content: center; margin: 4px 0 14px; }
   .well-rest[hidden] { display: none; }
   .well-rest span { font-family: 'Fraunces', serif; font-size: 64px; font-weight: 700; line-height: 1; color: var(--well-color, #9fc5e8); }
@@ -1946,6 +1966,9 @@
   .powerup-bar.hand .hand-card.inactive .pu-card-art, .powerup-bar.hand .hand-card.used .pu-card-art { opacity: 0.45; }
   /* a card that can't be used from your space right now (Magnet with nothing in range, Wings on the top row...): grey, still readable */
   html .powerup-bar.hand .hand-card.pu-card.blocked { filter: grayscale(1) brightness(0.8) !important; }
+  /* a card coming into the hand (or doing its thing) shows its own colors, nothing over it */
+  html .powerup-bar.hand .hand-card.pu-card.blocked.card-act, html .powerup-bar.hand.key-pick .hand-card.pu-card.blocked.card-act { filter: none !important; }
+  .powerup-bar.hand .hand-card.card-act > .wait-stripes, .powerup-bar.hand .hand-card.card-act > .blocked-why { visibility: hidden; }
   html .powerup-bar.hand.key-pick .hand-card.pu-card.blocked:not(.picked) { filter: grayscale(1) brightness(0.5) !important; }
   /* pointed at (or picked with its key): some of its color comes back */
   html .powerup-bar.hand .hand-card.pu-card.blocked:hover, html .powerup-bar.hand.key-pick .hand-card.pu-card.blocked.picked { filter: grayscale(0.45) brightness(0.95) !important; }
@@ -2078,8 +2101,19 @@
     background: rgba(8, 8, 8, 0.82);
     overflow: auto;
     container-type: size;
-    --chop-board: min(94cqw, 520px, calc(100cqh - 176px));
+    --chop-board: min(calc(94cqw - 170px), 520px, calc(100cqh - 170px));
   }
+  /* narrow player: the key goes under the board, in a row */
+  @container (max-width: 640px) {
+    .chop-picker { --chop-board: min(94cqw, 520px, calc(100cqh - 210px)); }
+    .chop-main { flex-direction: column; align-items: center; }
+    .chop-key { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 0; }
+    .chop-key .ck, .chop-key .ck.none { flex: 0 0 auto; }
+  }
+  .chop-panel { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .chop-head { display: flex; align-items: center; gap: 14px; width: var(--chop-board); }
+  .chop-head .chop-title { flex: 1; text-align: left; }
+  .chop-main { display: flex; gap: 16px; align-items: stretch; }
   .chop-picker[hidden] { display: none; }
   .chop-title {
     margin: 0;
@@ -2090,13 +2124,6 @@
     color: var(--ivory);
     text-align: center;
     text-shadow: 0 2px 0 rgba(0,0,0,0.5);
-  }
-  .chop-sub {
-    margin: -4px 0 0;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: clamp(11px, 1.9cqh, 13px);
-    color: rgba(241,233,216,0.7);
-    text-align: center;
   }
   .chop-board {
     width: var(--chop-board);
@@ -2120,42 +2147,60 @@
     cursor: pointer;
     font-weight: inherit;
   }
-  .chop-cell.tile:hover:not(:disabled), .chop-cell.tile:focus-visible {
-    outline: 2px solid var(--gold-bright); outline-offset: -2px;
-    transform: scale(1.12); z-index: 3; filter: brightness(1.25);
-  }
   .chop-cell.tile:disabled { opacity: 0.32; cursor: not-allowed; }
-  .chop-cell.tile.is-playing { box-shadow: inset 0 0 0 2px var(--ivory); }
-  .chop-cell.tile.is-playing::after {        /* a small play mark on the space whose video is on screen */
-    content: ''; position: absolute; right: 7%; bottom: 7%;
-    border-style: solid; border-width: 0.32em 0 0.32em 0.5em; border-color: transparent transparent transparent var(--ivory);
-    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.6));
+  /* what a space gives, at a glance: solid blue for a rare card (76-99), solid white for a common card (51-74),
+     the rest of the board dimmed (no card) */
+  .chop-cell.tile.chop-none { filter: saturate(0.55) brightness(0.62); }
+  .chop-cell.tile.chop-rare { background: #2f8fff; color: #fff; font-weight: 700; box-shadow: inset 0 0 0 2px #7cb8ff; }
+  .chop-cell.tile.chop-common { background: #e9edf2; color: #1b1f27; font-weight: 700; box-shadow: inset 0 0 0 2px #fff; }
+  .chop-cell.tile.chop-rare::before, .chop-cell.tile.chop-common::before { /* a little card in the corner */
+    content: ''; position: absolute; top: 7%; right: 7%; width: 0.5em; height: 0.68em; border-radius: 2px; background: currentColor; opacity: 0.5;
   }
-  /* the bonus spaces: a white gem for a common card (51-74), a blue one for a rare card (76 and up) */
-  .chop-cell.tile.chop-common { --gem: #ffffff; outline: 2px solid rgba(255,255,255,0.85); outline-offset: -2px; }
-  .chop-cell.tile.chop-rare   { --gem: #2f8fff; outline: 3px solid #2f8fff; outline-offset: -3px; }
-  .chop-cell.tile.chop-common::before, .chop-cell.tile.chop-rare::before {
-    content: ''; position: absolute; left: 10%; top: 10%; width: 0.6em; height: 0.6em; transform: rotate(45deg);
-    background: var(--gem); box-shadow: 0 0 0 1px rgba(0,0,0,0.75);
+  .chop-cell.tile.is-playing { outline: 2px dashed #ff8a65; outline-offset: 2px; } /* the video on screen now */
+  .chop-cell.tile:hover:not(:disabled), .chop-cell.tile:focus-visible {
+    transform: scale(1.18); z-index: 3; filter: none; outline: 3px solid #fff; outline-offset: 0;
   }
-  .chop-cell.tile.chop-common:disabled::before, .chop-cell.tile.chop-rare:disabled::before { display: none; }
-  .chop-cell.tile.chop-common:disabled, .chop-cell.tile.chop-rare:disabled { outline: none; }
-  .chop-legend {
-    margin: -2px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px;
-    font-family: 'IBM Plex Sans', sans-serif; font-size: clamp(11px, 1.9cqh, 13px); color: rgba(241,233,216,0.85);
-  }
-  .chop-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .chop-legend b { color: var(--gem); font-weight: 700; }
-  .chop-legend i { display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gem); box-shadow: 0 0 0 1px rgba(0,0,0,0.7); }
-  .chop-legend .common { --gem: #ffffff; }
-  .chop-legend .rare { --gem: #5aa8ff; }
-  .chop-bar { width: var(--chop-board); margin: 2px 0 0; flex-shrink: 0; --pop-accent: #ff8a65; }
-  html.pixel .chop-legend { font-family: 'Tiny5', monospace; font-size: calc(14px * var(--ts, 1)); }
-  html.pixel .chop-legend i { transform: none; }
-  html.pixel .chop-cell.tile.chop-common::before, html.pixel .chop-cell.tile.chop-rare::before { transform: none; }
+  .chop-cell.tile.chop-rare:hover, .chop-cell.tile.chop-rare:focus-visible { box-shadow: inset 0 0 0 2px #7cb8ff, 0 0 18px rgba(47,143,255,0.95); }
+  /* the key: a card for each */
+  .chop-key { display: flex; flex-direction: column; padding: calc(var(--chop-board) * 0.035) 0; box-sizing: border-box; white-space: nowrap; }
+  .chop-key .ck { flex: 2.5 1 0; } .chop-key .ck.none { flex: 5 1 0; } /* each next to its rows: 76-99, 51-74, 1-49 */
+  .ck { display: inline-flex; align-items: center; gap: 10px; font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: clamp(12px, 2.2cqh, 15px); }
+  .ck.rare { color: #7cb8ff; } .ck.common { color: #fff; } .ck.none { color: rgba(241,233,216,0.6); font-weight: 600; }
+  .ck-card { position: relative; display: inline-block; flex: 0 0 auto; width: 1.9em; height: 2.6em; border-radius: 5px; }
+  .ck-card::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0.6em; height: 0.6em; transform: translate(-50%, -50%) rotate(45deg); background: rgba(0,0,0,0.25); }
+  .rare > .ck-card { background: #2f8fff; box-shadow: 0 0 0 2px #7cb8ff, 0 0 12px rgba(47,143,255,0.6); }
+  .common > .ck-card { background: #e9edf2; box-shadow: 0 0 0 2px #fff; }
+  .none > .ck-card { background: transparent; box-shadow: inset 0 0 0 2px rgba(241,233,216,0.35); }
+  .none > .ck-card::after { width: 1.7em; height: 2px; transform: translate(-50%, -50%) rotate(-55deg); background: rgba(241,233,216,0.35); }
+  /* under the board: what the space you point at gives */
+  .chop-pick { margin: 0; min-height: 2.6em; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; box-sizing: border-box;
+    border-radius: 8px; background: rgba(0,0,0,0.35); box-shadow: inset 0 0 0 1px rgba(241,233,216,0.14);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: clamp(12px, 2.2cqh, 15px); color: var(--ivory); }
+  .chop-pick:not(.on) { visibility: hidden; }
+  .chop-pick .cp-num { font-family: 'IBM Plex Mono', monospace; font-size: 1.25em; }
+  .chop-pick .cp-arrow, .chop-pick .cp-note { color: rgba(241,233,216,0.5); }
+  .chop-pick .ck-card { width: 1.5em; height: 2.05em; }
+  .chop-pick.rare .cp-what { color: #7cb8ff; } .chop-pick.none .cp-what { color: rgba(241,233,216,0.6); }
+  .chop-head .chop-bar { flex: 0 0 38%; width: auto; margin: 0; }
+  .chop-bar { --pop-accent: #ff8a65; }
+  /* 8-bit: square tiles and cards, hard black outlines, the pixel fonts */
   html.pixel .chop-title { font-family: 'Press Start 2P', monospace; font-size: calc(16px * var(--ts, 1)); line-height: 1.4; }
   html.pixel .chop-board { border-radius: 0; box-shadow: 0 -4px 0 0 #000, 0 4px 0 0 #000, -4px 0 0 0 #000, 4px 0 0 0 #000, inset 0 0 0 2px rgba(255,255,255,0.08), 8px 8px 0 4px rgba(0,0,0,0.35); }
   html.pixel .chop-cell.tile { font-size: clamp(8px, calc(var(--chop-board) * 0.026), 16px) !important; }
+  html.pixel .chop-cell.tile.chop-rare { box-shadow: inset 2px 2px 0 rgba(255,255,255,0.35), inset -2px -2px 0 rgba(0,0,0,0.35), 0 0 0 2px #000 !important; }
+  html.pixel .chop-cell.tile.chop-common { box-shadow: inset -2px -2px 0 rgba(0,0,0,0.25), 0 0 0 2px #000 !important; }
+  html.pixel .chop-cell.tile.chop-rare::before, html.pixel .chop-cell.tile.chop-common::before { border-radius: 0; }
+  html.pixel .chop-cell.tile.is-playing { outline-style: solid; }
+  html.pixel .chop-cell.tile:hover:not(:disabled), html.pixel .chop-cell.tile:focus-visible { transform: scale(1.18) !important; outline: 4px solid #fff; box-shadow: 0 0 0 4px #000 !important; }
+  html.pixel .ck, html.pixel .chop-pick { font-family: 'Tiny5', monospace; font-weight: 400; font-size: calc(15px * var(--ts, 1)); }
+  html.pixel .chop-pick .cp-num { font-family: 'Press Start 2P', monospace; font-size: 0.85em; }
+  html.pixel .ck-card, html.pixel .chop-pick { border-radius: 0; }
+  html.pixel .ck-card::after { transform: translate(-50%, -50%); }
+  html.pixel .none > .ck-card::after { transform: translate(-50%, -50%) rotate(-55deg); }
+  html.pixel .rare > .ck-card { box-shadow: 0 0 0 2px #000, inset 2px 2px 0 rgba(255,255,255,0.35); }
+  html.pixel .common > .ck-card { box-shadow: 0 0 0 2px #000; }
+  html.pixel .none > .ck-card { box-shadow: inset 0 0 0 2px rgba(241,233,216,0.35); }
+  html.pixel .chop-pick { box-shadow: 0 0 0 2px #000; }
   .chop-cancel {
     font-family: 'IBM Plex Sans', sans-serif;
     font-weight: 600;
@@ -7473,11 +7518,21 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
         <span class="video-break-num" id="videoBreakNum">10</span>
       </div>
       <div class="chop-picker" id="chopPicker" hidden>
-        <p class="chop-title">Pick a video</p>
-        <p class="chop-sub">Chopsticks: pick a space to watch its video instead. Watch it to the end for a bonus card:</p>
-        <p class="chop-legend"><span class="common"><i></i>Spaces 51 to 74: <b>a common card</b></span><span class="rare"><i></i>Spaces 76 to 99: <b>a rare card</b></span></p>
-        <div class="chop-board" id="chopBoard"><div class="chop-grid" id="chopGrid"></div></div>
-        <div class="time-bar chop-bar" id="chopBar" hidden><div class="time-bar-fill"></div><span class="time-bar-num"></span></div>
+        <div class="chop-panel">
+          <div class="chop-head">
+            <p class="chop-title">Swap the video</p>
+            <div class="time-bar chop-bar" id="chopBar" hidden><div class="time-bar-fill"></div><span class="time-bar-num"></span></div>
+          </div>
+          <div class="chop-main">
+            <div class="chop-board" id="chopBoard"><div class="chop-grid" id="chopGrid"></div></div>
+            <div class="chop-key">
+              <span class="ck rare"><i class="ck-card"></i>Rare card</span>
+              <span class="ck common"><i class="ck-card"></i>Common card</span>
+              <span class="ck none"><i class="ck-card"></i>No card</span>
+            </div>
+          </div>
+          <p class="chop-pick" id="chopPick" aria-live="polite"></p>
+        </div>
         <button class="chop-cancel" id="chopCancelBtn">Cancel</button>
       </div>
       <div class="video-fallback" id="videoFallback">
@@ -10593,6 +10648,12 @@ var RHLogic = (function () {
     if (!charEnabled) return;
     if (cp && showCharacter('checkpoint', cp)) { turnHadEvent = true; return; } // a checkpoint line wins over a good-roll line
     if (roll && showCharacter('roll')) turnHadEvent = true;
+  }
+  // a checkpoint line due now, before the round's other videos (still one character a turn: it takes the good-roll line's place)
+  function showPendingCheckpointLine() {
+    const cp = charCpPending;
+    charCpPending = 0; charPending = false;
+    if (charEnabled && cp && showCharacter('checkpoint', cp)) turnHadEvent = true;
   }
   function resetGoodRolls() { goodRollCount = 0; charPending = false; charCpPending = 0; lastSpokenCheckpoint = 0; }
   // Where on the map a character can talk: the parts of the board (1 Meadow, 2 Forest, 3 Rock, 4 Peak) it's on for.
@@ -14456,15 +14517,9 @@ var RHLogic = (function () {
     if (devMode || !HERO_HATS[k] || hatUnlocks.has(k)) return; // dev mode doesn't count
     hatUnlocks.add(k);
     saveSetting('hat-unlocks', JSON.stringify(Array.from(hatUnlocks)));
-    if (k === 'santa') { // put on right away
-      wearHat('santa', true);
-      showPuToast('New hat unlocked: Santa! Your hero is wearing it (change hats in Game settings \u2192 Hero)');
-    } else {
-      refreshHatPicker();
-      showPuToast('New hat unlocked: ' + HERO_HATS[k].name + '! Put it on with the hat button in Game settings \u2192 Hero');
-    }
-    playCardSound(true);
-    celebrate('hat', k);
+    if (k === 'santa') wearHat('santa', true); // put on right away
+    else refreshHatPicker();
+    announceUnlock('hat', k);
   }
   function wearHat(k, save) {
     heroHat = HERO_HATS[k] ? k : null;
@@ -14510,9 +14565,30 @@ var RHLogic = (function () {
     saveSetting('hero-unlocks', JSON.stringify(Array.from(heroUnlocks)));
     if (HIDDEN_HEROES.has(k)) return; // still earned, just not shown
     refreshHeroPicker();
-    showPuToast('New hero unlocked: ' + KNIGHT_VARIANTS[k].name + '! Pick it in Game settings → Hero');
+    announceUnlock('hero', k);
+  }
+  // A new hero or hat is saved the moment it's earned, but during a turn its news waits until the round's videos
+  // are over (a video opening right after you land would cut it off): its message, sound and celebration then
+  let unlockHold = false;
+  const heldUnlocks = [];
+  function announceUnlock(kind, key) {
+    if (unlockHold) { if (!heldUnlocks.some(u => u.kind === kind && u.key === key)) heldUnlocks.push({ kind, key }); return; }
+    showUnlock(kind, key);
+  }
+  function releaseUnlocks() {
+    unlockHold = false;
+    heldUnlocks.splice(0).forEach(u => showUnlock(u.kind, u.key));
+  }
+  function showUnlock(kind, key) {
+    if (bgFxReduce()) { unlockNews(kind, key); return; } // no celebration: just the message and sound
+    celebrate(kind, key); // it gives the message and sound when it comes up (one after another if there are several)
+  }
+  function unlockNews(kind, key) {
+    if (kind === 'hat') {
+      showPuToast(key === 'santa' ? 'New hat unlocked: Santa! Your hero is wearing it (change hats in Game settings \u2192 Hero)'
+        : 'New hat unlocked: ' + HERO_HATS[key].name + '! Put it on with the hat button in Game settings \u2192 Hero');
+    } else showPuToast('New hero unlocked: ' + KNIGHT_VARIANTS[key].name + '! Pick it in Game settings → Hero');
     playCardSound(true);
-    celebrate('hero', k);
   }
   // a secret hero (the Demon) isn't shown at all until it's unlocked, and its unlock isn't told
   const heroUnlockHint = v => (v.secret ? "it's a secret" : v.unlock);
@@ -18878,6 +18954,7 @@ var RHLogic = (function () {
   }
 
   function endTurn() {
+    releaseUnlocks();
     exitFullscreenIfActive();
     videoPanel.classList.remove('open');
     showEverything();
@@ -18905,13 +18982,32 @@ var RHLogic = (function () {
     bossRestBonus = 0;
     const remaining = base + extra + bossRest;
     if (extra > 0 || cut > 0) showPuToast([cut > 0 ? restCutText(cut) : '', extra > 0 ? '+' + extra + 's of break (' + extraNames + ')' : ''].filter(Boolean).join(' \u00b7 '));
-    if (remaining <= 0) {
-      finishCooldown();
-      return;
-    }
-    rollWaitInvasion(remaining);
-    runCooldown(remaining);
-    if (!fromPopup) maybeShowWaitTip(remaining);
+    const go = () => {
+      if (remaining <= 0) {
+        finishCooldown();
+        return;
+      }
+      rollWaitInvasion(remaining);
+      runCooldown(remaining);
+      if (!fromPopup) maybeShowWaitTip(remaining);
+    };
+    // the button shows the rest changing: your rest, a card pick's time coming off, then each extra going on
+    const deltas = restDeltas(cut, fromPopup ? [] : restExtraParts(), bossRest);
+    if (!deltas.length) { go(); return; }
+    const seq = ++restAnimSeq;
+    clearInterval(cooldownTimer);
+    cooldownTimer = null;
+    cooldownLeft = remaining;
+    waitingForRoll = true; // (cards for the wait can be played meanwhile; using one ends this, like the wait itself)
+    rollBtn.disabled = true;
+    rollBtn.innerHTML = '<span class="rb-num"></span>';
+    restDeltaAnim(() => rollBtn.querySelector('.rb-num'), base + cut, deltas,
+      n => { const e = rollBtn.querySelector('.rb-num'); if (e) e.textContent = 'Rest ' + n + 's'; },
+      () => { if (seq === restAnimSeq && waitingForRoll) go(); });
+  }
+  var restAnimSeq = 0; // a newer wait (or the wait stopped) cancels the end of a showing
+  function restDeltas(cut, parts, bossRest) {
+    return [cut > 0 && { n: -cut, color: '#ff5252', caption: 'Time spent: picking a card' }].concat(parts, bossRest > 0 && { n: bossRest, color: '#ff7043' }).filter(Boolean);
   }
   let cooldownLeft = 0; // seconds left of the rest between rolls
   function runCooldown(seconds) {
@@ -18937,10 +19033,11 @@ var RHLogic = (function () {
     }, 1000);
   }
   // pause the wait (Monkey's Paw pop-up open) and pick it back up where it was
-  function pauseCooldown() { clearInterval(cooldownTimer); cooldownTimer = null; hideWaitTip(); musicBuildUp(0); }
+  function pauseCooldown() { restAnimSeq++; clearInterval(cooldownTimer); cooldownTimer = null; hideWaitTip(); musicBuildUp(0); }
   // end the wait early without rolling (Wings used during the wait: its flight is the next turn)
   function cancelWaitBetweenRolls() {
     if (!waitingForRoll) return;
+    restAnimSeq++;
     clearRestDark();
     hideWaitTip();
     musicBuildUp(0);
@@ -19057,6 +19154,8 @@ var RHLogic = (function () {
       saveRun();
     }
     if (passQueue) {
+      // the first checkpoint's line comes right after its video, not after the round on the space you landed on
+      if (passedCpJustPlayed != null && charCpPending === 1 && stepOf(passedCpJustPlayed) === 1) showPendingCheckpointLine();
       // a passed checkpoint's card draw comes right after its video, before the space you landed on
       if (passedCpJustPlayed != null && position !== 100 && !draftOpen && queueMilestoneDrafts()) {
         draftPassedCp = passedCpJustPlayed; passedCpJustPlayed = null;
@@ -19080,6 +19179,7 @@ var RHLogic = (function () {
   }
   function afterRoundVideos() {
     showPendingCharacter(); // the round's video is over: a character who was due shows up now
+    releaseUnlocks(); // and the heroes and hats earned on the way
     if (maybeOfferSideQuest()) return; // a side quest screen takes over; it calls completeTurn()
     completeTurn();
   }
@@ -19115,6 +19215,7 @@ var RHLogic = (function () {
   const WIN_CHOICE_DELAY = 1600; // ms: the confetti shows first
   let winChoiceTimer = null;
   function winRun() {
+    releaseUnlocks(); // the run's last video is over
     unlockHero('royal');
     unlockHat('crown');
     // finishing the game in a mode: its hero and its hat
@@ -21493,6 +21594,8 @@ var RHLogic = (function () {
 
   var turnCount = 0; // turns played this session: the Ludopath Demon and the Traveling Merchant skip the turn after they came
   function startQuestRound() {
+    releaseUnlocks(); // anything left from the last turn
+    unlockHold = true; // news of unlocks earned from here waits for the round's videos
     turnCount++;
     const start = questRoundStartOverride !== null ? questRoundStartOverride : position;
     questRoundStartOverride = null;
@@ -21872,14 +21975,19 @@ var RHLogic = (function () {
     if (!hasPersist('secondWind')) return 0;
     return 10 * (turnInvasions + Math.max(0, turnVideos - 1));
   }
-  function questExtraBreak() {
-    let e = secondWindBreak(); // Second Wind card
-    e += 5 * persistCount('comfyPillow'); // Comfy Pillow card: each copy adds 5
-    if (hasPersist('glitch')) e += 6;      // Glitch card
-    if (questHas('heartSoul') && questRun.heartSoul.mode === 'soul') e += 10;
-    if (questHas('silverBell')) e += 10 + (questRound.checkpoint ? 30 : 0);
-    return e;
+  // the extra rest after a round, one part for each thing that adds it (in its color, for the "+5s" that shows it)
+  function restExtraParts() {
+    const out = [], color = k => (POWERUPS[k] && POWERUPS[k].color) || (QUEST_ITEM_BY_KEY[k] && QUEST_ITEM_BY_KEY[k].color) || '#ffffff';
+    const sw = secondWindBreak(); // Second Wind card
+    if (sw > 0) out.push({ n: sw, color: color('secondWind') });
+    const pillows = persistCount('comfyPillow'); // Comfy Pillow card: each copy adds 5
+    if (pillows) out.push({ n: 5 * pillows, color: color('comfyPillow') });
+    if (hasPersist('glitch')) out.push({ n: 6, color: color('glitch') }); // Glitch card
+    if (questHas('heartSoul') && questRun.heartSoul.mode === 'soul') out.push({ n: 10, color: color('heartSoul') });
+    if (questHas('silverBell')) out.push({ n: 10 + (questRound.checkpoint ? 30 : 0), color: color('silverBell') });
+    return out;
   }
+  function questExtraBreak() { return restExtraParts().reduce((a, p) => a + p.n, 0); }
   function questExtraBreakNames() {
     const n = [];
     if (secondWindBreak() > 0) n.push('Second Wind');
@@ -22367,7 +22475,7 @@ var RHLogic = (function () {
     const tick = () => {
       const left = Math.max(0, end - performance.now());
       fill.style.width = (100 * (1 - left / tot)).toFixed(2) + '%';
-      num.textContent = (label || 'Rest time remaining: ') + (left / 1000).toFixed(1) + 's';
+      num.textContent = (label != null ? label : 'Rest time remaining: ') + (left / 1000).toFixed(1) + 's';
       if (left > 0) timeBarRaf.set(bar, requestAnimationFrame(tick));
       else timeBarRaf.delete(bar);
     };
@@ -22422,12 +22530,21 @@ var RHLogic = (function () {
   function armDecisionTimer(auto) {
     clearInterval(decisionTimer);
     decisionTimer = null;
+    decisionAnimSeq++;
     timeLabel = 'Rest time remaining: ';
     const el = document.getElementById('questTimer');
-    const wait = effectiveWait(isCheckpointSpace(position)) + questExtraBreak(); // Silver Bell, Soul...
-    if (decisionLeft === null) activateCards(restCardActs(), 450); // the cards adding to this rest
+    const parts = restExtraParts(); // Silver Bell, Soul...
+    const plain = effectiveWait(isCheckpointSpace(position));
+    const wait = plain + parts.reduce((a, p) => a + p.n, 0);
+    const first = decisionLeft === null;
+    if (first) activateCards(restCardActs(), 450); // the cards adding to this rest
     if (wait <= 0) { el.hidden = true; return; }
-    if (decisionLeft === null) { decisionLeft = takeDecideSpent(wait); decisionTotal = wait; if (takeDecideSpent.cut > 0) showPuToast(restCutText(takeDecideSpent.cut)); }
+    let deltas = [];
+    if (first) {
+      decisionLeft = takeDecideSpent(wait); decisionTotal = wait;
+      if (takeDecideSpent.cut > 0) showPuToast(restCutText(takeDecideSpent.cut));
+      deltas = restDeltas(takeDecideSpent.cut, parts, 0);
+    }
     if (auto && autoRollEnabled && decisionLeft < AUTO_ROLL_CARDS_MIN_WAIT) decisionLeft = AUTO_ROLL_CARDS_MIN_WAIT; // a moment to see what you got
     if (!decisionTotal) decisionTotal = Math.max(decisionLeft, 1);
     const leave = document.querySelector('#questActions .quest-btn-alt');
@@ -22439,25 +22556,38 @@ var RHLogic = (function () {
       if (decisionLeft > 0 && decisionTimer) return; // counting down: decisionFill writes it every frame
       el.innerHTML = decisionLeft > 0 ? restTimeText(decisionLeft * 1000) : 'Rest is over: you can roll as soon as you choose';
     };
-    el.hidden = false;
-    show();
-    if (decisionLeft <= 0) { if (autoRollEnabled && leave) { el.hidden = true; leaveAndRoll(leave); } return; }
-    if (bar) startTimeBar(questBarEl, decisionLeft, decisionTotal);
-    decisionDeadline = performance.now() + decisionLeft * 1000;
-    decisionTimer = setInterval(() => {
-      decisionLeft--;
+    const count = () => {
+      el.hidden = false;
       show();
-      if (questLayer.classList.contains('open')) countdownTick(decisionLeft);
-      if (decisionLeft > 0) return;
-      clearInterval(decisionTimer);
-      decisionTimer = null;
-      const btn = document.querySelector('#questActions .quest-btn-alt');
-      if (autoRollEnabled && auto && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + auto.label); rollWhenWaitEnds = true; auto.pick(); }
-      else if (autoRollEnabled && btn && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + btnLabel(btn)); leaveAndRoll(btn); }
-      // auto roll off (or no leave option): the pop-up waits for you; the next roll is ready as soon as you choose
-    }, 1000);
-    if (!bar) decisionFill(); // otherwise the bar shows it
+      if (decisionLeft <= 0) { if (autoRollEnabled && leave) { el.hidden = true; leaveAndRoll(leave); } return; }
+      if (bar) startTimeBar(questBarEl, decisionLeft, decisionTotal);
+      decisionDeadline = performance.now() + decisionLeft * 1000;
+      decisionTimer = setInterval(() => {
+        decisionLeft--;
+        show();
+        if (questLayer.classList.contains('open')) countdownTick(decisionLeft);
+        if (decisionLeft > 0) return;
+        clearInterval(decisionTimer);
+        decisionTimer = null;
+        const btn = document.querySelector('#questActions .quest-btn-alt');
+        if (autoRollEnabled && auto && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + auto.label); rollWhenWaitEnds = true; auto.pick(); }
+        else if (autoRollEnabled && btn && questLayer.classList.contains('open')) { el.hidden = true; showPuToast("Time's up: " + btnLabel(btn)); leaveAndRoll(btn); }
+        // auto roll off (or no leave option): the pop-up waits for you; the next roll is ready as soon as you choose
+      }, 1000);
+      if (!bar) decisionFill(); // otherwise the bar shows it
+    };
+    if (!deltas.length) { count(); return; }
+    // the rest changing, shown on the pop-up's timer first (a card pick's time coming off, each extra going on)
+    const seq = decisionAnimSeq;
+    decisionThen = !bar && autoRollEnabled && then ? THEN_ROLL : '';
+    const target = () => bar ? questBarEl.querySelector('.time-bar-num') : (el.querySelector('b') || el);
+    const setN = n => {
+      if (bar) { questBarEl.hidden = false; questBarEl.querySelector('.time-bar-fill').style.width = '0%'; questBarEl.querySelector('.time-bar-num').textContent = 'Rest time remaining: ' + n.toFixed(1) + 's'; }
+      else { el.hidden = false; el.innerHTML = restTimeText(n * 1000); }
+    };
+    restDeltaAnim(target, plain, deltas, setN, () => { if (seq === decisionAnimSeq && questLayer.classList.contains('open')) count(); });
   }
+  var decisionAnimSeq = 0; // a newer pop-up timer (or the pop-up closing) cancels the end of a showing
   // Auto roll: a countdown for a pop-up that comes while no wait is running (before the round's video,
   // or Monkey's Paw, which stops the wait). When it runs out, auto.pick runs. opts.seconds: how long
   // (default: the rest between rolls); opts.onTick(left) follows it; opts.noSpent: don't take it off the next wait.
@@ -22493,6 +22623,7 @@ var RHLogic = (function () {
     if (!bar) decisionFill();
   }
   function pauseDecisionTimer() {
+    decisionAnimSeq++;
     if (decideSince !== null) { decideSpent += (performance.now() - decideSince) / 1000; decideSince = null; }
     stopTimeBar(questBarEl);
     clearInterval(decisionTimer);
@@ -25322,7 +25453,7 @@ var RHLogic = (function () {
     document.getElementById('questTitle').textContent = 'Rest at the well?';
     document.getElementById('questThumbWrap').hidden = true;
     document.getElementById('questItem').hidden = true;
-    document.getElementById('questDesc').innerHTML = 'You can <span class="pop-gain">rest ' + WELL_REST_SECONDS + 's</span> here' + (knightVariant === 'mariner' ? ', and <span class="pop-gain">you can\'t fall</span> (Sea legs).' : hasPersist('glitch') ? ', and <span class="pop-gain">you can\'t fall</span> (Glitch).' : ', but be careful: <span class="pop-risk">you might fall</span>.');
+    document.getElementById('questDesc').innerHTML = 'Resting here <span class="pop-gain">adds ' + WELL_REST_SECONDS + 's to your rest</span>' + (knightVariant === 'mariner' ? ', and <span class="pop-gain">you can\'t fall</span> (Sea legs).' : hasPersist('glitch') ? ', and <span class="pop-gain">you can\'t fall</span> (Glitch).' : ', but be careful: <span class="pop-risk">you might fall</span>.');
     const actions = document.getElementById('questActions');
     actions.innerHTML = '';
     actions.append(
@@ -25338,9 +25469,13 @@ var RHLogic = (function () {
     questRun.rests = (questRun.rests || 0) + 1; saveQuestRun();
     if (questRun.rests > 3) unlockHero('ice');
     let left = WELL_REST_SECONDS;
-    const paint = () => { // the well's icon, "Resting 9s" and "At the well", all inside the button
+    // the button shows your whole rest: the well's seconds plus what is left of the rest between rolls,
+    // which carries straight on after the well (startCooldown uses decisionLeft)
+    const after = Math.max(0, decisionLeft || 0);
+    let shown = after; // the number in the button (it starts at your rest, then the well's seconds drop in)
+    const paint = () => { // the well's icon, "Rest 19s" and "At the well", all inside the button
       const main = rollBtn.querySelector('.rb-main');
-      if (main) { main.textContent = 'Resting ' + left + 's'; return; }
+      if (main) { main.textContent = 'Rest ' + shown + 's'; return; }
       const pixel = document.documentElement.classList.contains('pixel');
       const icon = markerIcon('well', 30, pixel, false);
       icon.setAttribute('class', 'rb-well');
@@ -25348,40 +25483,118 @@ var RHLogic = (function () {
       rollBtn.textContent = '';
       const txt = document.createElement('span');
       txt.className = 'rb-txt';
-      txt.innerHTML = '<span class="rb-main">Resting ' + left + 's</span><span class="rb-sub">At the well</span>';
+      txt.innerHTML = '<span class="rb-main">Rest ' + shown + 's</span><span class="rb-sub">At the well</span>';
       rollBtn.append(icon, txt);
     };
     rollBtn.classList.add('at-well');
     paint();
     clearInterval(wellTimer);
-    wellTimer = setInterval(() => {
-      left--;
+    wellTimer = -1; // resting (cards that ready your next roll can be played), the countdown starts after the "+10s"
+    const wellColor = getComputedStyle(document.documentElement).getPropertyValue('--well-color').trim() || '#9fc5e8';
+    restDeltaAnim(() => rollBtn.querySelector('.rb-main'), after, [{ n: WELL_REST_SECONDS, color: wellColor }], (n) => { shown = n; paint(); }, () => {
+      if (wellTimer !== -1) return; // (stopped meanwhile)
+      shown = left + after;
       paint();
-      if (left > 0) return;
+      startWellCountdown();
+    });
+    function startWellCountdown() {
       clearInterval(wellTimer);
-      wellTimer = null;
-      const [r, c] = rowCol(w.space);
-      let fall = r > 0 && Math.random() * 100 < wellFallChance;
-      let hooked = false, glitched = false, legs = false;
-      if (fall && knightVariant === 'mariner') { fall = false; legs = true; } // the Mariner's sea legs
-      if (fall && hasPersist('glitch')) { fall = false; glitched = true; activateCard('glitch', 300); } // Glitch card: never falls (the Grapple Hook stays unused)
-      if (fall && powerupsEnabled && useOnce('grappleHook')) { fall = false; hooked = true; }
-      if (hooked) {
-        knightGlide([position], 1500, 'hook', { keyframes: hookKeyframes, easing: 'linear', extra: hookRope });
-      } else if (fall) {
-        const from = position;
-        position = squareAt(r - 1, c);
-        knightGlide([from, position], 1300, 'fall', { keyframes: fallKeyframes, easing: 'linear' });
-        posValueEl.textContent = String(position);
-        updateBoardHighlight();
-        saveCheckpointProgress();
-        saveExactProgress();
-        playFallSound();
+      wellTimer = setInterval(() => {
+        left--;
+        shown = left + after;
+        paint();
+        if (left > 0) return;
+        clearInterval(wellTimer);
+        wellTimer = null;
+        const [r, c] = rowCol(w.space);
+        let fall = r > 0 && Math.random() * 100 < wellFallChance;
+        let hooked = false, glitched = false, legs = false;
+        if (fall && knightVariant === 'mariner') { fall = false; legs = true; } // the Mariner's sea legs
+        if (fall && hasPersist('glitch')) { fall = false; glitched = true; activateCard('glitch', 300); } // Glitch card: never falls (the Grapple Hook stays unused)
+        if (fall && powerupsEnabled && useOnce('grappleHook')) { fall = false; hooked = true; }
+        if (hooked) {
+          knightGlide([position], 1500, 'hook', { keyframes: hookKeyframes, easing: 'linear', extra: hookRope });
+        } else if (fall) {
+          const from = position;
+          position = squareAt(r - 1, c);
+          knightGlide([from, position], 1300, 'fall', { keyframes: fallKeyframes, easing: 'linear' });
+          posValueEl.textContent = String(position);
+          updateBoardHighlight();
+          saveCheckpointProgress();
+          saveExactProgress();
+          playFallSound();
+        }
+        hideWellPanel();
+        showPuToast(fall ? 'You fell down the well to space ' + position : legs ? 'Sea legs: you keep your footing' : glitched ? "Glitch: you can't fall down wells" : hooked ? 'Grapple Hook: saved you from falling' : 'Well rested');
+        completeTurn();
+      }, 1000);
+    }
+  }
+  // ---- The rest changing, shown on its number: "+10s" pops up above it and drops in, and the number counts up;
+  // "-3s" (with what it's for above it) rises out of it as the number counts down. One after another.
+  // parts: [{ n, color, caption }]; from: the number shown first; set(n) shows a number; target() is the
+  // element it's in (asked again for each part: it may be drawn again); done() at the end. ----
+  function restDeltaAnim(target, from, parts, set, done) {
+    parts = parts.filter(p => p && p.n);
+    let cur = from;
+    set(cur);
+    if (!parts.length) { done(); return; }
+    if (bgFxReduce()) { set(from + parts.reduce((a, p) => a + p.n, 0)); setTimeout(done, 300); return; }
+    const pixel = document.documentElement.classList.contains('pixel');
+    let i = 0;
+    const next = () => {
+      if (i >= parts.length) { setTimeout(done, 250); return; }
+      const p = parts[i++], el = target();
+      const r = el && el.getBoundingClientRect();
+      if (!r || !r.width) { cur += p.n; set(cur); next(); return; }
+      const minus = p.n < 0;
+      const f = document.createElement('div');
+      f.className = 'rest-delta' + (minus ? ' minus' : '');
+      f.setAttribute('aria-hidden', 'true');
+      f.style.setProperty('--rd-c', p.color || '#fff');
+      f.innerHTML = (p.caption ? '<span class="rd-cap"></span>' : '') + '<span class="rd-n"></span>';
+      if (p.caption) f.querySelector('.rd-cap').textContent = p.caption;
+      f.querySelector('.rd-n').textContent = (minus ? '\u2212' : '+') + Math.abs(p.n) + 's';
+      f.style.left = Math.round(r.left + r.width / 2) + 'px';
+      f.style.top = Math.round(r.top - 6) + 'px'; // its bottom just above the number
+      (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(f);
+      const down = Math.round(r.height / 2 + 6 + f.querySelector('.rd-n').offsetHeight / 2); // from there to the middle of the number
+      const at = y => 'translate(-50%, calc(-100% + ' + y + 'px))';
+      const count = (then) => { // the number counts to its new value, with a bump
+        const from0 = cur, to = cur + p.n, T = 380, t0 = performance.now();
+        cur = to;
+        const e = target();
+        if (e) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (minus ? 0.85 : 1.25) + ')', offset: 0.3 }, { transform: 'scale(1)' }], { duration: T + 120, easing: pixel ? 'steps(3, end)' : 'ease-out' });
+        const step = now => {
+          const u = Math.min(1, (now - t0) / T);
+          set(from0 + Math.round(p.n * u));
+          if (u < 1) requestAnimationFrame(step); else setTimeout(then, 140);
+        };
+        requestAnimationFrame(step);
+      };
+      if (!minus) { // pops up above the number, a moment to read it, then drops in
+        f.animate([{ transform: at(10) + ' scale(0.4)', opacity: 0 }, { transform: at(-6) + ' scale(1.15)', opacity: 1, offset: 0.7 }, { transform: at(0) + ' scale(1)', opacity: 1 }],
+          { duration: 280, easing: pixel ? 'steps(4, end)' : 'ease-out', fill: 'forwards' });
+        setTimeout(() => {
+          f.animate([{ transform: at(0) + ' scale(1)', opacity: 1 }, { transform: at(down) + ' scale(0.55)', opacity: 0.2 }],
+            { duration: 300, easing: pixel ? 'steps(3, end)' : 'cubic-bezier(0.5, 0, 0.9, 0.5)', fill: 'forwards' }).onfinish = () => {
+            f.remove();
+            playCardSound(false);
+            count(next);
+          };
+        }, 520);
+      } else { // comes out of the number and rises above it, red, with what it's for; the number counts down
+        f.animate([{ transform: at(down) + ' scale(0.55)', opacity: 0.2 }, { transform: at(-4) + ' scale(1.1)', opacity: 1, offset: 0.7 }, { transform: at(0) + ' scale(1)', opacity: 1 }],
+          { duration: 360, easing: pixel ? 'steps(4, end)' : 'ease-out', fill: 'forwards' });
+        count(() => {
+          setTimeout(() => { // a moment to read why, then it fades away upwards
+            f.animate([{ transform: at(0), opacity: 1 }, { transform: at(-18), opacity: 0 }], { duration: 300, easing: pixel ? 'steps(3, end)' : 'ease-in', fill: 'forwards' }).onfinish = () => f.remove();
+            setTimeout(next, 150);
+          }, 900);
+        });
       }
-      hideWellPanel();
-      showPuToast(fall ? 'You fell down the well to space ' + position : legs ? 'Sea legs: you keep your footing' : glitched ? "Glitch: you can't fall down wells" : hooked ? 'Grapple Hook: saved you from falling' : 'Well rested');
-      completeTurn();
-    }, 1000);
+    };
+    next();
   }
 
   function stopWellRest() {
@@ -26450,7 +26663,7 @@ var RHLogic = (function () {
   })();
 
   // ---- Default game presets that come with the app ----
-  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true,"boss":false},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true},"fountains":{"enabled":false,"count":2,"eachRun":true},"curses":{"enabled":false,"count":3,"eachRun":true},"creatures":{"fairy":false,"ghost":false,"demons":false}},"description":"Classic Fapland: do your side quests to get items, then play Fapland. No cards, checkpoints, invasions or speed changes. 10 seconds of rest."},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":12,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true,"boss":false},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":false},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":6,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"fountains":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true},"creatures":{"fairy":true,"ghost":true,"demons":true}},"description":"The standard game: 12 seconds of rest, checkpoints at 25, 50 and 75 that save your run, a small chance of invasions and speed changes, cards, map objects, the fairy, the ghost and the section demons."},"Boss":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":12,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true,"boss":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":false},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":6,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"fountains":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true},"creatures":{"fairy":true,"ghost":true,"demons":true}},"description":"Normal, plus a boss round before each checkpoint. Beat it for a longer rest."}};
+  const DEFAULT_GAME_PRESETS = {"FL Classic":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":false,"slowDown":false,"burst":false,"chance":100,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":10,"autoRollEnabled":true},"checkpoints":{"enabled":false,"playPassed":true,"boss":false},"powerups":{"enabled":false,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8}},"randomVideo":{"enabled":false,"chance":0,"max":1,"streak":false,"streakStep":5,"streakMax":30,"cpRaise":false,"cpStep":5,"goodRoll":5,"betweenRolls":true},"repeatCaptionMaster":{"enabled":false,"chance":100},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":false},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":false},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":false}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":true},"ladders":{"enabled":false,"count":1,"eachRun":true},"chests":{"enabled":false,"count":1,"cardChance":50,"bothChance":30,"eachRun":true},"merchant":{"enabled":false,"count":1,"eachRun":true},"wells":{"enabled":false,"count":1,"fall":30,"eachRun":true},"letters":{"enabled":false,"count":2,"eachRun":true},"altars":{"enabled":false,"count":1,"eachRun":true},"fountains":{"enabled":false,"count":2,"eachRun":true},"curses":{"enabled":false,"count":3,"eachRun":true},"creatures":{"fairy":false,"ghost":false,"demons":false}},"description":"Classic Fapland: do your side quests to get items, then play Fapland. No cards, checkpoints, invasions or speed changes. 10 seconds of rest."},"Normal":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":8,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true,"remix":false,"dimension":true,"cutChance":8},"settings":{"cooldownSeconds":12,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true,"boss":false},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":false},"repeatCaptionMaster":{"enabled":true,"chance":8},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":6,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"fountains":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true},"creatures":{"fairy":true,"ghost":true,"demons":true}},"description":"The standard game: 12 seconds of rest, checkpoints at 25, 50 and 75 that save your run, a small chance of invasions and speed changes, cards, map objects, the fairy, the ghost and the section demons."},"Boss":{"subtitle":{"enabled":false,"chance":28,"disabled":[]},"modifiers":{"speedUp":true,"slowDown":true,"burst":true,"chance":10,"speedUpRate":1.3,"slowDownRate":0.88,"burstRate":2,"burstCount":3,"burstDuration":5,"speedAlarm":true},"settings":{"cooldownSeconds":12,"autoRollEnabled":true},"checkpoints":{"enabled":true,"playPassed":true,"boss":true},"powerups":{"enabled":true,"disabledCards":[],"weights":{"extraLife":1,"wings":2,"doubleDice":3,"springBoots":3,"flySwatter":3,"carveOneOut":3,"portalGun":3,"gamblersDice":4,"chopsticks":4,"handSlipped":4,"preciseDice":5,"shield":5,"demodifier":5,"monkeysPaw":5,"monkeysFoot":5,"nineSided":5,"fastForward":6,"grappleHook":6,"randomDice":6,"randomChannel":7,"doubleOrNothing":7,"magicWatch":7,"threeSided":8,"secondWind":4}},"randomVideo":{"enabled":true,"chance":10,"max":2,"streak":true,"streakStep":5,"streakMax":30,"cpRaise":true,"cpStep":5,"goodRoll":5,"betweenRolls":false},"repeatCaptionMaster":{"enabled":true,"chance":10},"repeatCaptions":[{"id":"rcdef-grip","text":"Death Grip","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-breath","text":"Hold Breath","mode":"interval","interval":30,"count":3,"minDuration":10,"maxDuration":15,"introMode":"alarm","enabled":true},{"id":"rcdef-tip","text":"Just Tip","mode":"random","interval":10,"count":5,"minDuration":15,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-balls","text":"Massage Balls","mode":"random","interval":10,"count":6,"minDuration":20,"maxDuration":25,"introMode":"alarm","enabled":true},{"id":"rcdef-hands","text":"Both Hands","mode":"constant","interval":10,"count":3,"minDuration":30,"maxDuration":30,"introMode":"alarm","enabled":true}],"mapObjects":{"locked":false,"sidequests":{"enabled":true,"random":false,"passTrigger":false,"pickStart":false},"ladders":{"enabled":true,"count":5,"eachRun":true},"chests":{"enabled":true,"count":6,"cardChance":70,"bothChance":30,"eachRun":true},"merchant":{"enabled":true,"count":5,"eachRun":true},"wells":{"enabled":true,"count":5,"fall":30,"eachRun":true},"letters":{"enabled":true,"count":2,"eachRun":true},"altars":{"enabled":true,"count":2,"eachRun":true},"fountains":{"enabled":true,"count":2,"eachRun":true},"curses":{"enabled":true,"count":3,"eachRun":true},"creatures":{"fairy":true,"ghost":true,"demons":true}},"description":"Normal, plus a boss round before each checkpoint. Beat it for a longer rest."}};
   const DEFAULT_GAME_FAVORITES = ["FL Classic", "Normal", "Boss", null, null];
 
   // ---- Game presets + their 5 favorite slots (top of Game settings) ----
@@ -26918,6 +27131,18 @@ var RHLogic = (function () {
           } catch (e) { /* none loaded */ }
           saveSetting('game-presets-seeded', JSON.stringify({ v: 27 }));
         }
+        // v28: the built-in Normal has speed changes, captions and cuts at 8% each, and no Remix (the Dimensional switch stays); right away if Normal is in use
+        if (seeded && JSON.parse(seeded).v < 28) {
+          const N = gamePresets.Normal;
+          const fix = { modifiers: { chance: 8, remix: false, dimension: true, cutChance: 8 }, repeatCaptionMaster: { chance: 8 } };
+          if (N) { N.modifiers = Object.assign(N.modifiers || {}, fix.modifiers); N.repeatCaptionMaster = Object.assign(N.repeatCaptionMaster || {}, fix.repeatCaptionMaster); }
+          savePresets();
+          try {
+            const cur = await loadSetting('current-game-preset');
+            if (cur && JSON.parse(cur).name === 'Normal') applyPreset(fix);
+          } catch (e) { /* none loaded */ }
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 28 }));
+        }
         if (!seeded) {
           // nothing from Game settings saved yet: a brand new player
           const firstStart = !(await loadSetting('cooldown-seconds')) && !(await loadSetting('modifier-settings')) && !(await loadSetting('subtitle-settings'));
@@ -26925,7 +27150,7 @@ var RHLogic = (function () {
           DEFAULT_GAME_FAVORITES.forEach((n, i) => { if (n && !favs[i] && !favs.includes(n)) favs[i] = n; });
           savePresets();
           saveFavs();
-          saveSetting('game-presets-seeded', JSON.stringify({ v: 27 }));
+          saveSetting('game-presets-seeded', JSON.stringify({ v: 28 }));
           if (firstStart && gamePresets.Normal) { // start with the Normal game preset, as the menu starts with Default
             applyGamePreset(gamePresets.Normal);
             saveSetting('current-game-preset', JSON.stringify({ name: 'Normal' }));
@@ -28778,12 +29003,34 @@ var RHLogic = (function () {
     if (key === 'shield' && typeof questRun !== 'undefined') { questRun.shieldsUsed = (questRun.shieldsUsed || 0) + 1; saveQuestRun(); if (questRun.shieldsUsed >= 2) unlockHero('crimson'); }
     playItemSound();
     recordRunCount('items');
+    const auto = POWERUPS[key] && POWERUPS[key].auto;
+    const pose = auto ? null : cardPoseNow(key); // (before the hand is drawn again without it)
     run.once[key]--;
     if (!run.once[key]) delete run.once[key];
     saveRun();
     renderPowerups();
-    if (POWERUPS[key] && POWERUPS[key].auto) burnCard(key, key === 'extraLife' ? 2600 : 0); // after Extra Life's own shield
+    if (auto) burnCard(key, key === 'extraLife' ? 2600 : 0); // after Extra Life's own shield
+    else cardUseJump(key, pose);
     return true;
+  }
+  // ---- A one-use card you play: it jumps up out of the hand and is gone, quickly. With the hand hidden
+  // (a video is on), it jumps up from the bottom of the screen instead, like a permanent card's peek ----
+  function cardUseJump(k, pose) {
+    noteCardAnim();
+    if (!POWERUPS[k] || bgFxReduce()) return;
+    const f = cardFlyer(k);
+    const p = pose || { x: innerWidth / 2, y: innerHeight + f.H * 0.65 * 0.2, s: 0.65, rot: 0 };
+    const UP = pose ? 110 : f.H * 0.65 * 0.55, MS = 480, PEAK = 0.42;
+    f.pose(p);
+    runCardAnim(MS, (t) => {
+      if (t < PEAK) { // up, straightening, a little bigger
+        const u = easeOut(t / PEAK);
+        f.pose({ x: p.x, y: p.y - UP * u, s: p.s * (1 + 0.12 * u), rot: p.rot * (1 - u) });
+      } else { // gone: it shrinks to nothing as it fades
+        const u = (t - PEAK) / (1 - PEAK);
+        f.pose({ x: p.x, y: p.y - UP - 24 * u, s: p.s * 1.12 * (1 - 0.9 * u * u), rot: 0, o: 1 - u * u });
+      }
+    }, () => f.wrap.remove());
   }
 
   // ---- Card burn: a used automatic one-use card (Shield, Extra Life...) pops up and burns away, bottom to top ----
@@ -29038,6 +29285,7 @@ var RHLogic = (function () {
         c.textContent = '×' + persistCounts[k];
         chip.appendChild(c);
       }
+      chip.addEventListener('click', () => permanentCardClick(chip));
       powerupBar.appendChild(chip);
     });
 
@@ -29151,6 +29399,7 @@ var RHLogic = (function () {
       c.style.setProperty('--lift', (Math.round(t * t * 1.6) - (c.classList.contains('in-use') || c.classList.contains('armed') ? 70 : 0)) + 'px'); // equipped or in use: well out of the hand (all of them, for a combo)
     });
     placeHand();
+    try { refreshBlockedCards(); } catch (e) { /* (before it is set up) */ } // a video card waiting for a video: its stripes, not grey
     if (!fresh.length) { applyHandPick(); return; }
     // the new cards first take the old ones' places (the pick that was showing included), with no animation;
     // then only what changed animates
@@ -29555,6 +29804,13 @@ var RHLogic = (function () {
     if (el) el.classList.toggle('run-hide', !!(questRun && questRun.rolled === true));
   }
 
+  // a permanent card can't be played or thrown away: clicked, it shakes and says where it can go
+  function permanentCardClick(el) {
+    if (draftOpen) return;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) // (translate: the hand card's own transform stays as it is)
+      el.animate([{ translate: '0 0' }, { translate: '-8px 0' }, { translate: '8px 0' }, { translate: '-8px 0' }, { translate: '4px 0' }, { translate: '-4px 0' }, { translate: '0 0' }], { duration: 420 });
+    showPuToast('Permanent cards can only be removed at a fountain');
+  }
   function useFromInventory(k) {
     if (draftOpen) return;
     // a card in use (choosing a square or a number) and you pick another: that one is put away, this one is used
@@ -29853,12 +30109,12 @@ var RHLogic = (function () {
   function flushCelebrations() {
     if (!pendingCel.length || document.querySelector('.celebrate')) return;
     const c = pendingCel.shift();
-    celebrate(c.kind, c.key);
+    celebrate(c.kind, c.key, c.told);
   }
-  function celebrate(kind, key) {
+  function celebrate(kind, key, told) { // told: its message was already given (it was cut short and plays again)
     if (bgFxReduce()) return;
     if (document.querySelector('.celebrate') || videoPanel.classList.contains('open') || boardWrapEl.classList.contains('is-hidden')) {
-      if (!pendingCel.some(c => c.kind === kind && c.key === key)) pendingCel.push({ kind, key });
+      if (!pendingCel.some(c => c.kind === kind && c.key === key)) pendingCel.push({ kind, key, told });
       return;
     }
     const box = document.createElement('div');
@@ -29867,14 +30123,19 @@ var RHLogic = (function () {
     const heroish = kind === 'hero' || kind === 'hat'; // a new hat: the hero wearing it
     const who = kind === 'hat' ? knightVariant : key;
     const icon = heroish ? '<svg viewBox="0 0 ' + heroCols(who) + ' ' + heroRows(who) + '" shape-rendering="crispEdges">' + knightSvgMarkup(who, kind === 'hat' ? key : null) + '</svg>' : trophySvg();
-    box.innerHTML = '<div class="cel-rays"></div><div class="cel-flash"></div><div class="cel-icon' + (heroish ? ' sil' : '') + '">' + icon + '</div>';
+    const name = kind === 'hero' ? 'New hero: ' + KNIGHT_VARIANTS[key].name : kind === 'hat' ? 'New hat: ' + HERO_HATS[key].name : '';
+    box.innerHTML = '<div class="cel-rays"></div><div class="cel-flash"></div><div class="cel-icon' + (heroish ? ' sil' : '') + '">' + icon + '</div>' + (name ? '<div class="cel-name"></div>' : '');
+    if (name) box.querySelector('.cel-name').textContent = name;
     (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(box);
+    if (heroish && !told) unlockNews(kind, key);
+    if (document.documentElement.classList.contains('pixel')) pixelRays(box);
     const ic = box.querySelector('.cel-icon'), burst = () => { const r = ic.getBoundingClientRect(); cometBurst(r.left + r.width / 2, r.top + r.height / 2); };
     box.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
     if (heroish) {
       setTimeout(() => {
         box.querySelector('.cel-flash').animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.2)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 600, easing: 'ease-out' });
         ic.classList.remove('sil');
+        box.classList.add('named'); // the name comes in with the colors
         burst();
       }, 900);
     } else setTimeout(burst, 260);
@@ -29883,11 +30144,36 @@ var RHLogic = (function () {
       if (!box.isConnected) { clearInterval(watch); return; }
       if (!videoPanel.classList.contains('open') && !boardWrapEl.classList.contains('is-hidden')) return;
       clearInterval(watch);
-      if (Date.now() - t0 < HOLD * 0.6) pendingCel.unshift({ kind, key }); // cut short: it plays again after the video
+      if (Date.now() - t0 < HOLD * 0.6) pendingCel.unshift({ kind, key, told: true }); // cut short: it plays again after the video (its message already shown)
       box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = () => box.remove();
     }, 100);
     setTimeout(() => box.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-40px)', opacity: 0 }], { duration: 500, easing: 'ease-in', fill: 'forwards' }), HOLD);
     setTimeout(() => { clearInterval(watch); const was = box.isConnected; box.remove(); if (was) setTimeout(flushCelebrations, 200); }, HOLD + 550);
+  }
+
+  // pixel style: the rays drawn in real pixels (4 screen pixels each) and turned a little every frame, so they stay
+  // on the pixel grid while they spin; they fade out from the middle in an ordered (Bayer) dither instead of a blur
+  const CEL_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function pixelRays(box) {
+    const host = box.querySelector('.cel-rays');
+    const N = 55, c = document.createElement('canvas');
+    c.width = c.height = N;
+    host.appendChild(c);
+    const g = c.getContext('2d'), img = g.createImageData(N, N), d = img.data, mid = (N - 1) / 2, t0 = performance.now();
+    const draw = now => {
+      if (!box.isConnected) return;
+      const turn = ((now - t0) / 6000) * 360; // a full turn in 6 s, like the smooth rays
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const dx = x - mid, dy = y - mid, r = Math.hypot(dx, dy) / mid, i = (y * N + x) * 4;
+        const a = ((Math.atan2(dy, dx) * 180 / Math.PI) + turn + 720) % 30; // 12 rays, 10 of every 30 degrees
+        const f = r < 0.25 ? 1 : r > 1 ? 0 : 1 - (r - 0.25) / 0.75; // full in the middle, gone at the edge
+        const on = a < 10 && f * 16 > CEL_BAYER[(y & 3) * 4 + (x & 3)] + 0.5;
+        d[i] = 255; d[i + 1] = 228; d[i + 2] = 120; d[i + 3] = on ? 255 : 0;
+      }
+      g.putImageData(img, 0, 0);
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
   }
 
   // A card moves you (Wings, Backpedal, Magnet): this is your turn, and the space you land on
@@ -30429,21 +30715,39 @@ var RHLogic = (function () {
   // Chopsticks bonus: watch a space from the top half to the end for a card
   // (51-74: a common card, 76 and up: a rare one)
   const chopTier = RHLogic.chopTier;
-  // the pick is timed: the rest between rolls plus 3 seconds (at least 10); then the chopsticks go back, unused
-  const CHOP_PICK_MIN_SECONDS = 10;
+  // the pick is timed: 5 seconds, whatever the rest between rolls; then the card burns (used up, no swap)
+  const CHOP_PICK_SECONDS = 5;
   const chopBarEl = document.getElementById('chopBar');
   let chopTimer = null;
   function startChopTimer() {
     stopChopTimer();
-    const secs = Math.max(CHOP_PICK_MIN_SECONDS, cooldownSeconds + DRAFT_EXTRA_SECONDS);
-    startTimeBar(chopBarEl, secs, secs, 'Time to pick: ');
+    const secs = CHOP_PICK_SECONDS;
+    startTimeBar(chopBarEl, secs, secs, '');
     chopTimer = setTimeout(() => {
       chopTimer = null;
       if (chopPicker.hidden) return;
       closeChopPicker(true);
-      showPuToast('Time\u2019s up: Chopsticks put away (not used)');
+      if (onceCount('chopsticks')) {
+        run.once.chopsticks--;
+        if (!run.once.chopsticks) delete run.once.chopsticks;
+        saveRun();
+        renderPowerups();
+        burnCard('chopsticks');
+      }
+      showPuToast('Time\u2019s up: your Chopsticks burned');
     }, secs * 1000);
   }
+  // the line under the board: the space you point at and what it gives (a rare card, a common card, no card)
+  const chopPickEl = document.getElementById('chopPick');
+  function setChopPick(n) {
+    if (n == null) { chopPickEl.className = 'chop-pick'; chopPickEl.textContent = ''; return; }
+    const tier = chopTier(n);
+    chopPickEl.className = 'chop-pick on ' + (tier || 'none');
+    chopPickEl.innerHTML = '<b class="cp-num"></b><span class="cp-arrow">\u2192</span><i class="ck-card"></i><b class="cp-what"></b>' + (tier ? '<span class="cp-note">watch it to the end</span>' : '');
+    chopPickEl.querySelector('.cp-num').textContent = String(shownNum(n));
+    chopPickEl.querySelector('.cp-what').textContent = tier === 'rare' ? 'Rare card' : tier === 'common' ? 'Common card' : 'No card';
+  }
+  chopGrid.addEventListener('mouseleave', () => { const f = chopGrid.querySelector('.chop-cell:focus'); setChopPick(f ? Number(f.dataset.n) : null); });
   function stopChopTimer() { clearTimeout(chopTimer); chopTimer = null; stopTimeBar(chopBarEl); }
   // a random card of that rarity (rare falls back to super rare, then any card); no rarity: any card
   function chopBonusCard(tier) {
@@ -30505,10 +30809,12 @@ var RHLogic = (function () {
       const cell = document.createElement('button');
       cell.type = 'button';
       const tier = chopTier(n);
-      cell.className = 'chop-cell tile' + (n === currentVideoSpace ? ' is-playing' : '') + (tier ? ' chop-' + tier : '');
+      const open = !isCheckpointSpace(n) && spaceHasVideo(n); // (a space you can't pick shows no reward)
+      cell.className = 'chop-cell tile' + (n === currentVideoSpace ? ' is-playing' : '') + (open ? ' chop-' + (tier || 'none') : '');
       const t = tileEls[n];   // look like that space does on the board: passed, landed, checkpoint, finish, you
       if (t) ['skippable', 'win-space', 'visited', 'landed', 'current'].forEach(k => { if (t.classList.contains(k)) cell.classList.add(k); });
       cell.textContent = String(shownNum(n));
+      cell.dataset.n = n;
       const c = tileRangeColor(shownNum(n));
       if (c) cell.style.setProperty('--tile-color', c);
       if (isCheckpointSpace(n)) {
@@ -30520,10 +30826,13 @@ var RHLogic = (function () {
       } else {
         cell.title = (n === currentVideoSpace ? 'Space ' + n + ' (playing now)' : 'Watch space ' + n + ' instead') + (tier ? ': a ' + tier + ' card if you watch it to the end' : '');
         cell.addEventListener('click', () => chooseChopSpace(n));
+        cell.addEventListener('mouseenter', () => setChopPick(n));
+        cell.addEventListener('focus', () => setChopPick(n));
       }
       if (n === position) cell.title += ' (you are here)';
       chopGrid.appendChild(cell);
     });
+    setChopPick(null);
     chopPicker.hidden = false;
     const first = chopGrid.querySelector('.chop-cell:not(:disabled)');
     if (!first) { chopPicker.hidden = true; if (chopWasPlaying) videoEl.play().catch(() => {}); showPuToast('Chopsticks: no other space has a video yet'); return; }

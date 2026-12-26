@@ -419,9 +419,10 @@ test('Chopsticks: spaces 51-74 give a common card, 76-99 a rare card', () => {
   for (let n = 51; n <= 74; n++) assert.equal(L.chopTier(n), 'common', 'space ' + n);
   assert.equal(L.chopTier(75), 'common'); // a checkpoint, never offered in the picker
   for (let n = 76; n <= 99; n++) assert.equal(L.chopTier(n), 'rare', 'space ' + n);
-  // the picker's legend and the card say the same ranges
-  assert.match(html, /Spaces 51 to 74: <b>a common card<\/b>/);
-  assert.match(html, /Spaces 76 to 99: <b>a rare card<\/b>/);
+  // the picker colors each space by chopTier, with a key for the three kinds; the card says the same ranges
+  assert.match(html, /<span class="ck rare"><i class="ck-card"><\/i>Rare card<\/span>/);
+  assert.match(html, /<span class="ck common"><i class="ck-card"><\/i>Common card<\/span>/);
+  assert.match(html, /<span class="ck none"><i class="ck-card"><\/i>No card<\/span>/);
   assert.match(html, /Spaces 51-74 also give \*a common card\*, 76-99 \*a rare card\*/);
 });
 
