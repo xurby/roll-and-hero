@@ -844,6 +844,9 @@
   .like-icon.like-fav { color: #ff4d6d; }
   .like-icon.like-notfan { color: #8fb3d9; }
   .sub-hint .like-icon svg { width: 13px; height: 13px; }
+  /* the heart and thumbs-down by the sliders open the list of those videos */
+  .like-list-btn { background: none; border: 0; padding: 3px; margin: -3px; border-radius: 4px; cursor: pointer; transition: transform 0.12s ease, background 0.12s ease; }
+  .like-list-btn:hover, .like-list-btn:focus-visible { background: rgba(241,233,216,0.1); transform: scale(1.15); }
 
   #videoWidthInput {
     width: 58px;
@@ -2387,6 +2390,8 @@
   .qt-go svg { width: 9px; height: 9px; }
   .qt-cell:hover .qt-go, .qt-go:focus-visible { opacity: 0.85; }
   .qt-go:hover { opacity: 1; color: var(--gold-bright); }
+  .qt-add { left: 2px; right: auto; font: 700 14px/1 sans-serif; opacity: 0.75; } /* always shown: opens a form, not just a jump */
+  .qt-cell:hover .qt-add, .qt-add:focus-visible { opacity: 0.9; }
   html.pixel .qt, html.pixel .qt-sw, html.pixel .qt-step, html.pixel .qt-go { border-width: 2px; }
   html.pixel .qt { box-shadow: inset 2px 2px 0 rgba(255,255,255,0.05), inset -2px -2px 0 rgba(0,0,0,0.4); }
   html.pixel .qt.on { box-shadow: inset 2px 2px 0 rgba(255,255,255,0.14), inset -2px -2px 0 rgba(0,0,0,0.35); }
@@ -5421,6 +5426,9 @@ html.pad .keys-hint .no-pad { display: none; }
   .sv-row .sv-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .sv-row .sv-tag { flex: none; font: calc(11px * var(--ts, 1)) 'IBM Plex Mono', monospace; opacity: 0.75; }
   .sv-row.watched { opacity: 0.45; }
+  .sv-row .sv-x { flex: none; align-self: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: rgba(241,233,216,0.08); color: var(--ivory); font: 700 13px/1 sans-serif; cursor: pointer; opacity: 0.7; }
+  .sv-row .sv-x:hover, .sv-row .sv-x:focus-visible { opacity: 1; background: rgba(255,77,109,0.35); }
+  .sv-row.missing .sv-tag { font-style: italic; }
   .sv-empty { text-align: center; opacity: 0.7; font: calc(13px * var(--ts, 1)) 'IBM Plex Sans', sans-serif; color: var(--ivory); }
   html.pixel .sv-row, html.pixel .sv-row .sv-folder, html.pixel .sv-row .sv-tag { font-size: calc(16px * var(--ts, 1)); }
   /* Game settings → Hero: knight looks */
@@ -5718,7 +5726,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
 
 <div class="quest-layer space-videos-layer" id="spaceVideosLayer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="spaceVideosTitle">
   <div class="quest-card space-videos-card">
-    <p class="quest-kicker">Videos on this space</p>
+    <p class="quest-kicker" id="spaceVideosKicker">Videos on this space</p>
     <h2 class="quest-title" id="spaceVideosTitle"></h2>
     <p class="quest-desc" id="spaceVideosDesc"></p>
     <div class="space-videos-list" id="spaceVideosList"></div>
@@ -5997,13 +6005,13 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
         <p class="sub-hint">How often a <b class="hl">hearted</b> or <b class="hl">thumbs-down</b> video plays on its space, next to its other videos. <b class="hl">Never</b>: only when the space has nothing else. Mark the playing video with <span class="like-icon like-fav"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></span> or <span class="like-icon like-notfan"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></span> over it, or press <b class="hl">H</b> or <b class="hl">N</b>.</p>
         <div class="like-sliders">
           <div class="cooldown-control" title="Favorites: how likely a hearted video is to be picked for its space. Heart a video with the heart over it, or press H while it plays">
-            <label for="favWeightInput" class="like-icon like-fav" aria-label="Favorite chance"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></label>
-            <input type="range" id="favWeightInput" min="0" max="7" step="1" value="3">
+            <button type="button" class="like-icon like-fav like-list-btn" id="favListBtn" title="Show your favorite videos" aria-label="Show your favorite videos"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+            <input type="range" id="favWeightInput" min="0" max="7" step="1" value="3" aria-label="Favorite chance">
             <span id="favWeightLabel">Normal</span>
           </div>
           <div class="cooldown-control" title="Not a fan: how likely a thumbs-down video is to be picked for its space. Give a thumbs-down with the button over the video, or press N while it plays">
-            <label for="notFanWeightInput" class="like-icon like-notfan" aria-label="Not a fan chance"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></label>
-            <input type="range" id="notFanWeightInput" min="0" max="3" step="1" value="2">
+            <button type="button" class="like-icon like-notfan like-list-btn" id="notFanListBtn" title="Show your Not a fan videos" aria-label="Show your Not a fan videos"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></button>
+            <input type="range" id="notFanWeightInput" min="0" max="3" step="1" value="2" aria-label="Not a fan chance">
             <span id="notFanWeightLabel">½ as likely</span>
           </div>
         </div>
@@ -6740,6 +6748,10 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
             <input type="checkbox" id="autoRollEnabledInput">
             <span>Auto roll</span>
           </label>
+          <label class="toggle" title="The time you spend picking a card comes off your next rest, the run's first card included (it gets a timer too)">
+            <input type="checkbox" id="strictRestInput">
+            <span>Strict rest</span>
+          </label>
         </div>
       </div>
 
@@ -7186,7 +7198,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
           <p class="sub-hint caption-preview" id="repeatCaptionPreview"></p>
           <div class="library-top menu-row">
             <button class="add-folder-btn" id="repeatCaptionAddBtn">+ Add caption</button>
-            <label class="toggle" title="Off: before the round, the caption scrolls across a flashing red screen with an alarm sound (the alarm animation). On: no alarm; instead a video clip of your own plays first (a file you pick after adding the caption, with + Intro clip).">
+            <label class="toggle" title="Add your own video instead of the alarm. After adding the caption, pick the file with + Intro clip.">
               <input type="checkbox" id="repeatCaptionVideoIntroInput">
               <span>Video intro</span>
             </label>
@@ -8143,7 +8155,7 @@ var RHLogic = (function () {
     'bg-main-b4', 'bg-main-v4', 'bg-main-v46', 'bg-main-v49', 'bg-forest-pine', 'bg-fx', 'run-summary', 'characters', 'captions-seeded',
     'repeat-captions', 'repeat-caption-master', 'both-hands-constant', 'level-sample-size', 'dev-mode', 'dev-unlocked',
     // game settings
-    'game-settings-advanced', 'auto-roll-enabled', 'cooldown-seconds', 'checkpoint-enabled',
+    'game-settings-advanced', 'auto-roll-enabled', 'strict-rest', 'cooldown-seconds', 'checkpoint-enabled',
     'checkpoint-pass-enabled', 'checkpoint-anim', 'boss-rounds', 'beaten-back', 'scramble-board', 'creature-settings', 'creatures', 'save-all-progress-enabled', 'no-repeat-last-run', 'never-played-first', 'favorite-weight', 'not-a-fan-weight',
     'funscript-settings',
     'powerups-enabled', 'powerup-disabled', 'card-weights', 'starting-cards', 'modifier-settings', 'ludopath-settings', 'traveler-settings',
@@ -8446,6 +8458,7 @@ var RHLogic = (function () {
   const saveAllProgressEnabledInput = document.getElementById('saveAllProgressEnabledInput');
   const hideTitleEnabledInput = document.getElementById('hideTitleEnabledInput');
   const autoRollEnabledInput = document.getElementById('autoRollEnabledInput');
+  const strictRestInput = document.getElementById('strictRestInput');
   const fullscreenEnabledInput = document.getElementById('fullscreenEnabledInput');
   const subtitleVignetteEnabledInput = document.getElementById('subtitleVignetteEnabledInput');
   const subtitleVignetteEl = document.getElementById('subtitleVignette');
@@ -16126,6 +16139,7 @@ var RHLogic = (function () {
   // icons: the map objects' own icons, the creatures' sprites, and little 10x10 sprites drawn here in the group's color
   const QT_SPRITES = {
     rest: ['oooooooooo', '.oLBBBBDo.', '..oLBBDo..', '...oBDo...', '....oo....', '...oL.o...', '..oL..Do..', '.oLBBBBDo.', 'oooooooooo'],
+    watch: ['...oooo...', '....oo....', '..oooooo..', '.oLLLLLBo.', 'oLLLoLLLBo', 'oLLLoLLLBo', 'oLLLLooLBo', 'oBLLLLLLDo', '.oBBBBBDo.', '..oooooo..'],
     die: ['.oooooooo.', '.oLLLLLBo.', '.oLoLLLBo.', '.oLLLLLBo.', '.oLLoLLBo.', '.oLLLLLBo.', '.oLLLLoBo.', '.oBBBBBDo.', '.oooooooo.'],
     portal: ['...oooo...', '..oDBBDo..', '.oDBLLBDo.', '.oBLooLBo.', '.oBLooLBo.', '.oBLooLBo.', '.oDBLLBDo.', '..oDBBDo..', '...oooo...'],
     flag: ['.o........', '.oBBBBBBo.', '.oBLLBBBo.', '.oBBBBBBo.', '.oBBBBDo..', '.oooooo...', '.o........', '.o........', 'ooo.......'],
@@ -16149,8 +16163,9 @@ var RHLogic = (function () {
       { rest: true, name: 'Rest', full: 'Rest between rolls: Roll stays locked this long after each video', icon: 'rest' },
       { qs: 'autoRollEnabledInput', name: 'Auto roll', full: 'Auto roll: the die rolls by itself', icon: 'die' },
       { qs: 'invasionWaitInput', name: 'Rest invasions', full: 'Invasions between rolls: clips can come while you rest', icon: 'portal' }] },
-    { id: 'cards', name: 'Cards', color: '#ff5a5f', icon: 'card', span: 2, items: [
-      { qs: 'powerupsEnabledInput', name: 'Cards', full: 'Cards: power-ups at space 1 and every 25 spaces', icon: 'card', wide: true }] },
+    { id: 'cards', name: 'Cards', color: '#ff5a5f', icon: 'card', span: 2, noCount: true, items: [
+      { qs: 'powerupsEnabledInput', name: 'Cards', full: 'Cards: power-ups at space 1 and every 25 spaces', icon: 'card' },
+      { qs: 'strictRestInput', name: 'Strict rest', full: 'Strict rest: the time you spend picking a card comes off your next rest (the group switch leaves it alone)', icon: 'watch', noAll: true }] },
     { id: 'save', name: 'Saving', color: '#e6b422', icon: 'flag', items: [
       { qs: 'checkpointEnabledInput', name: 'Checkpoint save', full: 'Save at checkpoints: come back to the last 1, 25, 50 or 75', icon: 'flag' },
       { qs: 'saveAllProgressEnabledInput', name: 'Roll save', full: 'Save every roll: come back to the space you left', icon: 'floppy' },
@@ -16158,7 +16173,7 @@ var RHLogic = (function () {
       { qs: 'bossRoundsInput', name: 'Bosses', full: 'Boss rounds: a boss video before checkpoints 25, 50, 75 and 100', icon: 'crown' },
       { qs: 'beatenBackInput', name: 'Beaten back', full: 'Beaten back: losing sends you back to your last checkpoint', icon: 'down' }] },
     { id: 'video', name: 'Modifiers', color: '#a678ff', icon: 'cc', items: [
-      { qs: 'repeatCaptionMasterEnabledInput', name: 'Captions', full: 'Repeating captions', icon: 'cc' },
+      { qs: 'repeatCaptionMasterEnabledInput', name: 'Captions', full: 'Repeating captions', icon: 'cc', add: 'repeatCaptionTextInput', addTitle: 'Add a new caption' },
       { qs: 'speedMasterInput', name: 'Speed', full: 'Speed changes: faster, slower and bursts', icon: 'speed' },
       { qs: 'cutMasterInput', name: 'Cuts', full: 'Video cuts: jumps to another video', icon: 'cut' },
       { qs: 'randomVideoEnabledInput', name: 'Invasions', full: 'Invasions: clips that interrupt a video', icon: 'portal' }] },
@@ -16199,7 +16214,7 @@ var RHLogic = (function () {
   const QT_GO_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h7v7M10 2 2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
   QT_GROUPS.forEach(g => {
     const sec = document.createElement('section');
-    sec.className = 'qt-group' + (g.items.length < 2 ? ' qt-single' : '');
+    sec.className = 'qt-group' + (g.items.length < 2 || g.noCount ? ' qt-single' : ''); // noCount: too narrow for the count next to its name
     sec.dataset.group = g.id;
     sec.style.setProperty('--c', g.color);
     if (g.span) sec.style.setProperty('--span', g.span);
@@ -16224,6 +16239,16 @@ var RHLogic = (function () {
       go.innerHTML = QT_GO_SVG;
       go.addEventListener('click', () => goToSetting(goId));
       cell.appendChild(go);
+      if (it.add) { // +: opens the menu's add form (goToSetting unfolds it) with its first box ready to type in
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'qt-go qt-add';
+        add.title = it.addTitle;
+        add.setAttribute('aria-label', it.addTitle);
+        add.textContent = '+';
+        add.addEventListener('click', () => goToSetting(it.add));
+        cell.appendChild(add);
+      }
       tiles.appendChild(cell);
     });
     qtGrid.appendChild(sec);
@@ -16932,6 +16957,25 @@ var RHLogic = (function () {
     } catch (e) { /* no saved setting yet */ }
   })();
 
+  // Strict rest: the time spent picking a card comes off the next rest, and the run's first card has a timer too
+  let strictRestEnabled = false;
+  function saveStrictRestSetting() {
+    saveSetting('strict-rest', JSON.stringify({ enabled: strictRestEnabled }));
+  }
+  strictRestInput.addEventListener('change', () => {
+    strictRestEnabled = strictRestInput.checked;
+    saveStrictRestSetting();
+  });
+  (async function loadStrictRestSetting() {
+    try {
+      const value = await loadSetting('strict-rest');
+      if (value) {
+        const parsed = JSON.parse(value);
+        if (typeof parsed.enabled === 'boolean') { strictRestEnabled = parsed.enabled; strictRestInput.checked = strictRestEnabled; }
+      }
+    } catch (e) { /* no saved setting yet */ }
+  })();
+
   let fullscreenEnabled = false;
 
   function saveFullscreenSetting() {
@@ -17249,7 +17293,7 @@ var RHLogic = (function () {
       const isAlarm = rc.introMode === 'alarm';
       const modeSw = document.createElement('label');
       modeSw.className = 'toggle cap-intro-mode';
-      modeSw.title = 'Off: before the round, the caption scrolls across a flashing red screen with an alarm sound (the alarm animation). On: no alarm; instead a video clip of your own plays first (pick the file with + Intro clip).';
+      modeSw.title = 'Add your own video instead of the alarm. Pick the file with + Intro clip.';
       const modeCb = document.createElement('input');
       modeCb.type = 'checkbox';
       modeCb.checked = !isAlarm;
@@ -22498,14 +22542,13 @@ var RHLogic = (function () {
     rollWhenWaitEnds = true; // the wait is over: roll as soon as the pop-up is gone
     btn.click();
   }
-  // Auto roll: a checkpoint card pick's time comes off the next rest between rolls, and the game says so.
-  // The pop-ups after you land and before the round (a ladder, the Ludopath Demon's bet, a cursed
-  // space) don't: they're rare, so they get their own time to choose (5s for a ladder, 8s for the others), on top of the rest.
+  // The time spent on a card pick comes off the next rest only with Strict rest on. The pop-ups after you land and before
+  // the round (a ladder, the Ludopath Demon's bet, a cursed space) get their own time to choose (5s for a ladder, 8s for the others).
   let decideSpent = 0, decideSince = null, draftSince = null;
-  function takeDecideSpent(w) {
+  function takeDecideSpent(w) { // Strict rest: the time spent picking comes off the rest (off: the whole rest is yours)
     const spent = decideSpent;
     decideSpent = 0;
-    const left = autoRollEnabled ? Math.max(0, w - Math.round(spent)) : w;
+    const left = strictRestEnabled ? Math.max(0, w - Math.round(spent)) : w;
     takeDecideSpent.cut = w - left; // seconds taken off, for the message
     return left;
   }
@@ -22527,7 +22570,7 @@ var RHLogic = (function () {
   } };
   // auto: { label, pick } for pop-ups whose choice isn't a "leave" button (a card pick, a Continue).
   // Auto roll: when the time runs out it is picked for you; without auto, the leave button is.
-  function armDecisionTimer(auto) {
+  function armDecisionTimer(auto, bonus) { // bonus: seconds put on the rest now (her card pick after Pay with your body)
     clearInterval(decisionTimer);
     decisionTimer = null;
     decisionAnimSeq++;
@@ -22539,11 +22582,16 @@ var RHLogic = (function () {
     const first = decisionLeft === null;
     if (first) activateCards(restCardActs(), 450); // the cards adding to this rest
     if (wait <= 0) { el.hidden = true; return; }
-    let deltas = [];
+    let deltas = [], animFrom = plain;
     if (first) {
       decisionLeft = takeDecideSpent(wait); decisionTotal = wait;
       if (takeDecideSpent.cut > 0) showPuToast(restCutText(takeDecideSpent.cut));
       deltas = restDeltas(takeDecideSpent.cut, parts, 0);
+    } else if (bonus > 0) animFrom = Math.max(0, decisionLeft); // shown from what's left
+    if (bonus > 0) {
+      decisionLeft = Math.max(0, decisionLeft) + bonus;
+      decisionTotal = Math.max(decisionTotal || 0, decisionLeft);
+      deltas.push({ n: bonus, color: '#e6b422', caption: 'Time to pick her card' });
     }
     if (auto && autoRollEnabled && decisionLeft < AUTO_ROLL_CARDS_MIN_WAIT) decisionLeft = AUTO_ROLL_CARDS_MIN_WAIT; // a moment to see what you got
     if (!decisionTotal) decisionTotal = Math.max(decisionLeft, 1);
@@ -22585,7 +22633,7 @@ var RHLogic = (function () {
       if (bar) { questBarEl.hidden = false; questBarEl.querySelector('.time-bar-fill').style.width = '0%'; questBarEl.querySelector('.time-bar-num').textContent = 'Rest time remaining: ' + n.toFixed(1) + 's'; }
       else { el.hidden = false; el.innerHTML = restTimeText(n * 1000); }
     };
-    restDeltaAnim(target, plain, deltas, setN, () => { if (seq === decisionAnimSeq && questLayer.classList.contains('open')) count(); });
+    restDeltaAnim(target, animFrom, deltas, setN, () => { if (seq === decisionAnimSeq && questLayer.classList.contains('open')) count(); });
   }
   var decisionAnimSeq = 0; // a newer pop-up timer (or the pop-up closing) cancels the end of a showing
   // Auto roll: a countdown for a pop-up that comes while no wait is running (before the round's video,
@@ -24741,6 +24789,7 @@ var RHLogic = (function () {
       maybeShowSubtitleThenPlay(position);
     }
   }
+  var TRAVELER_PICK_BONUS = 5;
   function travelerRoundOver(watched) {
     backToBoard();
     if (!watched) {
@@ -24764,7 +24813,7 @@ var RHLogic = (function () {
     }, true)));
     merchantCardsEl.hidden = false;
     openQuestLayer();
-    armDecisionTimer(AUTO_RANDOM_CARD);
+    armDecisionTimer(AUTO_RANDOM_CARD, TRAVELER_PICK_BONUS); // her video is over: a few more seconds of rest to choose her card
     const pic = document.querySelector('#questIcon img.traveler-pic');
     if (pic) pic.classList.add('half'); // like the Ludopath Demon's pay: only her upper half, so the cards fit
     playCardSound(false);
@@ -25735,6 +25784,7 @@ var RHLogic = (function () {
         hideHowTo: hideHowTo,
         hideKeysHint: hideKeysHint,
         autoRollEnabled: autoRollEnabled,
+        strictRest: strictRestEnabled,
         fullscreenEnabled: fullscreenEnabled
       },
       checkpoints: { enabled: checkpointEnabled, playPassed: checkpointPassEnabled, anim: checkpointAnimStyle, boss: bossRoundsEnabled, beatenBack: beatenBackEnabled },
@@ -25816,7 +25866,7 @@ var RHLogic = (function () {
     return {
       subtitle: all.subtitle,
       modifiers: all.modifiers,
-      settings: { cooldownSeconds: all.settings.cooldownSeconds, autoRollEnabled: all.settings.autoRollEnabled },
+      settings: { cooldownSeconds: all.settings.cooldownSeconds, autoRollEnabled: all.settings.autoRollEnabled, strictRest: all.settings.strictRest },
       checkpoints: { enabled: all.checkpoints.enabled, playPassed: all.checkpoints.playPassed, boss: all.checkpoints.boss, beatenBack: all.checkpoints.beatenBack },
       powerups: all.powerups,
       randomVideo: all.randomVideo,
@@ -25984,6 +26034,7 @@ var RHLogic = (function () {
       if (typeof s.boardRestNum === 'boolean') { boardRestNumOn = s.boardRestNum; boardRestNumInput.checked = s.boardRestNum; saveSetting('board-rest-num', JSON.stringify({ enabled: s.boardRestNum })); syncBoardRestNum(); }
       if (typeof s.hideTitleOnPlay === 'boolean') { hideTitleOnPlay = s.hideTitleOnPlay; hideTitleEnabledInput.checked = hideTitleOnPlay; saveHideTitleSetting(); }
       if (typeof s.autoRollEnabled === 'boolean') { autoRollEnabled = s.autoRollEnabled; autoRollEnabledInput.checked = autoRollEnabled; saveAutoRollSetting(); }
+      if (typeof s.strictRest === 'boolean') { strictRestEnabled = s.strictRest; strictRestInput.checked = strictRestEnabled; saveStrictRestSetting(); } // presets saved before it: left as it is
       if (typeof s.fullscreenEnabled === 'boolean') { fullscreenEnabled = s.fullscreenEnabled; fullscreenEnabledInput.checked = fullscreenEnabled; saveFullscreenSetting(); }
     }
 
@@ -30515,6 +30566,7 @@ var RHLogic = (function () {
     card.prepend(tag);
   }
   let draftTicketPending = false; // the Golden Ticket's second card is still to pick in the card draw
+  let startDraftPending = false; // the run's first card is in the queue: its pick has no timer
 
   // ---- Draft (pick 1 of 3) ----
   function queueMilestoneDrafts() {
@@ -30536,6 +30588,7 @@ var RHLogic = (function () {
     if (st >= 1 && !run.startCard) {
       run.startCard = true;
       draftQueue += 1;
+      startDraftPending = true;
       saveRun();
     }
     if (m >= 25 && m > run.milestone) {
@@ -30563,7 +30616,7 @@ var RHLogic = (function () {
   // close the card pick without picking (I lost ended the run while it was up)
   function abandonDraft() {
     stopDraftTimer();
-    draftQueue = 0; draftOpen = false; draftDone = null; chestDraft = false; fairyDraft = false;
+    draftQueue = 0; draftOpen = false; draftDone = null; chestDraft = false; fairyDraft = false; startDraftPending = false;
     draftLayer.classList.remove('open');
     draftLayer.setAttribute('aria-hidden', 'true');
   }
@@ -30583,6 +30636,8 @@ var RHLogic = (function () {
     exitFullscreenIfActive(); // the card draw can't be seen behind a fullscreen video
     const fairy = fairyDraft; // the fairy's gift: rare and super rare cards only
     fairyDraft = false;
+    const firstCard = startDraftPending && !fairy && !chestDraft; // the run's first card: no timer unless Strict rest is on
+    if (firstCard) startDraftPending = false;
     let pool = draftPool();
     if (fairy) { const rare = pool.filter(k => rarityOf(k) !== 'common'); if (rare.length) pool = rare; }
     const picks = weightedSample(pool, 3);
@@ -30635,7 +30690,7 @@ var RHLogic = (function () {
     });
     draftLayer.classList.add('open');
     draftLayer.setAttribute('aria-hidden', 'false');
-    startDraftTimer();
+    if (!firstCard || strictRestEnabled) startDraftTimer();
     const first = draftCardsEl.querySelector('.pu-card');
     if (first) first.focus({ preventScroll: true });
   }
@@ -32392,6 +32447,7 @@ var RHLogic = (function () {
     const checkpoint = isCheckpointSpace(n);
     const entries = (spaceLib(n) || []);
     const seen = entries.filter(en => isWatched(en.file)).length;
+    document.getElementById('spaceVideosKicker').textContent = 'Videos on this space';
     document.getElementById('spaceVideosTitle').textContent = 'Space ' + n + (n === 100 ? ' (finish)' : checkpoint ? ' (checkpoint)' : '');
     document.getElementById('spaceVideosDesc').textContent = entries.length
       ? entries.length + (entries.length === 1 ? ' video' : ' videos') + (seen ? ' · ' + seen + ' watched (dimmed)' : '') + (entries.length > 1 ? ' · one is picked at random each time' : '')
@@ -32440,6 +32496,82 @@ var RHLogic = (function () {
     spaceVideosLayer.setAttribute('aria-hidden', 'true');
   }
   document.getElementById('spaceVideosClose').addEventListener('click', closeSpaceVideos);
+  // ---- The heart and thumbs-down in menu → Videos: the same pop-up, listing your Favorite or Not a fan videos ----
+  // 3, 4, 5, 9 → "3–5, 9"; past 4 runs, "and N more"
+  function spaceRuns(ns) {
+    const runs = [];
+    ns.forEach(n => { const r = runs[runs.length - 1]; if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); });
+    const txt = runs.map(r => r[0] === r[1] ? String(r[0]) : r[0] + '\u2013' + r[1]);
+    return txt.length > 4 ? txt.slice(0, 4).join(', ') + ' and ' + (txt.length - 4) + ' more' : txt.join(', ');
+  }
+  function openLikedVideos(kind) {
+    const fav = kind === 'fav', set = fav ? favoriteVideos : notFanVideos;
+    const nameOfKey = k => k.slice(0, k.lastIndexOf('|')) || k;
+    // where each one is now: its folder and the spaces it's on (the folders on now)
+    const where = new Map();
+    for (let n = 1; n <= 100; n++) (spaceLib(n) || []).forEach(en => {
+      const k = watchKey(en.file);
+      if (!k || !set.has(k)) return;
+      let w = where.get(k);
+      if (!w) where.set(k, w = { folder: String(en.folderName || 'Videos').replace(/\s*\(won.t be remembered\)$/, ''), spaces: [] });
+      if (!w.spaces.includes(n)) w.spaces.push(n);
+    });
+    const keys = Array.from(set).sort((a, b) => {
+      const wa = where.get(a), wb = where.get(b);
+      if (!!wa !== !!wb) return wa ? -1 : 1; // the ones in your folders first, by space
+      if (wa && wa.spaces[0] !== wb.spaces[0]) return wa.spaces[0] - wb.spaces[0];
+      return nameOfKey(a).localeCompare(nameOfKey(b), undefined, { numeric: true });
+    });
+    document.getElementById('spaceVideosKicker').textContent = fav ? 'Your hearted videos' : 'Your thumbs-down videos';
+    document.getElementById('spaceVideosTitle').textContent = fav ? 'Favorites' : 'Not a fan';
+    const missing = keys.filter(k => !where.has(k)).length;
+    document.getElementById('spaceVideosDesc').textContent = keys.length
+      ? keys.length + (keys.length === 1 ? ' video' : ' videos') + (missing ? ' · ' + missing + ' not in the folders you have on' : '') + ' · × takes one off the list'
+      : (fav ? 'No favorites yet. Heart a video with the heart over it, or press H while it plays.' : 'No Not a fan videos yet. Give one a thumbs-down with the button over it, or press N while it plays.');
+    const list = document.getElementById('spaceVideosList');
+    list.innerHTML = '';
+    list.style.setProperty('--sv-fw', (Math.max(4, ...keys.map(k => (where.get(k) || { folder: '' }).folder.length)) + 1.5) + 'ch');
+    keys.forEach(k => {
+      const w = where.get(k);
+      const row = document.createElement('div');
+      row.className = 'sv-row' + (w ? '' : ' missing');
+      const f = document.createElement('span');
+      f.className = 'sv-folder';
+      f.textContent = w ? w.folder : '—';
+      f.title = w ? w.folder : 'Not in the folders you have on';
+      const name = document.createElement('span');
+      name.className = 'sv-name';
+      name.textContent = nameOfKey(k);
+      const ic = document.createElement('span');
+      if (fav) { ic.className = 'sv-fav'; ic.textContent = '\u2665'; } else { ic.className = 'sv-notfan'; ic.textContent = '\u{1F44E}'; }
+      name.prepend(ic);
+      const tag = document.createElement('span');
+      tag.className = 'sv-tag';
+      tag.textContent = w ? (w.spaces.length === 1 ? 'space ' : 'spaces ') + spaceRuns(w.spaces) : 'not in your folders';
+      if (w) tag.title = tag.textContent;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'sv-x';
+      x.textContent = '\u00d7';
+      x.title = fav ? 'Remove from favorites' : 'Remove Not a fan';
+      x.setAttribute('aria-label', x.title + ': ' + nameOfKey(k));
+      x.addEventListener('click', () => {
+        set.delete(k);
+        saveSetting(fav ? 'favorite-videos' : 'not-a-fan-videos', JSON.stringify(Array.from(set)));
+        updateFavHeart(); // the playing video's heart or thumbs-down
+        showOptionToast(fav ? 'Removed from favorites' : 'Removed from Not a fan');
+        openLikedVideos(kind);
+        const next = list.querySelector('.sv-x'); (next || document.getElementById('spaceVideosClose')).focus();
+      });
+      row.append(f, name, tag, x);
+      list.appendChild(row);
+    });
+    spaceVideosLayer.classList.add('open');
+    spaceVideosLayer.setAttribute('aria-hidden', 'false');
+    if (!list.contains(document.activeElement)) document.getElementById('spaceVideosClose').focus();
+  }
+  document.getElementById('favListBtn').addEventListener('click', () => openLikedVideos('fav'));
+  document.getElementById('notFanListBtn').addEventListener('click', () => openLikedVideos('notfan'));
   spaceVideosLayer.addEventListener('click', (e) => { if (e.target === spaceVideosLayer) closeSpaceVideos(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && spaceVideosLayer.classList.contains('open')) { e.preventDefault(); closeSpaceVideos(); } });
   boardEl.addEventListener('click', (e) => {

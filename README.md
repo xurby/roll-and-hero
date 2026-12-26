@@ -42,7 +42,7 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 
 ### Customization
 - **Your videos:** name them by number (`42.mp4` plays on space 42), or let the game place them. Zip files work too.
-- **Favorites:** heart videos to see them more often.
+- **Favorites:** heart videos to see them more often, or give them a thumbs-down to see them less. To see your list, click the heart or thumbs-down in the menu under **Videos → Other options**.
 - **Characters:** companions talk to you between rolls. The game comes with one for each part of the board. Add your own pictures and lines, and choose who speaks after checkpoints.
 - **Look:** 8-bit or smooth style, a pixel-art landscape, a painted background or your own picture, and your own colors.
 - **Fonts:** pick the text and title fonts, or use your own font file.
@@ -57,6 +57,7 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 - **Even volume:** quiet and loud videos play at the same level.
 - **Continue a run:** pick up from your last checkpoint or the space you left.
 - **Auto roll:** when the rest time runs out, the game picks for you and rolls.
+- **Strict rest:** an option where the time you spend picking a card comes off your next rest.
 - **Locked settings during a run:** Game settings lock once you roll. **Finish this run** ends it early without adding it to your records.
 - **Save backup:** keep your progress and settings in one file.
 - **Error messages:** if a video can't play, the game says why and offers another one.
@@ -96,7 +97,7 @@ A game preset holds the rules: modifiers, invasions, cards, map objects, checkpo
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.11.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.11.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.12.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.12.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
