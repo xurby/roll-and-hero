@@ -2256,6 +2256,58 @@
   .video-footer-items.fs-items:empty { display: none; }
   .video-footer-end { justify-self: end; display: flex; align-items: center; gap: 10px; }
   .video-volume { display: flex; align-items: center; gap: 6px; }
+  /* fullscreen: the button by the volume slider, and the one that leaves it (over the video, while the mouse moves) */
+  .video-fs-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; padding: 0; border: none; background: transparent;
+    color: var(--ivory); opacity: 0.85; cursor: pointer;
+  }
+  .video-fs-btn:hover { opacity: 1; }
+  .video-fs-btn .vfs-out { display: none; }
+  .video-fs-exit .vfs-in { display: none; }
+  .video-fs-exit .vfs-out { display: inline; }
+  .video-fs-exit {
+    position: absolute; left: 18px; bottom: 18px; z-index: 31; width: 40px; height: 40px; border-radius: 8px;
+    background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .video-fs-exit svg { width: 22px; height: 22px; }
+  .video-frame.fs-on.fs-mouse .video-fs-exit { opacity: 0.85; pointer-events: auto; }
+  .video-frame.fs-on.fs-mouse .video-fs-exit:hover { opacity: 1; }
+  .video-frame.fs-on:not(.fs-mouse) { cursor: none; }
+  /* the volume level, shown for a moment when the arrow keys change it */
+  .vol-osd {
+    position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 32; display: flex; align-items: center; gap: 0.7em;
+    padding: 0.55em 1em; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: var(--ivory);
+    font: 600 calc(clamp(14px, 1.25vw, 24px) * var(--ts, 1))/1 'IBM Plex Mono', monospace; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .vol-osd.show { opacity: 1; transition: opacity 0.08s; }
+  .vol-osd svg { width: 1.4em; height: 1.4em; }
+  .vol-osd-bar { position: relative; width: 9em; height: 0.4em; border-radius: 3px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+  .vol-osd-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ivory); }
+  .vol-osd b { min-width: 3.2em; text-align: right; font-weight: 600; }
+  /* the tip, once a run: the first time the video is fullscreen */
+  .fs-tip {
+    position: absolute; left: 50%; top: 50%; z-index: 33; transform: translate(-50%, -50%);
+    padding: 0.9em 1.4em; border-radius: 10px; background: rgba(8, 8, 10, 0.86); color: var(--ivory);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.14);
+    font: 500 calc(clamp(16px, 1.6vw, 30px) * var(--ts, 1))/1.5 'IBM Plex Sans', system-ui, sans-serif; text-align: center; cursor: pointer;
+    animation: fsTipIn 0.35s ease-out;
+  }
+  .fs-tip.out { opacity: 0; transition: opacity 0.5s; }
+  .fs-tip p { margin: 0; white-space: nowrap; }
+  .fs-tip p + p { margin-top: 0.4em; }
+  .fs-tip kbd, .keys-hint .no-pad kbd + kbd { margin-left: 3px; }
+  .fs-tip kbd {
+    display: inline-block; min-width: 1.6em; padding: 1px 7px; margin-right: 4px; border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.35); border-bottom-width: 3px; background: rgba(255, 255, 255, 0.08);
+    font: 600 0.9em/1.4 'IBM Plex Mono', monospace; text-align: center;
+  }
+  @keyframes fsTipIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  html.pixel .fs-tip, html.pixel .vol-osd { border-radius: 0 !important; font-family: 'Tiny5', monospace !important; font-size: calc(clamp(18px, 1.9vw, 36px) * var(--ts, 1)) !important; }
+  html.pixel .fs-tip kbd { border-radius: 0 !important; font-family: 'Tiny5', monospace !important; font-size: 0.9em !important; }
+  html.pixel .fs-tip p, html.pixel .vol-osd b { font-size: inherit !important; } /* (the pixel theme sets text to 16px) */
+  html.pixel .video-fs-exit, html.pixel .vol-osd-bar { border-radius: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { .fs-tip { animation: none; } }
   .video-volume-icon {
     display: inline-flex; align-items: center; justify-content: center;
     width: 28px; height: 28px; padding: 0; border: none; background: transparent;
@@ -2861,7 +2913,11 @@
   @keyframes dimShift { 0% { filter: none; } 35% { filter: hue-rotate(200deg) saturate(3) blur(4px) brightness(1.7); } 100% { filter: none; } }
   #video.remix-cut { animation: remixCut 0.22s steps(3) 1; }
   #video.dim-shift { animation: dimShift 0.8s ease-out 1; }
-  @media (prefers-reduced-motion: reduce) { #video.remix-cut, #video.dim-shift { animation: none; } }
+  #video.stutter-hit, .video-frame video.stutter-twin.stutter-hit { animation: stutterHit 0.16s ease-out 1; }
+  .video-frame video.stutter-twin { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .video-frame video.stutter-twin.on { visibility: visible; }
+  @keyframes stutterHit { 0% { filter: brightness(1.35) saturate(1.2); } 100% { filter: none; } }
+  @media (prefers-reduced-motion: reduce) { #video.remix-cut, #video.dim-shift, #video.stutter-hit, .video-frame video.stutter-twin.stutter-hit { animation: none; } }
   /* Remix: shards and sparks over the video and a glitchy REMIX caption at each jump */
   .remix-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
   .remix-tag { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 6; }
@@ -2887,6 +2943,43 @@
   html.pixel .remix-tag span { font-family: 'Press Start 2P', monospace !important; font-weight: 400; font-size: clamp(28px, 6vw, 72px) !important; line-height: 1.2 !important; letter-spacing: 0.06em; text-shadow: -4px 0 0 rgb(255, 40, 200), 4px 0 0 rgb(30, 230, 230), 0 4px 0 #000; }
   @media (prefers-reduced-motion: reduce) { .remix-tag.show span { animation: remixTagCalm 1.3s ease-out 1 forwards; } }
   @keyframes remixTagCalm { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  /* Instant Replay (stutter in the code): AGAIN at each repeat, sliding back like a rewind (its trail behind it), with how many times it's played */
+  .stutter-tag { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 6; }
+  .stutter-tag.show { display: flex; }
+  .stutter-tag span {
+    font: 800 clamp(34px, 9vw, 110px)/1 'IBM Plex Mono', monospace; letter-spacing: 0.12em; color: #f6ffe0; white-space: nowrap;
+    text-shadow: 6px 0 0 rgba(190, 255, 40, 0.75), 13px 0 0 rgba(190, 255, 40, 0.35), 0 0 24px rgba(190, 255, 40, 0.55);
+  }
+  .stutter-tag b { font-size: 0.5em; margin-left: 0.25em; vertical-align: super; color: #beff28; letter-spacing: 0.04em; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), -1px -1px 0 rgba(0, 0, 0, 0.9); }
+  .stutter-tag.show span { animation: stutterTag 0.9s steps(18) 1 forwards; }
+  /* it builds up: each repeat a little bigger and brighter (--lvl 0 to 1), the last one says LAST ONE */
+  .stutter-tag i { display: block; font-style: normal; transform: scale(calc(1 + var(--lvl, 0) * 0.4)); filter: brightness(calc(1 + var(--lvl, 0) * 0.3)); }
+  .stutter-tag.last span { color: #ffffff; text-shadow: 6px 0 0 rgba(190, 255, 40, 0.9), 13px 0 0 rgba(190, 255, 40, 0.5), 0 0 34px rgba(190, 255, 40, 0.85); }
+  .stutter-tag.last.show span { animation: stutterTagLast 1.15s steps(23) 1 forwards; }
+  @keyframes stutterTagLast {
+    0%   { opacity: 0; transform: scale(1.5); }
+    8%   { opacity: 1; transform: scale(0.94); }
+    13%  { transform: scale(1.04) translateX(-2%); }
+    18%  { transform: scale(1) translateX(2%); }
+    23%  { transform: translateX(-1.5%); }
+    28%  { transform: translateX(1%); }
+    33%  { transform: translateX(0); }
+    78%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+  @keyframes stutterTag {
+    0%   { opacity: 0; transform: translateX(16%) scale(1.3); }
+    10%  { opacity: 1; transform: translateX(-5%) scale(1); }
+    16%  { transform: translateX(2%); }
+    22%  { transform: translateX(-1%); }
+    28%  { transform: translateX(0); }
+    72%  { opacity: 1; transform: translateX(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-12%) scale(0.96); }
+  }
+  html.pixel .stutter-tag b { font-family: 'Press Start 2P', monospace !important; font-size: clamp(14px, 3vw, 36px) !important; line-height: 1 !important; text-shadow: 3px 3px 0 #000, -2px 0 0 #000; }
+  html.pixel .stutter-tag span { font-family: 'Press Start 2P', monospace !important; font-weight: 400; font-size: clamp(28px, 6vw, 72px) !important; line-height: 1.2 !important; letter-spacing: 0.06em; text-shadow: 6px 0 0 rgb(190, 255, 40), 12px 0 0 rgb(90, 140, 0), 0 4px 0 #000; }
+  html.pixel .stutter-tag.last span { color: #ffffff; text-shadow: 6px 0 0 rgb(190, 255, 40), 12px 0 0 rgb(90, 140, 0), 0 4px 0 #000, 0 0 26px rgba(190, 255, 40, 0.7); }
+  @media (prefers-reduced-motion: reduce) { .stutter-tag.show span, .stutter-tag.last.show span { animation: remixTagCalm 0.9s ease-out 1 forwards; } }
   .quest-icon svg { overflow: visible; filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.45)); }
   .quest-kicker {
     font-family: 'IBM Plex Mono', monospace;
@@ -4514,6 +4607,7 @@
   .alarm-intro.alarm-invasion     { --alarm-hi: 255, 42, 42;   --alarm-lo: 160, 16, 16;  --alarm-bg: #160404; } /* invasion: red blast doors (below) */
   .alarm-intro.alarm-remix        { --alarm-hi: 30, 230, 230;  --alarm-lo: 0, 110, 120;  --alarm-bg: #031214; } /* Remix: cyan */
   .alarm-intro.alarm-dimension    { --alarm-hi: 255, 70, 200;  --alarm-lo: 130, 0, 100;  --alarm-bg: #140310; } /* Dimensional switch: magenta */
+  .alarm-intro.alarm-stutter      { --alarm-hi: 190, 255, 40;  --alarm-lo: 90, 140, 0;   --alarm-bg: #0c1203; } /* Instant Replay: lime */
   .alarm-flash {
     position: absolute;
     inset: 0;
@@ -4586,6 +4680,7 @@
   .alarm-intro.alarm-speedup { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23966e00'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23966e00'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23966e00'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23966e00'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23966e00'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23966e00'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23966e00'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23ffd614'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23966e00'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
   .alarm-intro.alarm-remix { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23006e78'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23006e78'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23006e78'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23006e78'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23006e78'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23006e78'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23006e78'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%231ee6e6'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23006e78'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
   .alarm-intro.alarm-dimension { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23820064'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23820064'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23820064'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23820064'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23820064'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23820064'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23820064'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23ff46c8'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23820064'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
+  .alarm-intro.alarm-stutter { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23beff28'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23beff28'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23beff28'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23beff28'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23beff28'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23beff28'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23beff28'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23beff28'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23beff28'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23beff28'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23beff28'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23beff28'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23beff28'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23beff28'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23beff28'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23beff28'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23beff28'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23beff28'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23beff28'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23beff28'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23beff28'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23beff28'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23beff28'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23beff28'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%235a8c00'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
   .alarm-intro.alarm-slowdown { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23501496'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23501496'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23501496'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23501496'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23501496'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23501496'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23501496'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23b05aff'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23501496'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
   .alarm-intro.alarm-cap-interval { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23003296'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23003296'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23003296'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23003296'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23003296'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23003296'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23003296'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%233c8cff'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23003296'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
   .alarm-intro.alarm-cap-random { --arc-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23006e28'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='0' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23006e28'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23006e28'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23006e28'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%230c0308'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%230c0308'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23006e28'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23006e28'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23006e28'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%230c0308'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%233cdc64'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23006e28'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%230c0308'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%230c0308'/%3E%3C/svg%3E"); }
@@ -6666,7 +6761,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
     <p class="sr-only" role="status" aria-live="polite" id="liveRegion"></p>
   </div>
   <div class="powerup-bar" id="powerupBar" aria-label="Your power-ups"></div>
-  <p class="keys-hint" id="keysHint" data-tip-red title="Click to hide (bring it back in the cog menu → Display)"><span><kbd data-pad="RB">R</kbd> roll</span><span><kbd data-pad="A">Z</kbd> accept</span><span><kbd data-pad="B">X</kbd> decline</span><span><kbd data-pad="D-pad, LB">1</kbd><span class="no-pad">–<kbd>5</kbd></span> items</span><span><kbd data-pad="Select">Space</kbd> <span id="keysHintLose">I lost</span></span><span><kbd data-pad="Y">H</kbd> favorite</span><span><kbd data-pad="X">N</kbd> not a fan</span></p>
+  <p class="keys-hint" id="keysHint" data-tip-red title="Click to hide (bring it back in the cog menu → Display)"><span><kbd data-pad="RB">R</kbd> roll</span><span><kbd data-pad="A">Z</kbd> accept</span><span><kbd data-pad="B">X</kbd> decline</span><span><kbd data-pad="D-pad, LB">1</kbd><span class="no-pad">–<kbd>5</kbd></span> items</span><span><kbd data-pad="Select">Space</kbd> <span id="keysHintLose">I lost</span></span><span><kbd data-pad="Y">H</kbd> favorite</span><span><kbd data-pad="X">N</kbd> not a fan</span><span class="no-pad"><kbd>↑</kbd><kbd>↓</kbd> volume</span></p>
   <section class="records-panel" id="recordsPanel" aria-label="Records">
     <div class="records-grid" id="recordsGrid"></div>
   </section>
@@ -7299,9 +7394,9 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
 
       <div class="menu-sub">
         <p class="sub-title">Video cuts</p>
-        <p class="sub-hint">A chance each round that the video gets cut up. <b class="hl">Remix</b>: 3, 4 or 5 parts played out of order (the first stays first, the last few seconds stay last, same length). <b class="hl">Dimensional switch</b>: jumps to another video for the same space at the same point, up to 3 times.</p>
+        <p class="sub-hint">A chance each round that the video gets cut up. <b class="hl">Remix</b>: 3, 4 or 5 parts played out of order (the first stays first, the last few seconds stay last, same length). <b class="hl">Dimensional switch</b>: jumps to another video for the same space at the same point, up to 3 times. <b class="hl">Instant Replay</b>: the fastest part of the video (where the beat is quickest, or the strokes when it has a funscript) repeats a few times in a row, then the video carries on.</p>
         <div class="library-top menu-row">
-          <label class="toggle" title="Video cuts on or off: turns Remix and Dimensional switch on or off together (switching back on brings back the ones you had)">
+          <label class="toggle" title="Video cuts on or off: turns Remix, Dimensional switch and Instant Replay on or off together (switching back on brings back the ones you had)">
             <input type="checkbox" id="cutMasterInput" checked>
             <span>On</span>
           </label>
@@ -7317,10 +7412,27 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
             <input type="checkbox" id="dimensionEnabledInput" checked>
             <span>Dimensional switch</span>
           </label>
-          <label class="toggle" title="Before a Remix or Dimensional switch round, play the warning with its name">
+          <label class="toggle" title="Instant Replay: the fastest part of the video repeats a few times in a row, then the video carries on. Each video is measured once, in the background.">
+            <input type="checkbox" id="stutterEnabledInput" checked>
+            <span>Instant Replay</span>
+          </label>
+          <label class="toggle" title="Before a Remix, Dimensional switch or Instant Replay round, play the warning with its name">
             <input type="checkbox" id="cutAlarmEnabledInput" checked>
             <span>Alarm</span>
           </label>
+        </div>
+        <div class="library-top menu-row cooldown-control">
+          <label for="stutterRepeatsInput">Instant Replay repeats</label>
+          <input type="range" id="stutterRepeatsInput" min="2" max="8" value="4" title="How many times the part plays again">
+          <span class="library-coverage" id="stutterRepeatsText">3–5 times</span>
+        </div>
+        <div class="library-top menu-row cooldown-control">
+          <label for="stutterBeatsSelect">Instant Replay part</label>
+          <select id="stutterBeatsSelect" title="How long the repeated part is: beats of its music, or strokes when the video has a funscript">
+            <option value="2">2 beats</option>
+            <option value="4" selected>4 beats</option>
+            <option value="8">8 beats</option>
+          </select>
         </div>
       </div>
     </details>
@@ -7491,6 +7603,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
             <option value="">As normal</option>
             <option value="remix">Remix</option>
             <option value="dimension">Dimensional switch</option>
+            <option value="stutter">Instant Replay</option>
             <option value="ludo">Ludopath Demon</option>
             <option value="traveler">Traveling Merchant</option>
             <option value="comet">A comet (now)</option>
@@ -7519,6 +7632,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
       <video id="video" playsinline></video>
       <canvas class="remix-fx" id="remixFx" aria-hidden="true"></canvas>
       <div class="remix-tag" id="remixTag" aria-hidden="true"><span>REMIX</span></div>
+      <div class="stutter-tag" id="stutterTag" aria-hidden="true"><i><span>AGAIN<b></b></span></i></div>
       <div class="burst-vignette" id="burstVignette"></div>
       <div class="subtitle-vignette" id="subtitleVignette"></div>
       <div class="cc-edge" id="ccEdge" aria-hidden="true"><p class="cc-edge-text" id="ccEdgeText"></p></div>
@@ -7557,6 +7671,12 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
           <button class="continue-btn" id="continueBtn">Continue</button>
         </div>
       </div>
+      <button type="button" class="video-fs-btn video-fs-exit" id="videoFsExitBtn" title="Leave fullscreen (Esc)" aria-label="Leave fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vfs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="vfs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+      <div class="vol-osd" id="volOsd" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg><span class="vol-osd-bar"><i id="volOsdFill"></i></span><b id="volOsdNum">100%</b></div>
+      <div class="fs-tip" id="fsTip" role="status" hidden>
+        <p><kbd>↑</kbd><kbd>↓</kbd> change the volume</p>
+        <p><kbd>Esc</kbd> leaves fullscreen</p>
+      </div>
       <div class="video-slow" id="videoSlow" role="status" hidden>
         <span id="videoSlowText"></span>
         <span class="video-slow-actions">
@@ -7587,6 +7707,7 @@ html.pixel .imp-pause-title { font-size: calc(40px * var(--ts, 1)) !important; l
           </button>
           <input type="range" id="videoVolumeInput" min="0" max="100" step="1" value="100" aria-label="Video volume">
         </div>
+        <button type="button" class="video-fs-btn" id="videoFsBtn" title="Fullscreen (Esc leaves it)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vfs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="vfs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
         <button class="skip-btn" id="skipBtn" style="display:none">Skip ⏭</button>
       </div>
     </div>
@@ -8165,7 +8286,7 @@ var RHLogic = (function () {
     // how your folders are set up (the folders themselves aren't in the backup)
     'dapf-meta', 'handpicked-groups-meta', 'pack-imported',
     // measured from your videos (saves measuring them again)
-    'duration-cache', 'bpm-cache', 'video-loudness'
+    'duration-cache', 'bpm-cache', 'stutter-cache', 'video-loudness'
   ];
   const BACKUP_KIND = 'save-backup';
 
@@ -8266,6 +8387,301 @@ var RHLogic = (function () {
   function cardCopies(list, k) { return list.filter(x => x === k).length; }
   function withoutOneCopy(list, k) { const i = list.indexOf(k); return i < 0 ? list.slice() : list.slice(0, i).concat(list.slice(i + 1)); }
 
+  // ---- MP4 soundtrack: where each piece of the audio sits in the file, read from the file's index
+  // (its 'moov' box). Lets the game read only the sound of a big video instead of the whole file.
+  // bytes: the moov box, from its header. Returns null when there's no audio track it can read this
+  // way (no sound, an unknown sound format, or a "fragmented" file without sample tables). ----
+  function mp4AudioTrack(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const type = o => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+    const u64 = o => dv.getUint32(o) * 4294967296 + dv.getUint32(o + 4);
+    function kids(a, b) { // the boxes inside the bytes from a to b
+      const out = [];
+      let p = a;
+      while (p + 8 <= b) {
+        let size = dv.getUint32(p), hdr = 8;
+        if (size === 1) { if (p + 16 > b) break; size = u64(p + 8); hdr = 16; }
+        else if (size === 0) size = b - p;
+        if (size < hdr || p + size > b) break;
+        out.push({ type: type(p + 4), start: p + hdr, end: p + size });
+        p += size;
+      }
+      return out;
+    }
+    const pick = (list, t) => list.find(x => x.type === t) || null;
+    const inside = (box, t) => box ? pick(kids(box.start, box.end), t) : null;
+    const moov = pick(kids(0, bytes.byteLength), 'moov');
+    if (!moov) return null;
+    const mvhd = inside(moov, 'mvhd');
+    const movieScale = mvhd && mvhd.end - mvhd.start >= 24 ? dv.getUint32(mvhd.start + (bytes[mvhd.start] === 1 ? 20 : 12)) : 0;
+    for (const trak of kids(moov.start, moov.end).filter(b => b.type === 'trak')) {
+      const mdia = inside(trak, 'mdia');
+      const hdlr = inside(mdia, 'hdlr');
+      if (!hdlr || hdlr.end - hdlr.start < 12 || type(hdlr.start + 8) !== 'soun') continue;
+      const mdhd = inside(mdia, 'mdhd');
+      const stbl = inside(inside(mdia, 'minf'), 'stbl');
+      if (!mdhd || !stbl) continue;
+      const scale = dv.getUint32(mdhd.start + (bytes[mdhd.start] === 1 ? 20 : 12));
+      const parts = kids(stbl.start, stbl.end);
+      const stsd = pick(parts, 'stsd'), stts = pick(parts, 'stts'), stsc = pick(parts, 'stsc'), stsz = pick(parts, 'stsz');
+      const co = pick(parts, 'co64') || pick(parts, 'stco');
+      if (!scale || !stsd || !stts || !stsc || !stsz || !co) continue;
+      // the sound format: AAC or MP3 ('mp4a', '.mp3') or Opus
+      const entry = kids(stsd.start + 8, stsd.end)[0];
+      if (!entry || entry.end - entry.start < 28) continue;
+      const ver = dv.getUint16(entry.start + 8);
+      let channels = dv.getUint16(entry.start + 16), sampleRate = dv.getUint32(entry.start + 24) / 65536;
+      if (ver === 2 && entry.end - entry.start >= 64) { sampleRate = dv.getFloat64(entry.start + 32); channels = dv.getUint32(entry.start + 40); }
+      const sub = kids(entry.start + 28 + (ver === 1 ? 16 : ver === 2 ? 36 : 0), entry.end);
+      let codec = null, description = null;
+      if (entry.type === 'mp4a') {
+        const esds = pick(sub, 'esds') || inside(pick(sub, 'wave'), 'esds');
+        const es = esds ? readEsds(bytes, esds.start + 4, esds.end) : null;
+        if (es && (es.oti === 0x40 || (es.oti >= 0x66 && es.oti <= 0x68)) && es.config && es.config.length >= 2) {
+          const c = es.config;
+          let aot = c[0] >> 3;
+          if (aot === 31) aot = 32 + (((c[0] & 7) << 3) | (c[1] >> 5));
+          else {
+            const rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+            const fi = ((c[0] & 7) << 1) | (c[1] >> 7), ch = (c[1] >> 3) & 15;
+            if (rates[fi]) sampleRate = rates[fi];
+            if (ch >= 1 && ch <= 6) channels = ch; else if (ch === 7) channels = 8;
+          }
+          codec = 'mp4a.40.' + aot;
+          description = c;
+        } else if (es && (es.oti === 0x69 || es.oti === 0x6B)) codec = 'mp3';
+      } else if (entry.type === '.mp3') codec = 'mp3';
+      else if (entry.type === 'Opus') {
+        const d = pick(sub, 'dOps');
+        if (d && d.end - d.start >= 11) {
+          // WebCodecs wants it as an "OpusHead" (the same facts, little-endian)
+          const head = new Uint8Array(8 + (d.end - d.start));
+          const h = new DataView(head.buffer);
+          head.set([79, 112, 117, 115, 72, 101, 97, 100]);
+          head[8] = 1; head[9] = bytes[d.start + 1];
+          h.setUint16(10, dv.getUint16(d.start + 2), true);
+          h.setUint32(12, dv.getUint32(d.start + 4), true);
+          h.setInt16(16, dv.getInt16(d.start + 8), true);
+          head.set(bytes.subarray(d.start + 10, d.end), 18);
+          codec = 'opus'; description = head; sampleRate = 48000; channels = bytes[d.start + 1] || channels;
+        }
+      }
+      if (!codec) continue;
+      // each piece's size, place in the file and time
+      const count = dv.getUint32(stsz.start + 8), fixed = dv.getUint32(stsz.start + 4);
+      if (!count || (!fixed && stsz.start + 12 + count * 4 > stsz.end)) continue;
+      const sizes = new Uint32Array(count);
+      for (let i = 0; i < count; i++) sizes[i] = fixed || dv.getUint32(stsz.start + 12 + i * 4);
+      const wide = co.type === 'co64';
+      const nChunks = Math.min(dv.getUint32(co.start + 4), Math.floor((co.end - co.start - 8) / (wide ? 8 : 4)));
+      const chunkAt = c => wide ? u64(co.start + 8 + c * 8) : dv.getUint32(co.start + 8 + c * 4);
+      const offsets = new Float64Array(count);
+      const nsc = Math.min(dv.getUint32(stsc.start + 4), Math.floor((stsc.end - stsc.start - 8) / 12));
+      let si = 0;
+      for (let e = 0; e < nsc && si < count; e++) {
+        const b = stsc.start + 8 + e * 12;
+        const first = dv.getUint32(b) - 1, per = dv.getUint32(b + 4);
+        const last = e + 1 < nsc ? dv.getUint32(b + 12) - 1 : nChunks;
+        for (let c = first; c < Math.min(last, nChunks) && si < count; c++) {
+          let off = chunkAt(c);
+          for (let k = 0; k < per && si < count; k++) { offsets[si] = off; off += sizes[si]; si++; }
+        }
+      }
+      if (si < count) continue; // the tables don't add up
+      const times = new Float64Array(count + 1);
+      const nts = Math.min(dv.getUint32(stts.start + 4), Math.floor((stts.end - stts.start - 8) / 8));
+      let ti = 0, t = 0;
+      for (let e = 0; e < nts && ti < count; e++) {
+        const b = stts.start + 8 + e * 8;
+        const n = dv.getUint32(b), d = dv.getUint32(b + 4);
+        for (let k = 0; k < n && ti < count; k++) { times[ti++] = t; t += d; }
+      }
+      if (ti < count) continue;
+      times[count] = t;
+      // the edit list: a delay before the sound starts, and the encoder's lead-in to skip
+      let skip = 0, delay = 0;
+      const elst = inside(inside(trak, 'edts'), 'elst');
+      if (elst) {
+        const v = bytes[elst.start], w = v === 1 ? 20 : 12;
+        const n = dv.getUint32(elst.start + 4);
+        for (let e = 0; e < n; e++) {
+          const b = elst.start + 8 + e * w;
+          if (b + w > elst.end) break;
+          const segDur = v === 1 ? u64(b) : dv.getUint32(b);
+          const mediaTime = v === 1 ? dv.getInt32(b + 8) * 4294967296 + dv.getUint32(b + 12) : dv.getInt32(b + 4);
+          if (mediaTime === -1) { if (movieScale) delay += segDur / movieScale; continue; }
+          skip = mediaTime / scale;
+          break;
+        }
+      }
+      return { codec, description, sampleRate, channels, scale, count, offsets, sizes, times, skip, delay };
+    }
+    return null;
+  }
+  // the parts of an 'esds' box that matter: the codec number and its setup bytes
+  function readEsds(bytes, a, b) {
+    let p = a;
+    const len = () => { let n = 0; for (let k = 0; k < 4 && p < b; k++) { const c = bytes[p++]; n = (n << 7) | (c & 0x7f); if (!(c & 0x80)) break; } return n; };
+    const out = { oti: 0, config: null };
+    while (p + 2 <= b) {
+      const tag = bytes[p++];
+      const end = Math.min(b, (() => { const n = len(); return p + n; })());
+      if (tag === 0x03) { const flags = bytes[p + 2]; p += 3; if (flags & 0x80) p += 2; if (flags & 0x40) p += 1 + bytes[p]; if (flags & 0x20) p += 2; continue; } // holds the others
+      if (tag === 0x04) { out.oti = bytes[p]; p += 13; continue; } // holds the setup bytes
+      if (tag === 0x05) { out.config = bytes.slice(p, end); return out; }
+      p = end;
+    }
+    return out;
+  }
+  // The bytes to read for the sound from `from` to `to` seconds: neighbouring pieces are read
+  // together (small gaps of picture between them too). Two pieces before `from` are included, so
+  // the decoder is warmed up. Returns [{ at, len, first, last }] (pieces first to last - 1).
+  function mp4AudioRuns(track, from, to, maxGap = 65536, maxRun = 4194304) {
+    const pres = i => track.times[i] / track.scale - track.skip + track.delay;
+    let a = 0;
+    while (a < track.count && pres(a + 1) <= from) a++;
+    a = Math.max(0, a - 2);
+    let z = a;
+    while (z < track.count && pres(z) < to) z++;
+    const runs = [];
+    let cur = null;
+    for (let i = a; i < z; i++) {
+      const at = track.offsets[i], end = at + track.sizes[i];
+      if (cur && at >= cur.at + cur.len && at - (cur.at + cur.len) <= maxGap && end - cur.at <= maxRun) { cur.len = end - cur.at; cur.last = i + 1; }
+      else { cur = { at, len: track.sizes[i], first: i, last: i + 1 }; runs.push(cur); }
+    }
+    return runs;
+  }
+
+  // ---- Tempo from an onset curve (how much the volume jumps, about 86 times a second) ----
+  // Smooths it slightly, so beats that fall between two frames still line up, and takes away its average
+  function smoothOnsets(raw) {
+    const n = raw.length;
+    const kernel = [0.1, 0.25, 0.3, 0.25, 0.1];
+    const o = new Float32Array(n);
+    let mean = 0;
+    for (let f = 0; f < n; f++) {
+      let v = 0;
+      for (let k = -2; k <= 2; k++) { const idx = f + k; if (idx >= 0 && idx < n) v += raw[idx] * kernel[k + 2]; }
+      o[f] = v;
+      mean += v;
+    }
+    mean /= n;
+    for (let f = 0; f < n; f++) o[f] -= mean;
+    return o;
+  }
+  // Autocorrelation; each candidate tempo is also checked at 2x, 3x, 4x its beat length so the
+  // true beat wins over half/double-time look-alikes. Returns { bestLag, lag (sub-frame), bpm
+  // (60 to 200, not folded), strength (how strongly it repeats: 0 = random, 1 = perfect) } or null
+  function tempoOf(o, fps) {
+    const n = o.length;
+    const minLag = Math.max(2, Math.floor(fps * 60 / 200));
+    const maxLag = Math.min(Math.floor((n - 2) / 4), Math.ceil(fps * 60 / 60));
+    if (maxLag <= minLag + 2) return null;
+    const topLag = Math.min(n - 2, maxLag * 4 + 1);
+    const ac = new Float32Array(topLag + 2);
+    for (let lag = 0; lag <= topLag + 1 && lag < n; lag++) {
+      let s = 0;
+      for (let i = 0; i + lag < n; i++) s += o[i] * o[i + lag];
+      ac[lag] = s / (n - lag);
+    }
+    const ac0 = ac[0];
+    if (!(ac0 > 0)) return null;
+    const comb = (lag) => ac[lag] + ac[2 * lag] / 2 + ac[3 * lag] / 3 + ac[4 * lag] / 4;
+    let bestLag = 0, bestScore = -Infinity;
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      const bpm = 60 * fps / lag;
+      const prior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120) / 1.0, 2));
+      const score = comb(lag) * prior;
+      if (score > bestScore) { bestScore = score; bestLag = lag; }
+    }
+    const strength = ac[bestLag] / ac0;
+    // Sub-frame precision
+    const a = ac[bestLag - 1], b = ac[bestLag], c = ac[bestLag + 1];
+    const denom = a - 2 * b + c;
+    const lag = denom !== 0 ? bestLag + 0.5 * (a - c) / denom : bestLag;
+    return { bestLag, lag, bpm: 60 * fps / lag, strength };
+  }
+
+  // ---- Stutter: the fastest part of a video, repeated a few times ----
+  const STUTTER_WINDOW = 10, STUTTER_STEP = 2; // seconds: how long each measured part is, and how far apart they start
+  const STUTTER_MIN_STRENGTH = 0.2;            // below this, a part has no clear beat
+  // One part of the soundtrack. o1, o2: onset curves of the whole sound (full range, bass), 0 to 1;
+  // from: its first frame; win: its length in frames. Returns { start: seconds, on its first beat;
+  // bpm (null: no clear beat); strength; busy: how much the volume jumps in it }
+  function stutterWindow(o1, o2, from, win, fps) {
+    const raw = new Float32Array(win);
+    let busy = 0;
+    for (let f = 0; f < win; f++) { raw[f] = o1[from + f] + o2[from + f]; busy += raw[f]; }
+    const r = tempoOf(smoothOnsets(raw), fps);
+    const clear = !!r && r.strength >= STUTTER_MIN_STRENGTH;
+    // where its beats fall: the offset (within one beat) that lands on the most volume jumps
+    const L = clear ? r.lag : fps / 2;
+    let best = 0, bestSum = -1;
+    for (let ph = 0; ph < Math.ceil(L); ph++) {
+      let sum = 0;
+      for (let k = 0; ; k++) { const f = Math.round(ph + k * L); if (f >= win) break; sum += raw[f]; }
+      if (sum > bestSum) { bestSum = sum; best = ph; }
+    }
+    return { start: (from + best) / fps, bpm: clear ? r.bpm : null, strength: r ? r.strength : 0, busy: busy / win };
+  }
+  // The parts to repeat, best first (up to `max`, never overlapping): the highest BPM with a clear beat.
+  // With no clear beat anywhere, the busiest parts, on a half-second beat.
+  // Each: [start seconds, bpm (0: no clear beat), beat length in seconds]
+  function stutterCandidates(windows, max = 6) {
+    const clear = windows.filter(w => w.bpm);
+    const band = w => Math.round(Math.log(w.bpm) / Math.log(1.02)); // BPMs within about 2% count as the same: the clearer beat wins
+    const pool = clear.length ? clear.slice().sort((a, b) => band(b) - band(a) || b.strength - a.strength)
+      : windows.slice().sort((a, b) => b.busy - a.busy);
+    const out = [];
+    for (const w of pool) {
+      if (out.length >= max) break;
+      if (out.some(c => Math.abs(c[0] - w.start) < STUTTER_WINDOW)) continue;
+      out.push([Math.round(w.start * 1000) / 1000, w.bpm ? Math.round(w.bpm * 10) / 10 : 0, w.bpm ? Math.round(600000 / w.bpm) / 10000 : 0.5]);
+    }
+    return out;
+  }
+  // With a funscript: the parts with the quickest strokes (a stroke: down and back up; moves under
+  // 10 count as standing still). The beat is one stroke and each part starts at the bottom of one.
+  // Same answer as stutterCandidates.
+  function funscriptStutter(actions, max = 6) {
+    const bottoms = [];
+    if (!actions || actions.length < 3) return [];
+    let dir = 0, ext = actions[0];
+    for (let i = 1; i < actions.length; i++) {
+      const a = actions[i];
+      if (dir === 0) { if (Math.abs(a.pos - ext.pos) >= 10) { dir = a.pos > ext.pos ? 1 : -1; if (dir > 0) bottoms.push(ext.at / 1000); ext = a; } }
+      else if (dir > 0) { if (a.pos >= ext.pos) ext = a; else if (ext.pos - a.pos >= 10) { dir = -1; ext = a; } }
+      else { if (a.pos <= ext.pos) ext = a; else if (a.pos - ext.pos >= 10) { bottoms.push(ext.at / 1000); dir = 1; ext = a; } }
+    }
+    const windows = [];
+    if (bottoms.length < 4) return [];
+    for (let s = Math.floor(bottoms[0]); s + STUTTER_WINDOW <= bottoms[bottoms.length - 1] + STUTTER_STEP; s += STUTTER_STEP) {
+      const inWin = bottoms.filter(b => b >= s && b < s + STUTTER_WINDOW);
+      if (inWin.length < 4) continue; // 3 strokes or more
+      const beat = (inWin[inWin.length - 1] - inWin[0]) / (inWin.length - 1);
+      if (!(beat > 0.15)) continue;
+      windows.push({ start: inWin[0], bpm: 60 / beat, strength: 1, busy: 0 });
+    }
+    return windows.length ? stutterCandidates(windows, max) : [];
+  }
+  // Which part this round repeats: the best of `cands` whose `beats` beats lie wholly between `from`
+  // and `to` (seconds) and, when `segments` are given (a Remix), inside one of them.
+  // Returns { start, len } or null
+  function stutterChoose(cands, opts) {
+    const beats = opts.beats || 4;
+    for (const c of cands || []) {
+      const start = c[0], len = beats * c[2];
+      if (!(len >= 0.3) || start < opts.from || start + len > opts.to) continue;
+      if (opts.segments && !opts.segments.some(p => start >= p.start && start + len <= p.end)) continue;
+      return { start, len };
+    }
+    return null;
+  }
+  // how many times the part plays again: the setting, give or take one (at least once)
+  function stutterRepeatCount(setting, rng) { return Math.max(1, setting - 1 + Math.floor(rng() * 3)); }
+  function stutterRepeatsLabel(setting) { return Math.max(1, setting - 1) + '\u2013' + (setting + 1) + ' times'; }
+
   return {
     chopTier, SPEED_DEMON_CUT, RANDOM_DICE_CUT, roundCutFraction, placeFountains, cardCopies, withoutOneCopy,
     extractNumber, normalizeDapfSort, normalizeMixWeight, BPM_SAMPLES, DEFAULT_BPM_SAMPLE, normalizeBpmSample, bpmSampleFromSaved, mixLabel, rankValues, applyMixScores,
@@ -8273,7 +8689,9 @@ var RHLogic = (function () {
     boardRowCol, wellsClash, laddersClash, spreadWells, spreadLadders,
     BACKUP_KEYS, makeBackup, readBackup,
     PLAYABLE_EXT, OTHER_VIDEO_EXT, mediaErrorKind, videoProblemText, videoProblemShort, walkMp4, videoCodecIn, checkVideos,
-    parseFunscript, isFunscriptName, funscriptBase, funscriptNext, strokePosition, funscriptVibe
+    parseFunscript, isFunscriptName, funscriptBase, funscriptNext, strokePosition, funscriptVibe,
+    mp4AudioTrack, mp4AudioRuns, smoothOnsets, tempoOf, STUTTER_WINDOW, stutterWindow, stutterCandidates, funscriptStutter, stutterChoose,
+    stutterRepeatCount, stutterRepeatsLabel
   };
 })();
 </script>
@@ -9479,11 +9897,19 @@ var RHLogic = (function () {
   }
 
   async function analyzeBpm(file, sample) {
+    // let the page breathe between files (keeps the app responsive while a folder is scanned)
+    await new Promise(r => setTimeout(r, 40));
+    let pcm = null;
+    try { pcm = await bpmSoundMp4(file, sample); } catch (e) { pcm = null; } // MP4: only its sound is read
+    if (!pcm) pcm = await bpmSoundWhole(file, sample);
+    return pcm ? bpmFromSound(pcm.mono, pcm.sr, file.name) : null;
+  }
+  // the sound to measure: `sample` seconds from the middle (0: all of it), as one channel at 16 kHz.
+  // Read from the whole file: other kinds of video, or an MP4 the quick way can't read.
+  async function bpmSoundWhole(file, sample) {
     if (file.size > BPM_MAX_FILE_BYTES) return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC || typeof OfflineAudioContext === 'undefined') return null;
-    // let the page breathe between files (keeps the app responsive while a folder is scanned)
-    await new Promise(r => setTimeout(r, 40));
     // An offline context at 16 kHz decodes the soundtrack straight to that rate,
     // instead of a full-quality copy of the whole file
     const decoder = new OfflineAudioContext(1, 1, BPM_SAMPLE_RATE);
@@ -9494,13 +9920,35 @@ var RHLogic = (function () {
     const winLen = sample > 0 ? Math.min(audio.length, Math.floor(sr * sample)) : audio.length; // that many seconds from the middle, or all of it
     if (winLen < sr * 6) return null;                             // too short to judge
     const start = Math.floor((audio.length - winLen) / 2);
-
     const mono = new Float32Array(winLen);
     for (let c = 0; c < audio.numberOfChannels; c++) {
       const data = audio.getChannelData(c);
       for (let i = 0; i < winLen; i++) mono[i] += data[start + i] / audio.numberOfChannels;
     }
-
+    return { mono, sr };
+  }
+  // the same, from an MP4's sound alone (see openMp4Audio): any size of file. "All of it" stops at
+  // an hour from the middle, which keeps the memory it needs about the same as before. A small file
+  // that's mostly needed anyway is quicker the old way (same result).
+  const BPM_MP4_WHOLE_MAX = 3600, BPM_MP4_SMALL = 64 * 1024 * 1024;
+  async function bpmSoundMp4(file, sample, always) {
+    const src = await openMp4Audio(file);
+    if (!src) return null;
+    if (!always && file.size <= BPM_MP4_SMALL && !(sample > 0 && sample * 2 < src.total)) return null;
+    const sr = BPM_SAMPLE_RATE;
+    const total = Math.floor(src.total * sr);
+    const winLen = Math.min(total, Math.floor(sr * (sample > 0 ? sample : BPM_MP4_WHOLE_MAX)));
+    if (winLen < sr * 6) return null;
+    const from = Math.floor((total - winLen) / 2) / sr;
+    const mono = new Float32Array(winLen);
+    await src.read(sr, from, from + winLen / sr, (block, at) => {
+      if (at >= winLen) return;
+      mono.set(at + block.length > winLen ? block.subarray(0, winLen - at) : block, at);
+    });
+    return { mono, sr };
+  }
+  function bpmFromSound(mono, sr, name) {
+    const winLen = mono.length;
     // Bass-only copy (kick drums carry the beat in most music)
     const off = new OfflineAudioContext(1, winLen, sr);
     const buf = off.createBuffer(1, winLen, sr);
@@ -9512,8 +9960,9 @@ var RHLogic = (function () {
     lp.frequency.value = 180;
     src.connect(lp).connect(off.destination);
     src.start();
-    const bass = (await off.startRendering()).getChannelData(0);
-
+    return off.startRendering().then(r => bpmFromCurves(mono, r.getChannelData(0), sr, winLen, name));
+  }
+  function bpmFromCurves(mono, bass, sr, winLen, name) {
     const hop = Math.max(64, Math.round(sr / 86)), frame = hop * 2, fps = sr / hop; // ~86 frames per second at any rate
     const n = Math.floor((winLen - frame) / hop);
     if (n < 64) return null;
@@ -9533,56 +9982,297 @@ var RHLogic = (function () {
       return o;
     }
     const o1 = onsets(mono), o2 = onsets(bass);
-    // Combine and soften slightly, so beats that fall between two frames still line up
+    // Combine, then soften slightly and take away the average (see smoothOnsets)
     const raw = new Float32Array(n);
     for (let f = 0; f < n; f++) raw[f] = o1[f] + o2[f];
-    const kernel = [0.1, 0.25, 0.3, 0.25, 0.1];
-    const o = new Float32Array(n);
-    let mean = 0;
-    for (let f = 0; f < n; f++) {
-      let v = 0;
-      for (let k = -2; k <= 2; k++) { const idx = f + k; if (idx >= 0 && idx < n) v += raw[idx] * kernel[k + 2]; }
-      o[f] = v;
-      mean += v;
-    }
-    mean /= n;
-    for (let f = 0; f < n; f++) o[f] -= mean;
-
-    // Autocorrelation; each candidate tempo is also checked at 2x, 3x, 4x its
-    // beat length so the true beat wins over half/double-time look-alikes
-    const minLag = Math.max(2, Math.floor(fps * 60 / 200));
-    const maxLag = Math.min(Math.floor((n - 2) / 4), Math.ceil(fps * 60 / 60));
-    if (maxLag <= minLag + 2) return null;
-    const topLag = Math.min(n - 2, maxLag * 4 + 1);
-    const ac = new Float32Array(topLag + 2);
-    for (let lag = 0; lag <= topLag + 1 && lag < n; lag++) {
-      let s = 0;
-      for (let i = 0; i + lag < n; i++) s += o[i] * o[i + lag];
-      ac[lag] = s / (n - lag);
-    }
-    const ac0 = ac[0];
-    if (!(ac0 > 0)) return null;
-    const comb = (lag) => ac[lag] + ac[2 * lag] / 2 + ac[3 * lag] / 3 + ac[4 * lag] / 4;
-    let bestLag = 0, bestScore = -Infinity;
-    for (let lag = minLag; lag <= maxLag; lag++) {
-      const bpm = 60 * fps / lag;
-      const prior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120) / 1.0, 2));
-      const score = comb(lag) * prior;
-      if (score > bestScore) { bestScore = score; bestLag = lag; }
-    }
-    // How strongly the signal repeats at that beat (0 = random, 1 = perfect)
-    const strength = ac[bestLag] / ac0;
-    if (window.__bpmDebug) window.__bpmDebug.push({ name: file.name, rawBpm: 60 * fps / bestLag, strength });
-    if (!(strength >= BPM_MIN_STRENGTH)) return null; // no clear beat
-
-    // Sub-frame precision
-    const a = ac[bestLag - 1], b = ac[bestLag], c = ac[bestLag + 1];
-    const denom = a - 2 * b + c;
-    const lag = denom !== 0 ? bestLag + 0.5 * (a - c) / denom : bestLag;
-    let bpm = 60 * fps / lag;
+    const r = RHLogic.tempoOf(RHLogic.smoothOnsets(raw), fps);
+    if (!r) return null;
+    if (window.__bpmDebug) window.__bpmDebug.push({ name, rawBpm: 60 * fps / r.bestLag, strength: r.strength });
+    if (!(r.strength >= BPM_MIN_STRENGTH)) return null; // no clear beat
+    let bpm = 60 * fps / r.lag;
     while (bpm < BPM_MIN) bpm *= 2;
     while (bpm >= BPM_MAX) bpm /= 2;
     return Math.round(bpm);
+  }
+
+  // ---- Reading only the sound of an MP4 / MOV / M4V. The file's index says where each piece of
+  // audio is, so only those bytes are read, and they're decoded a little at a time (WebCodecs).
+  // A big video needs no more memory than a small one. The sound comes out as one channel at the
+  // rate asked for, changed to that rate the same way the browser does it for a whole file. ----
+  const mp4AudioIndexes = new Map(); // the last few files' sound indexes, so measuring twice reads them once
+  async function readMp4AudioIndex(file) {
+    let off = 0, guard = 0;
+    while (off + 8 <= file.size && guard++ < 500) {
+      const head = new DataView(await file.slice(off, off + 16).arrayBuffer());
+      if (head.byteLength < 8) return null;
+      let size = head.getUint32(0), hdr = 8;
+      const t = String.fromCharCode(head.getUint8(4), head.getUint8(5), head.getUint8(6), head.getUint8(7));
+      if (size === 1) { if (head.byteLength < 16) return null; size = head.getUint32(8) * 4294967296 + head.getUint32(12); hdr = 16; }
+      else if (size === 0) size = file.size - off;
+      if (size < hdr) return null;
+      if (t === 'moov') {
+        if (size > 160 * 1024 * 1024) return null;
+        return RHLogic.mp4AudioTrack(new Uint8Array(await file.slice(off, off + size).arrayBuffer()));
+      }
+      off += size;
+    }
+    return null;
+  }
+  // null when this file can't be read this way; else { total: seconds, read(rate, from, to, onBlock) }
+  async function openMp4Audio(file) {
+    if (typeof AudioDecoder === 'undefined' || typeof EncodedAudioChunk === 'undefined' || typeof OfflineAudioContext === 'undefined') return null;
+    if (!/\.(mp4|m4v|mov)$/i.test(file.name)) return null;
+    const key = bpmKey(file);
+    let tr = mp4AudioIndexes.get(key);
+    if (tr === undefined) {
+      try { tr = await readMp4AudioIndex(file); } catch (e) { tr = null; }
+      mp4AudioIndexes.set(key, tr);
+      if (mp4AudioIndexes.size > 4) mp4AudioIndexes.delete(mp4AudioIndexes.keys().next().value);
+    }
+    if (!tr) return null;
+    const config = { codec: tr.codec, sampleRate: Math.round(tr.sampleRate) || 48000, numberOfChannels: tr.channels || 2 };
+    if (tr.description) config.description = tr.description;
+    let ok = false;
+    try { ok = !!(await AudioDecoder.isConfigSupported(config)).supported; } catch (e) { ok = false; }
+    if (!ok) return null;
+    const total = Math.max(0, tr.times[tr.count] / tr.scale - tr.skip + tr.delay);
+    return { total, read: (rate, from, to, onBlock) => readMp4Sound(file, tr, config, rate, from, to, onBlock) };
+  }
+  // a float WAV in memory: lets the browser's own decoder change the rate, as it does for whole files
+  function floatWav(samples, sr) {
+    const buf = new ArrayBuffer(44 + samples.length * 4), v = new DataView(buf);
+    const w = (o, t) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 4, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 32, true); w(36, 'data'); v.setUint32(40, samples.length * 4, true);
+    new Float32Array(buf, 44).set(samples);
+    return buf;
+  }
+  // Decodes the sound from `from` to `to` seconds. onBlock(samples, at) gets it in order, a block at a
+  // time (at: where the block starts, counted in samples from `from`).
+  async function readMp4Sound(file, tr, config, rate, from, to, onBlock) {
+    const runs = RHLogic.mp4AudioRuns(tr, from, to);
+    let failed = null, nr = 0;            // nr: the decoded sound's own rate
+    const first = runs.length ? runs[0].first : 0;
+    const pres = i => tr.times[i] / tr.scale - tr.skip + tr.delay;
+    let next = null;                      // where the next decoded sample goes (counted from `from`)
+    let buf = new Float32Array(0), bufAt = 0, written = 0; // decoded, not yet changed to `rate`: buf[0] is sample bufAt; written = where the next one goes
+    let unit = 1, blockN = 0, ov = 0, done = 0, limit = Infinity; // done: native samples already sent on
+    const room = need => { // makes buf big enough for `need` samples from bufAt
+      if (need <= buf.length) return;
+      const nb = new Float32Array(Math.max(need, buf.length * 2, 65536));
+      nb.set(buf.subarray(0, written - bufAt));
+      buf = nb;
+    };
+    const dec = new AudioDecoder({
+      output: data => {
+        try {
+          if (!nr) {
+            nr = data.sampleRate;
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            unit = nr / gcd(nr, rate);
+            blockN = unit * Math.ceil(30 * nr / unit);
+            ov = unit * Math.ceil(0.25 * nr / unit);
+            limit = Math.round((to - from) * nr);
+          }
+          const n = data.numberOfFrames, ch = data.numberOfChannels;
+          const mono = new Float32Array(n);
+          if (data.format === 'f32') { // all channels in one
+            const all = new Float32Array(n * ch);
+            data.copyTo(all, { planeIndex: 0 });
+            for (let i = 0; i < n; i++) { let v = 0; for (let c = 0; c < ch; c++) v += all[i * ch + c]; mono[i] = v / ch; }
+          } else {
+            const one = new Float32Array(n);
+            for (let c = 0; c < ch; c++) { data.copyTo(one, { planeIndex: c, format: 'f32-planar' }); for (let i = 0; i < n; i++) mono[i] += one[i] / ch; }
+          }
+          // The decoder's own timestamps can't be trusted (it counts from 0), so the sound is placed by
+          // counting: it starts where the first piece belongs. Some decoders drop the encoder's lead-in
+          // themselves (Opus does, AAC and MP3 don't): what's missing from the first piece was dropped.
+          if (next === null) {
+            const expect = Math.round((tr.times[first + 1] - tr.times[first]) / tr.scale * nr);
+            next = Math.round((pres(first) - from) * nr) + Math.max(0, expect - n);
+          }
+          const at = next;
+          next += n;
+          let skipN = Math.max(0, written - at);     // before `from`
+          if (skipN >= n) return;
+          if (at > written) { room(at - bufAt); buf.fill(0, written - bufAt, at - bufAt); written = at; } // a gap: silence
+          const len = n - skipN;
+          room(written - bufAt + len);
+          buf.set(mono.subarray(skipN), written - bufAt);
+          written += len;
+        } catch (e) { failed = failed || e; } finally { data.close(); }
+      },
+      error: e => { failed = failed || e; }
+    });
+    // sends on whole blocks of about 30 seconds (with a little extra either side, so the rate change has
+    // no seams); at the end, whatever is left
+    const drain = async (end) => {
+      if (!nr) return;
+      const stop = Math.min(written, limit);
+      while (end ? done < stop : done + blockN + ov <= stop) {
+        const blockEnd = end ? Math.min(stop, done + blockN) : done + blockN;
+        const inA = Math.max(0, done - ov), inB = Math.min(written, blockEnd + ov);
+        const input = buf.subarray(inA - bufAt, inB - bufAt);
+        let out;
+        if (nr === rate) out = input.slice();
+        else out = (await new OfflineAudioContext(1, 1, rate).decodeAudioData(floatWav(input, nr))).getChannelData(0);
+        const k = rate / nr;
+        const keepA = Math.round((done - inA) * k), keepN = Math.round((blockEnd - done) * k);
+        const piece = new Float32Array(keepN);
+        piece.set(out.subarray(keepA, Math.min(out.length, keepA + keepN)));
+        onBlock(piece, Math.round(done * k));
+        done = blockEnd;
+        // let go of what's no longer needed
+        const drop = Math.max(0, done - ov) - bufAt;
+        if (drop > 0) { buf.copyWithin(0, drop, written - bufAt); bufAt += drop; }
+      }
+    };
+    dec.configure(config);
+    try {
+      for (const run of runs) {
+        if (failed) throw failed;
+        const bytes = new Uint8Array(await file.slice(run.at, run.at + run.len).arrayBuffer());
+        for (let i = run.first; i < run.last; i++) {
+          const o = tr.offsets[i] - run.at;
+          if (o + tr.sizes[i] > bytes.length) throw new Error('the sound runs past the end of the file');
+          dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round((tr.times[i] / tr.scale - tr.skip + tr.delay) * 1e6), data: bytes.subarray(o, o + tr.sizes[i]) }));
+        }
+        while (dec.decodeQueueSize > 48 && !failed) await new Promise(r => setTimeout(r, 2));
+        await drain(false);
+      }
+      await dec.flush();
+      if (failed) throw failed;
+      await drain(true);
+    } finally {
+      try { if (dec.state !== 'closed') dec.close(); } catch (e) { /* already closed */ }
+    }
+  }
+
+  // ---- Stutter: finding a video's fastest part (see "Stutter" further down for playing it). A
+  // funscript's strokes when it has one; else its sound, measured in parts of 10 seconds.
+  // Results from the sound are saved per file, so each video is only measured once. ----
+  const stutterCache = new Map();  // file key -> [[start, bpm, beat], ...] (empty: nothing to repeat)
+  const stutterJobs = new Map();   // file key -> its measuring, under way
+  const stutterQueue = [];         // { file, key, res, urgent }: waiting to be measured, one at a time
+  let stutterBusy = false, stutterSaveTimer = null;
+  const stutterCacheReady = (async () => {
+    try {
+      const v = await loadSetting('stutter-cache');
+      if (v) Object.entries(JSON.parse(v)).forEach(([k, c]) => { if (Array.isArray(c)) stutterCache.set(k, c); });
+    } catch (e) { /* empty cache */ }
+  })();
+  function saveStutterCacheNow() {
+    clearTimeout(stutterSaveTimer);
+    stutterSaveTimer = null;
+    trimCache(stutterCache, 20000);
+    saveSetting('stutter-cache', JSON.stringify(Object.fromEntries(stutterCache)));
+  }
+  function saveStutterCacheSoon() {
+    clearTimeout(stutterSaveTimer);
+    stutterSaveTimer = setTimeout(saveStutterCacheNow, 500);
+  }
+  window.addEventListener('pagehide', () => { if (stutterSaveTimer) saveStutterCacheNow(); });
+  // the onset curves (full range and bass) of a whole soundtrack, fed a block at a time, so the
+  // sound itself needn't be kept. The same measure as the BPM's (see bpmFromSound).
+  function onsetStream(sr) {
+    const hop = Math.max(64, Math.round(sr / 86)), frame = hop * 2;
+    // bass: the BPM's low-pass (180 Hz, the browser's own filter formula), done here
+    const w0 = 2 * Math.PI * 180 / sr, cw = Math.cos(w0), alpha = Math.sin(w0) / (2 * Math.pow(10, 1 / 20));
+    const a0 = 1 + alpha, b0 = (1 - cw) / 2 / a0, b1 = (1 - cw) / a0, a1 = -2 * cw / a0, a2 = (1 - alpha) / a0;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    let restM = new Float32Array(0), restB = new Float32Array(0);
+    const envM = [], envB = [];
+    const level = (sig, base) => { let sum = 0; for (let j = 0; j < frame; j += 2) { const v = sig[base + j]; sum += v * v; } return Math.log(1 + 1000 * Math.sqrt(sum / (frame / 2))); };
+    return {
+      push(block) {
+        const bass = new Float32Array(block.length);
+        for (let i = 0; i < block.length; i++) {
+          const x = block[i], y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+          x2 = x1; x1 = x; y2 = y1; y1 = y; bass[i] = y;
+        }
+        const m = new Float32Array(restM.length + block.length); m.set(restM); m.set(block, restM.length);
+        const b = new Float32Array(restB.length + bass.length); b.set(restB); b.set(bass, restB.length);
+        let p = 0;
+        for (; p + frame <= m.length; p += hop) { envM.push(level(m, p)); envB.push(level(b, p)); }
+        restM = m.slice(p); restB = b.slice(p);
+      },
+      finish() {
+        const curve = env => {
+          const o = new Float32Array(env.length);
+          let max = 0;
+          for (let f = 1; f < env.length; f++) { o[f] = Math.max(0, env[f] - env[f - 1]); if (o[f] > max) max = o[f]; }
+          if (max > 0) for (let f = 0; f < o.length; f++) o[f] /= max;
+          return o;
+        };
+        return { o1: curve(envM), o2: curve(envB), fps: sr / hop };
+      }
+    };
+  }
+  async function analyzeStutter(file) {
+    const sr = BPM_SAMPLE_RATE;
+    let st = null;
+    try {
+      const src = await openMp4Audio(file);
+      if (src) { st = onsetStream(sr); await src.read(sr, 0, src.total, block => st.push(block)); }
+    } catch (e) { st = null; }
+    if (!st) { // other kinds of video: the whole file, as the BPM does it (not over 350 MB)
+      if (file.size > BPM_MAX_FILE_BYTES || typeof OfflineAudioContext === 'undefined') return [];
+      const audio = await new OfflineAudioContext(1, 1, sr).decodeAudioData(await file.arrayBuffer());
+      st = onsetStream(audio.sampleRate);
+      const chans = []; for (let c = 0; c < audio.numberOfChannels; c++) chans.push(audio.getChannelData(c));
+      for (let a = 0; a < audio.length; a += 1 << 20) {
+        const len = Math.min(1 << 20, audio.length - a), block = new Float32Array(len);
+        chans.forEach(d => { for (let i = 0; i < len; i++) block[i] += d[a + i] / chans.length; });
+        st.push(block);
+      }
+    }
+    const { o1, o2, fps } = st.finish();
+    const win = Math.round(RHLogic.STUTTER_WINDOW * fps), step = Math.round(2 * fps);
+    const windows = [];
+    for (let s = 0, k = 0; s + win <= o1.length; s += step, k++) {
+      windows.push(RHLogic.stutterWindow(o1, o2, s, win, fps));
+      if (k % 40 === 39) await new Promise(r => setTimeout(r, 0)); // let the page breathe
+    }
+    return RHLogic.stutterCandidates(windows);
+  }
+  // a video's parts to repeat, best first. urgent: it's about to play, so it goes first in the queue
+  async function stutterSpotsFor(file, urgent) {
+    const fs = fsFind(file);
+    if (fs) {
+      try { const c = RHLogic.funscriptStutter(RHLogic.parseFunscript(await fs.file.text())); if (c.length) return c; }
+      catch (e) { /* can't read it: the sound instead */ }
+    }
+    await stutterCacheReady;
+    const key = bpmKey(file);
+    if (stutterCache.has(key)) return stutterCache.get(key);
+    let job = stutterJobs.get(key);
+    if (!job) {
+      job = new Promise(res => { const item = { file, key, res, urgent: !!urgent }; if (urgent) stutterQueue.unshift(item); else stutterQueue.push(item); });
+      stutterJobs.set(key, job);
+    } else if (urgent) {
+      const i = stutterQueue.findIndex(q => q.key === key);
+      if (i > 0) { const [item] = stutterQueue.splice(i, 1); item.urgent = true; stutterQueue.unshift(item); }
+    }
+    stutterPump();
+    return job;
+  }
+  // measures the queue, one video at a time. Videos measured ahead of time wait while a round plays.
+  async function stutterPump() {
+    if (stutterBusy) return;
+    stutterBusy = true;
+    try {
+      while (stutterQueue.length) {
+        if (!stutterQueue[0].urgent && isPlayingMainVideo) break;
+        const item = stutterQueue.shift();
+        let c = [];
+        try { c = await analyzeStutter(item.file); } catch (e) { c = []; }
+        stutterCache.set(item.key, c);
+        saveStutterCacheSoon();
+        stutterJobs.delete(item.key);
+        item.res(c);
+      }
+    } finally { stutterBusy = false; }
   }
 
   function saveDapfMeta() {
@@ -14952,6 +15642,7 @@ var RHLogic = (function () {
     clearCutPlans();
     cutSpace = n;
     cutPlanPending = !!activeCutType && !isCheckpointSpace(n);
+    if (activeCutType === 'stutter' && !isCheckpointSpace(n)) stutterSpotsFor(file, true).catch(() => {}); // Stutter: start measuring now, if it isn't yet
     hideSubtitleCard();
     videoFallback.classList.remove('show');
     videoEl.style.display = 'block';
@@ -15223,7 +15914,7 @@ var RHLogic = (function () {
 
   // kind: 'speedup', 'slowdown', 'burst', or 'cap-' + the repeating caption's mode
   // ('cap-interval', 'cap-random', 'cap-constant'); it picks the warning's color
-  const ALARM_KINDS = ['speedup', 'slowdown', 'burst', 'cap-interval', 'cap-random', 'cap-constant', 'invasion', 'remix', 'dimension'];
+  const ALARM_KINDS = ['speedup', 'slowdown', 'burst', 'cap-interval', 'cap-random', 'cap-constant', 'invasion', 'remix', 'dimension', 'stutter'];
   // ---- Space number: the landed number jumps out of its tile, lands in the middle, then rushes at you and
   // covers the screen. The round's warnings (or its video) start under it as it covers the screen.
   const SPACE_ZOOM_MS = 1150;
@@ -16175,7 +16866,7 @@ var RHLogic = (function () {
     { id: 'video', name: 'Modifiers', color: '#a678ff', icon: 'cc', items: [
       { qs: 'repeatCaptionMasterEnabledInput', name: 'Captions', full: 'Repeating captions', icon: 'cc', add: 'repeatCaptionTextInput', addTitle: 'Add a new caption' },
       { qs: 'speedMasterInput', name: 'Speed', full: 'Speed changes: faster, slower and bursts', icon: 'speed' },
-      { qs: 'cutMasterInput', name: 'Cuts', full: 'Video cuts: jumps to another video', icon: 'cut' },
+      { qs: 'cutMasterInput', name: 'Cuts', full: 'Video cuts: Remix, Dimensional switch and Instant Replay', icon: 'cut' },
       { qs: 'randomVideoEnabledInput', name: 'Invasions', full: 'Invasions: clips that interrupt a video', icon: 'portal' }] },
     { id: 'board', name: 'Board', color: '#71b86f', marker: 'ladder', items: [
       { qs: 'scrambleModeInput', name: 'Scramble', full: 'Scrambled board: the numbers trade squares', icon: 'scramble' },
@@ -16683,7 +17374,7 @@ var RHLogic = (function () {
     { target: () => subOf('speedUpEnabledInput'), group: 'game', title: 'Speed changes',
       body: '<p>Videos can randomly <b>speed up</b>, <b>slow down</b> or <b>burst</b>.</p><ul><li>Turn each on and set its speed and how often it happens.</li><li>Add intro clips, or let the <b>alarm</b> announce the change.</li></ul>' },
     { target: () => subOf('cutChanceInput'), group: 'game', title: 'Video cuts',
-      body: '<p>Videos can randomly get cut up.</p><ul><li><b>Remix</b>: 3 to 5 parts played out of order. The first part stays first and the last few seconds play last.</li><li><b>Dimensional switch</b>: partway through, it jumps to another video for the same space, at the same point.</li></ul>' },
+      body: '<p>Videos can randomly get cut up.</p><ul><li><b>Remix</b>: 3 to 5 parts played out of order. The first part stays first and the last few seconds play last.</li><li><b>Dimensional switch</b>: partway through, it jumps to another video for the same space, at the same point.</li><li><b>Instant Replay</b>: the fastest part of the video repeats a few times in a row.</li></ul>' },
     { target: () => subOf('randomVideoEnabledInput'), group: 'game', title: 'Invasions',
       body: '<p>A clip interrupts the video, then the video picks up where it stopped.</p><ul><li>Set the <b>chance</b> and <b>Max per round</b>.</li><li><b>Between rolls</b>: one can also cut into the rest between rolls. The countdown carries on after it.</li><li><b>Hot streak</b>: each good roll adds +5% (up to +30%). Other rolls take 5% off.</li><li>An invasion, losing or winning resets the streak.</li></ul>' },
     { target: () => subOf('gamePresetNameInput'), group: 'game', title: 'Game presets',
@@ -17481,8 +18172,8 @@ var RHLogic = (function () {
     desktopApp.onFullscreenChange(on => { if (!on && desktopVideoFs()) { document.documentElement.classList.remove('desktop-video-fs'); placeVideoItems(); } });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && desktopVideoFs()) setDesktopVideoFs(false); });
   }
-  function requestVideoFullscreen() {
-    if (!fullscreenEnabled) return;
+  function requestVideoFullscreen(byButton) {
+    if (!fullscreenEnabled && !byButton) return; // (the fullscreen button works with it off too)
     if (!videoPanel.classList.contains('open')) return; // the video was closed before it got going (Skip): no fullscreen
     if (desktopApp) { setDesktopVideoFs(true); return; }
     const req = videoFrameEl.requestFullscreen || videoFrameEl.webkitRequestFullscreen || videoFrameEl.msRequestFullscreen;
@@ -17557,6 +18248,67 @@ var RHLogic = (function () {
   // (So a skipped video can't leave fullscreen stuck over the board while the game goes on.)
   new MutationObserver(() => { if (!videoPanel.classList.contains('open')) exitFullscreenIfActive(); }).observe(videoPanel, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement === videoFrameEl && !videoPanel.classList.contains('open')) exitFullscreenIfActive(); });
+
+  // ---- The fullscreen button (by the volume slider), the button that leaves it (over the video, while
+  // the mouse moves), and a tip once a run, the first time the video is fullscreen: the arrow keys change
+  // the volume and Esc leaves fullscreen. (The tip is kept in the run, so a reload doesn't show it again.) ----
+  const videoFsBtn = document.getElementById('videoFsBtn');
+  const videoFsExitBtn = document.getElementById('videoFsExitBtn');
+  const fsTipEl = document.getElementById('fsTip');
+  function videoIsFullscreen() {
+    return desktopVideoFs() || (document.fullscreenElement || document.webkitFullscreenElement) === videoFrameEl;
+  }
+  function toggleVideoFullscreen() {
+    if (videoIsFullscreen()) { exitFullscreenIfActive(); return; }
+    requestVideoFullscreen(true);
+  }
+  videoFsBtn.addEventListener('click', () => { videoFsBtn.blur(); toggleVideoFullscreen(); });
+  videoFsExitBtn.addEventListener('click', () => exitFullscreenIfActive());
+  let fsMouseTimer = null, fsWas = false, fsTipTimer = null, fsTipWaiting = false;
+  function fsMouseMoved() {
+    if (!videoIsFullscreen()) return;
+    videoFrameEl.classList.add('fs-mouse');
+    clearTimeout(fsMouseTimer);
+    fsMouseTimer = setTimeout(() => videoFrameEl.classList.remove('fs-mouse'), 2200);
+  }
+  videoFrameEl.addEventListener('mousemove', fsMouseMoved);
+  function hideFsTip(now) {
+    clearTimeout(fsTipTimer); fsTipWaiting = false;
+    if (fsTipEl.hidden) return;
+    if (now) { fsTipEl.hidden = true; fsTipEl.classList.remove('out'); return; }
+    fsTipEl.classList.add('out');
+    fsTipTimer = setTimeout(() => { fsTipEl.hidden = true; fsTipEl.classList.remove('out'); }, 500);
+  }
+  function showFsTip() {
+    fsTipWaiting = false;
+    if (!videoIsFullscreen()) return;
+    fsTipEl.classList.remove('out');
+    fsTipEl.hidden = false;
+    clearTimeout(fsTipTimer);
+    fsTipTimer = setTimeout(() => hideFsTip(), 6500);
+  }
+  fsTipEl.addEventListener('click', () => hideFsTip());
+  // once the video is actually playing (not under an alarm or a loading video)
+  videoEl.addEventListener('playing', () => { if (fsTipWaiting) showFsTip(); });
+  function videoFsChanged() {
+    const on = videoIsFullscreen();
+    videoFrameEl.classList.toggle('fs-on', on);
+    videoFsBtn.title = on ? 'Leave fullscreen (Esc)' : 'Fullscreen (Esc leaves it)';
+    videoFsBtn.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
+    if (!on) { videoFrameEl.classList.remove('fs-mouse'); hideFsTip(true); }
+    if (on && !fsWas) {
+      let r = null; try { r = run; } catch (e) { /* the run isn't set up yet */ }
+      if (r && typeof r === 'object' && !r.fsTip) {
+        r.fsTip = true; saveRun();
+        fsTipWaiting = true;
+        if (!videoEl.paused && videoEl.readyState >= 3) showFsTip();
+      }
+      fsMouseMoved();
+    }
+    fsWas = on;
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, videoFsChanged));
+  if (desktopApp) new MutationObserver(videoFsChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // The keys hint sits under the board; while a video plays it moves under the video player
   const keysHintEl = document.querySelector('.keys-hint');
@@ -18191,7 +18943,10 @@ var RHLogic = (function () {
       remix: remixEnabled,
       dimension: dimensionEnabled,
       cutChance: cutChance,
-      cutAlarm: cutAlarmEnabled
+      cutAlarm: cutAlarmEnabled,
+      stutter: stutterEnabled,
+      stutterRepeats: stutterRepeats,
+      stutterBeats: stutterBeats
     }));
   }
 
@@ -18292,6 +19047,8 @@ var RHLogic = (function () {
         if (typeof parsed.cutChance === 'number') cutChance = parsed.cutChance;
         if (typeof parsed.cutAlarm === 'boolean') cutAlarmEnabled = parsed.cutAlarm;
         syncCutInputs();
+        setStutterSettings(parsed);
+        updateCutControls();
         speedUpEnabledInput.checked = speedUpEnabled;
         slowDownEnabledInput.checked = slowDownEnabled;
         burstEnabledInput.checked = burstEnabled;
@@ -18374,26 +19131,27 @@ var RHLogic = (function () {
   const remixEnabledInput = document.getElementById('remixEnabledInput');
   const dimensionEnabledInput = document.getElementById('dimensionEnabledInput');
   const cutAlarmEnabledInput = document.getElementById('cutAlarmEnabledInput');
-  const CUT_NAMES = { remix: 'Remix', dimension: 'Dimensional switch' };
+  const CUT_NAMES = { remix: 'Remix', dimension: 'Dimensional switch', stutter: 'Instant Replay' };
   function cutLabel() { return activeCutType ? ' — ' + CUT_NAMES[activeCutType] : ''; }
   function updateCutControls() {
     document.getElementById('cutCoverage').textContent = cutChance + '% chance';
-    cutChanceInput.disabled = !(remixEnabled || dimensionEnabled);
-    cutMasterInput.checked = remixEnabled || dimensionEnabled;
+    cutChanceInput.disabled = !(remixEnabled || dimensionEnabled || stutterEnabled);
+    cutMasterInput.checked = remixEnabled || dimensionEnabled || stutterEnabled;
   }
   // the On switch beside the chance: both cuts off, or back on (the ones you had before, or both)
   const cutMasterInput = document.getElementById('cutMasterInput');
   let cutTypesBefore = null;
   cutMasterInput.addEventListener('change', () => {
     const on = cutMasterInput.checked;
-    if (!on) cutTypesBefore = [remixEnabled, dimensionEnabled];
-    [remixEnabled, dimensionEnabled] = on ? (cutTypesBefore && cutTypesBefore.some(Boolean) ? cutTypesBefore : [true, true]) : [false, false];
+    if (!on) cutTypesBefore = [remixEnabled, dimensionEnabled, stutterEnabled];
+    [remixEnabled, dimensionEnabled, stutterEnabled] = on ? (cutTypesBefore && cutTypesBefore.some(Boolean) ? cutTypesBefore : [true, true, true]) : [false, false, false];
     syncCutInputs();
     saveModifierSettings();
   });
   function syncCutInputs() {
     remixEnabledInput.checked = remixEnabled;
     dimensionEnabledInput.checked = dimensionEnabled;
+    if (typeof syncStutterInputs === 'function' && stutterEnabledInput) syncStutterInputs();
     cutAlarmEnabledInput.checked = cutAlarmEnabled;
     cutChanceInput.value = cutChance;
     updateCutControls();
@@ -18414,14 +19172,15 @@ var RHLogic = (function () {
     const out = [];
     if (remixEnabled) out.push('remix');
     if (dimensionEnabled && dimensionChoices(n).length >= 2) out.push('dimension');
+    if (stutterEnabled && !stutterUseless(n)) out.push('stutter');
     return out;
   }
   function rollCut(n) {
     activeCutType = null;
     cutAlarmShown = false;
     if (isCheckpointSpace(n)) return;
-    const forced = devMode && (devForceNext === 'remix' || devForceNext === 'dimension') ? devForceNext : '';
-    if (forced) { clearDevForce(); if (forced === 'remix' || dimensionChoices(n).length >= 2) { activeCutType = forced; return; } showOptionToast('Dev: this space has only 1 video, no Dimensional switch'); }
+    const forced = devMode && (devForceNext === 'remix' || devForceNext === 'dimension' || devForceNext === 'stutter') ? devForceNext : '';
+    if (forced) { clearDevForce(); if (forced !== 'dimension' || dimensionChoices(n).length >= 2) { activeCutType = forced; return; } showOptionToast('Dev: this space has only 1 video, no Dimensional switch'); }
     const options = cutOptions(n);
     if (options.length && Math.random() < cutChance * curseModMul() / 100) activeCutType = options[Math.floor(Math.random() * options.length)];
   }
@@ -18443,6 +19202,7 @@ var RHLogic = (function () {
     remixPlan = null; remixDone = false;
     if (remixRaf) { cancelAnimationFrame(remixRaf); remixRaf = null; }
     dimPlan = null; dimSwitching = false; cutPlanPending = false;
+    stutterStop();
   }
   // the space video's length is known: cut it up
   function startCutPlan(duration) {
@@ -18452,6 +19212,8 @@ var RHLogic = (function () {
       remixLoudDb = null; remixRiserFor = -1; remixPickRiserLen();
       renderRemixSfx();
       if (remixPlan) remixRaf = requestAnimationFrame(remixTick);
+    } else if (activeCutType === 'stutter') {
+      startStutterPlan(duration);
     } else if (activeCutType === 'dimension') {
       const points = RHLogic.dimensionSwitchPoints(duration, Math.random);
       dimPlan = points.length ? { points, idx: 0, used: [currentMainFile], baseDur: duration, last: null } : null;
@@ -18565,20 +19327,258 @@ var RHLogic = (function () {
     return true;
   }
   videoEl.addEventListener('timeupdate', () => { remixCheck(); dimensionCheck(); });
+
+  // ======================================================================
+  // ---- Instant Replay (a video cut; "stutter" in the code): the video's fastest part (see stutterSpotsFor) repeats a few times
+  // in a row, then the video carries on. ----
+  // ======================================================================
+  var stutterEnabled = true, stutterRepeats = 4, stutterBeats = 4;
+  var stutterPlan = null;        // { file, start, len, left, reps }: the part, and how many more times it plays
+  var stutterRaf = null, stutterToken = 0;
+  var stutterEnabledInput = document.getElementById('stutterEnabledInput');
+  const stutterRepeatsInput = document.getElementById('stutterRepeatsInput');
+  const stutterBeatsSelect = document.getElementById('stutterBeatsSelect');
+  function syncStutterInputs() {
+    stutterEnabledInput.checked = stutterEnabled;
+    stutterRepeatsInput.value = stutterRepeats;
+    stutterBeatsSelect.value = String(stutterBeats);
+    document.getElementById('stutterRepeatsText').textContent = RHLogic.stutterRepeatsLabel(stutterRepeats);
+  }
+  // from saved settings or a preset (anything missing stays as it is)
+  function setStutterSettings(m) {
+    if (!m) return;
+    if (typeof m.stutter === 'boolean') stutterEnabled = m.stutter;
+    if (typeof m.stutterRepeats === 'number') stutterRepeats = Math.max(2, Math.min(8, Math.round(m.stutterRepeats)));
+    if ([2, 4, 8].includes(m.stutterBeats)) stutterBeats = m.stutterBeats;
+    syncStutterInputs();
+  }
+  stutterEnabledInput.addEventListener('change', () => { stutterEnabled = stutterEnabledInput.checked; updateCutControls(); saveModifierSettings(); });
+  stutterRepeatsInput.addEventListener('input', () => { stutterRepeats = Number(stutterRepeatsInput.value); syncStutterInputs(); saveModifierSettings(); });
+  stutterBeatsSelect.addEventListener('change', () => { stutterBeats = Number(stutterBeatsSelect.value) || 4; saveModifierSettings(); });
+  syncStutterInputs();
+  updateCutControls();
+  // every video for this space is already measured and none has a part to repeat
+  function stutterUseless(n) {
+    const c = spaceLib(n);
+    return !!(c && c.length) && c.every(x => x && x.file && !fsFind(x.file) && Array.isArray(stutterCache.get(bpmKey(x.file))) && !stutterCache.get(bpmKey(x.file)).length);
+  }
+  function stutterStop() {
+    stutterToken++;
+    stutterPlan = null;
+    if (stutterRaf) { cancelAnimationFrame(stutterRaf); stutterRaf = null; }
+    stutterTwinRelease();
+    clearTimeout(stutterTagTimer); if (stutterTagEl) stutterTagEl.classList.remove('show');
+  }
+  // the space video's length is known: pick the part, once the video is measured (usually long before it comes)
+  function startStutterPlan(duration) {
+    const file = currentMainFile, token = ++stutterToken;
+    if (!file || !isFinite(duration) || duration <= 0) return;
+    stutterSpotsFor(file, true).then(cands => {
+      if (token !== stutterToken || file !== currentMainFile || !isPlayingMainVideo) return;
+      const d = videoEl.duration, t = videoEl.currentTime;
+      if (!isFinite(d) || d <= 0) return;
+      const pick = RHLogic.stutterChoose(cands, { from: t + 1, to: d * roundCutFraction() - 1, beats: stutterBeats });
+      if (!pick) return;
+      const reps = RHLogic.stutterRepeatCount(stutterRepeats, Math.random);
+      stutterPlan = { file, start: pick.start, len: pick.len, left: reps, reps };
+      renderRemixSfx(); // its record scratch
+      remixLoudDb = null; // how loud this video is gets measured fresh
+      stutterTwinPrepare(stutterPlan);
+      if (!stutterRaf) stutterRaf = requestAnimationFrame(stutterTick);
+    }).catch(e => logError('stutter', e));
+  }
+
+  // ---- The twin: a second, hidden player with the same video, waiting at the part's start. Jumping
+  // back in a video means decoding from its last keyframe (with AV1 that can take a third of a
+  // second, which breaks the beat), so the two take turns: while one plays the part, the other gets
+  // ready. The main player always plays the video on after the last time.
+  // While the twin plays, the main player answers for it (its time, paused, seeking), so captions,
+  // funscripts and the rest follow the twin; anything else that moves, pauses or plays the main
+  // player first takes over from the twin where it is (and the stutter ends there). ----
+  let stutterTwin = null;       // the second <video>
+  let stutterTwinSrc = null;    // its sound in the leveler (once made, it stays)
+  var stutterTwinOn = false;    // the twin is the one playing (and showing)
+  const mediaProto = HTMLMediaElement.prototype;
+  const nativeProp = k => Object.getOwnPropertyDescriptor(mediaProto, k);
+  const nTime = nativeProp('currentTime'), nPaused = nativeProp('paused'), nSeeking = nativeProp('seeking'), nRate = nativeProp('playbackRate'), nReady = nativeProp('readyState');
+  const mainV = { // the main player itself, whatever the twin is doing
+    time: () => nTime.get.call(videoEl), seek: t => nTime.set.call(videoEl, t),
+    paused: () => nPaused.get.call(videoEl), seeking: () => nSeeking.get.call(videoEl), ready: () => nReady.get.call(videoEl),
+    play: () => mediaProto.play.call(videoEl), pause: () => mediaProto.pause.call(videoEl)
+  };
+  if (nTime && nTime.get && nPaused && nSeeking && nRate && nReady) {
+    Object.defineProperty(videoEl, 'currentTime', { configurable: true,
+      get() { return stutterTwinOn ? stutterTwin.currentTime : nTime.get.call(this); },
+      set(v) { if (stutterTwinOn) stutterHandBack(); nTime.set.call(this, v); } });
+    Object.defineProperty(videoEl, 'paused', { configurable: true, get() { return stutterTwinOn ? stutterTwin.paused : nPaused.get.call(this); } });
+    Object.defineProperty(videoEl, 'seeking', { configurable: true, get() { return stutterTwinOn ? stutterTwin.seeking : nSeeking.get.call(this); } });
+    // (funscripts check this: while the twin plays, the main player getting ready out of sight mustn't stop the device)
+    Object.defineProperty(videoEl, 'readyState', { configurable: true, get() { return stutterTwinOn ? stutterTwin.readyState : nReady.get.call(this); } });
+    Object.defineProperty(videoEl, 'playbackRate', { configurable: true,
+      get() { return nRate.get.call(this); },
+      set(v) { nRate.set.call(this, v); if (stutterTwin) stutterTwin.playbackRate = v; } });
+    videoEl.pause = function () { if (stutterTwinOn) stutterHandBack(); return mediaProto.pause.call(this); };
+    videoEl.play = function () { if (stutterTwinOn) stutterHandBack(); return mediaProto.play.call(this); };
+  }
+  function stutterTwinMake() {
+    if (stutterTwin) return stutterTwin;
+    const t = document.createElement('video');
+    t.className = 'stutter-twin';
+    t.playsInline = true;
+    t.preload = 'auto';
+    t.setAttribute('aria-hidden', 'true');
+    t.addEventListener('timeupdate', () => { if (stutterTwinOn) videoEl.dispatchEvent(new Event('timeupdate')); }); // captions and the rest follow it
+    t.addEventListener('animationend', () => t.classList.remove('stutter-hit'));
+    videoEl.after(t);
+    stutterTwin = t;
+    return t;
+  }
+  // the same volume as the main player: through the leveler when that's in use
+  function stutterTwinSound() {
+    const t = stutterTwin;
+    if (videoLevel && !stutterTwinSrc) {
+      try { stutterTwinSrc = videoLevel.ctx.createMediaElementSource(t); stutterTwinSrc.connect(videoLevel.gain); } catch (e) { stutterTwinSrc = null; }
+    }
+    if (stutterTwinSrc) { t.volume = 1; t.muted = false; }
+    else { t.volume = videoEl.volume; t.muted = videoEl.muted; }
+  }
+  function stutterTwinPrepare(p) {
+    const t = stutterTwinMake(), src = videoEl.currentSrc || videoEl.getAttribute('src');
+    if (!src) return;
+    if (t.getAttribute('src') !== src) t.src = src;
+    t.classList.remove('on');
+    t.pause();
+    t.playbackRate = nRate.get.call(videoEl);
+    t.currentTime = p.start;
+  }
+  function stutterTwinRelease() {
+    stutterTwinOn = false;
+    if (!stutterTwin) return;
+    stutterTwin.classList.remove('on');
+    stutterTwin.pause();
+    if (stutterTwin.getAttribute('src')) { stutterTwin.removeAttribute('src'); stutterTwin.load(); }
+  }
+  const nearly = (a, b) => Math.abs(a - b) < 0.05;
+  function stutterTwinReady(p) { const t = stutterTwin; return !!t && t.readyState >= 3 && !t.seeking && nearly(t.currentTime, p.start); }
+  function stutterMainReady(p) { return mainV.ready() >= 3 && !mainV.seeking() && nearly(mainV.time(), p.start); }
+  // each repeat: AGAIN over the video (with how many times the part has played) and a record scratch.
+  // It builds up, a little bigger and brighter each time, and the last repeat says LAST ONE.
+  var stutterTagEl = document.getElementById('stutterTag');
+  var stutterTagTimer = null;
+  function stutterBurst(times, reps) {
+    const last = times > reps, span = stutterTagEl.querySelector('span');
+    span.firstChild.nodeValue = last ? 'LAST ONE' : 'AGAIN';
+    stutterTagEl.querySelector('b').textContent = last ? '' : '\u00d7' + times;
+    stutterTagEl.style.setProperty('--lvl', reps > 1 ? Math.min(1, (times - 2) / (reps - 1)).toFixed(3) : '1');
+    stutterTagEl.classList.toggle('last', last);
+    stutterTagEl.classList.remove('show'); void stutterTagEl.offsetWidth; stutterTagEl.classList.add('show');
+    clearTimeout(stutterTagTimer); stutterTagTimer = setTimeout(() => stutterTagEl.classList.remove('show'), last ? 1200 : 950);
+    if (!remixScratch(-20)) playRemixCut(0.1); // barely there: 20 dB under the video
+  }
+  function stutterFlash(el) { el.classList.remove('stutter-hit'); void el.offsetWidth; el.classList.add('stutter-hit'); }
+  // which player plays (and shows) the part now
+  function stutterSwap(toTwin, flash = true) {
+    const t = stutterTwin;
+    if (toTwin) {
+      stutterTwinSound();
+      t.playbackRate = nRate.get.call(videoEl);
+      stutterTwinOn = true;
+      t.classList.add('on');
+      t.play().catch(() => {});
+      mainV.pause();
+      if (flash) stutterFlash(t);
+    } else {
+      stutterTwinOn = false;
+      mainV.play().catch(() => {});
+      t.classList.remove('on');
+      t.pause();
+      if (flash) stutterFlash(videoEl);
+    }
+    try { fsDev.target = -1; fsUpdateTimer(); } catch (e) { /* funscripts not ready */ }
+  }
+  // something else moves, pauses or plays the video while the twin plays: the main player takes over
+  // where the twin is, and the stutter ends there
+  function stutterHandBack() {
+    if (!stutterTwinOn) return;
+    const t = stutterTwin, at = t.currentTime, playing = !t.paused;
+    stutterTwinOn = false;
+    t.classList.remove('on');
+    t.pause();
+    mainV.seek(at);
+    if (playing) mainV.play().catch(() => {});
+    stutterPlan = null;
+    setTimeout(() => { if (!stutterPlan) stutterTwinRelease(); }, 600);
+  }
+  function stutterTick() {
+    stutterRaf = null;
+    const p = stutterPlan;
+    if (!p) return;
+    if (p.file !== currentMainFile) { stutterHandBack(); stutterPlan = null; return; } // a Dimensional switch: another video now
+    const end = p.start + p.len;
+    if (stutterTwinOn) {
+      const t = stutterTwin;
+      if (breakActive || !mainV.paused()) { stutterHandBack(); return; } // a break, or the main player was started
+      if (!t.paused && !t.seeking && t.currentTime >= end - 0.02 * Math.max(1, t.playbackRate)) stutterPassDone(p);
+    } else if (isPlayingMainVideo && !mainV.paused() && !mainV.seeking()) {
+      const t = mainV.time();
+      if (t >= end - 0.02 * Math.max(1, nRate.get.call(videoEl))) {
+        if (t > end + 0.6) { stutterPlan = null; stutterTwinRelease(); return; } // it jumped past the part (Fast Forward)
+        stutterPassDone(p);
+      }
+    }
+    if (stutterPlan) stutterRaf = requestAnimationFrame(stutterTick);
+  }
+  // a time through the part is over: the other player takes the next one, or the main player plays on
+  function stutterPassDone(p) {
+    const end = p.start + p.len;
+    if (p.left <= 0) { // that was the last time
+      if (stutterTwinOn) {
+        if (!nearly(mainV.time(), end) && mainV.time() < end - 0.1) mainV.seek(end); // it had to stand in: back to where the part ends
+        stutterSwap(false, false); // the video plays on: no flash
+      }
+      stutterPlan = null;
+      setTimeout(() => { if (!stutterPlan) stutterTwinRelease(); }, 600);
+      return;
+    }
+    p.left--;
+    stutterBurst(p.reps - p.left + 1, p.reps);
+    const more = p.left > 0; // another time after this one
+    if (!stutterTwinOn) { // the main player just played it: the twin plays this time
+      if (stutterTwinReady(p)) { stutterSwap(true); if (more) mainV.seek(p.start); } // the main player gets ready, out of sight
+      else { mainV.seek(p.start); stutterFlash(videoEl); } // the twin isn't ready: jump back the plain way
+    } else { // the twin just played it: the main player (waiting at the start) plays this time
+      if (stutterMainReady(p)) { stutterSwap(false); if (more) stutterTwin.currentTime = p.start; }
+      else { stutterTwin.currentTime = p.start; stutterFlash(stutterTwin); } // not ready: the twin jumps back itself
+    }
+  }
+  // after a round: measure the videos on the next few spaces while you rest
+  let stutterPrefetchTimer = null;
+  function stutterPrefetchSoon() {
+    if (!stutterEnabled) return;
+    clearTimeout(stutterPrefetchTimer);
+    stutterPrefetchTimer = setTimeout(() => {
+      let left = 24;
+      for (let n = position + 1; n <= Math.min(100, position + 6) && left > 0; n++) {
+        if (isCheckpointSpace(n)) continue;
+        (spaceLib(n) || []).forEach(c => { if (c && c.file && left-- > 0) stutterSpotsFor(c.file, false).catch(() => {}); });
+      }
+      stutterPump();
+    }, 1500);
+  }
   function flashVideo(cls) {
-    videoEl.classList.remove('remix-cut', 'dim-shift');
+    videoEl.classList.remove('remix-cut', 'dim-shift', 'stutter-hit');
     void videoEl.offsetWidth;
     videoEl.classList.add(cls);
   }
-  videoEl.addEventListener('animationend', () => videoEl.classList.remove('remix-cut', 'dim-shift'));
+  videoEl.addEventListener('animationend', () => videoEl.classList.remove('remix-cut', 'dim-shift', 'stutter-hit'));
   // a tape-splice "chk" at each Remix cut
-  function playRemixCut() {
+  function playRemixCut(scale = 1) {
     if (!soundSettings.alarm || effectsGain() <= 0) return;
     const ctx = sfxCtx();
     if (!ctx) return;
     const t = ctx.currentTime + 0.005;
-    sfxTick(ctx, t, { freq: 1800, q: 1.2, len: 0.05, vol: 0.12, body: 180, bodyVol: 0.08 });
-    sfxTick(ctx, t + 0.045, { freq: 5200, q: 2, len: 0.03, vol: 0.06 });
+    sfxTick(ctx, t, { freq: 1800, q: 1.2, len: 0.05, vol: 0.12 * scale, body: 180, bodyVol: 0.08 * scale });
+    sfxTick(ctx, t + 0.045, { freq: 5200, q: 2, len: 0.03, vol: 0.06 * scale });
   }
   // ---- Remix riser and record scratch: a riser of 2 to 3 seconds (a new length for each jump)
   // before each jump and a scratch on it.
@@ -18704,7 +19704,8 @@ var RHLogic = (function () {
     remixDuck(1, 0.1);
   }
   // on the jump: the scratch, and the video comes back up. false: it couldn't play (the old cut sound plays)
-  function remixScratch() {
+  // overDb: how far over (or under) the video the scratch lands
+  function remixScratch(overDb = 1) {
     if (!soundSettings.alarm) { remixRiserStop(true); return true; }
     if (!remixSfx) { remixRiserStop(true); return false; }
     const ctx = sfxCtx();
@@ -18713,7 +19714,7 @@ var RHLogic = (function () {
     if (remixRiser) { const { src, g } = remixRiser, t = ctx.currentTime; remixRiser = null; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.015); src.stop(t + 0.02); } catch (e) { /* done */ } }
     if (lv.vol > 0) {
       const g = ctx.createGain(), src = ctx.createBufferSource();
-      g.gain.value = lv.vol * dbToGain(lv.db + 1 - remixSfx.scratchDb); // 1 dB over the video
+      g.gain.value = lv.vol * dbToGain(lv.db + overDb - remixSfx.scratchDb);
       src.buffer = remixSfx.scratch;
       src.connect(g).connect(ctx.destination);
       src.start(ctx.currentTime);
@@ -19100,6 +20101,7 @@ var RHLogic = (function () {
   }
   let chopBonus = null; // a card for watching to the end: { space, tier, from } (Chopsticks on a top-half space, or Random Channel on 76+)
   function handlePlaybackFinished() {
+    stutterPrefetchSoon();
     if (rewardPlaying) { finishReward(); return; }
     if (pawPlaying && !pendingResume && pendingMainPosition === null) { // a Monkey's Paw / Foot round is over (not an invasion or intro inside it)
       pawPlaying = false;
@@ -19852,6 +20854,34 @@ var RHLogic = (function () {
     renderSoundSettings();
     saveSoundSettings();
   });
+  // ---- ↑ / ↓ change the video volume (Sound → Videos) while a video is on, in steps of 5, with its
+  // level shown over the video for a moment. Held down, it keeps going. ----
+  const volOsdEl = document.getElementById('volOsd');
+  let volOsdTimer = null, volSaveTimer = null;
+  function showVolOsd(v) {
+    document.getElementById('volOsdFill').style.width = v + '%';
+    document.getElementById('volOsdNum').textContent = v === 0 ? 'Muted' : v + '%';
+    volOsdEl.classList.add('show');
+    clearTimeout(volOsdTimer);
+    volOsdTimer = setTimeout(() => volOsdEl.classList.remove('show'), 1100);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; // typing, or a slider has the keys
+    if (!videoPanel.classList.contains('open')) return;
+    if (['tourLayer', 'presetTextLayer', 'howToLayer', 'spaceVideosLayer'].some(id => { const l = document.getElementById(id); return l && l.classList.contains('open'); })) return;
+    e.preventDefault();
+    const now = soundSettings.video;
+    const v = e.key === 'ArrowUp' ? Math.min(100, Math.floor(now / 5) * 5 + 5) : Math.max(0, Math.ceil(now / 5) * 5 - 5);
+    if (v > 0) videoVolumeBeforeMute = v;
+    soundSettings.video = v;
+    renderSoundSettings();
+    showVolOsd(v);
+    clearTimeout(volSaveTimer);
+    volSaveTimer = setTimeout(saveSoundSettings, 500);
+  });
   function setSoundSettings(obj) {
     if (!obj || typeof obj !== 'object') return;
     ['master', 'video', 'effects', 'voice', 'music'].forEach(k => {
@@ -20198,7 +21228,7 @@ var RHLogic = (function () {
     if (run && !fsDev.timer) fsDev.timer = setInterval(fsTick, 15);
     else if (!run && fsDev.timer) { clearInterval(fsDev.timer); fsDev.timer = null; fsHalt(); }
   }
-  ['pause', 'ended', 'emptied', 'seeking'].forEach(ev => videoEl.addEventListener(ev, () => { fsHalt(); fsUpdateTimer(); }));
+  ['pause', 'ended', 'emptied', 'seeking'].forEach(ev => videoEl.addEventListener(ev, () => { if (stutterTwinOn) return; fsHalt(); fsUpdateTimer(); })); // (Stutter's twin playing: the main player only waits)
   ['play', 'playing', 'seeked', 'ratechange'].forEach(ev => videoEl.addEventListener(ev, () => { fsDev.target = -1; fsUpdateTimer(); }));
   window.addEventListener('beforeunload', () => { if (fsOpen()) fsSend('StopAllDevices'); });
 
@@ -25764,7 +26794,10 @@ var RHLogic = (function () {
         remix: remixEnabled,
         dimension: dimensionEnabled,
         cutChance: cutChance,
-        cutAlarm: cutAlarmEnabled
+        cutAlarm: cutAlarmEnabled,
+        stutter: stutterEnabled,
+        stutterRepeats: stutterRepeats,
+        stutterBeats: stutterBeats
       },
       ludopath: { enabled: ludoEnabled, chance: ludoChance },
       traveler: { enabled: travelerEnabled, chance: travelerChance },
@@ -26007,6 +27040,8 @@ var RHLogic = (function () {
       if (typeof m.cutChance === 'number') cutChance = m.cutChance;
       if (typeof m.cutAlarm === 'boolean') cutAlarmEnabled = m.cutAlarm;
       syncCutInputs();
+      setStutterSettings(m); // presets saved before Stutter: left as it is
+      updateCutControls();
       updateModifierCoverage();
       updateModifierChanceDisabled();
       saveModifierSettings();

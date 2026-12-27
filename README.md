@@ -18,7 +18,7 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Creatures:** a fairy, a ghost and the section demons move on the board between turns. The fairy gives a rare card, the ghost makes you play a round you skipped, and a section demon steals a card or invades you.
 - **Scrambled and Tilted boards:** the Scrambled board shuffles the numbers, except the checkpoints. The Tilted board turns the route the way the Tilted Die card does.
 - **Beaten back:** when you lose, you go back to your last checkpoint and keep half your cards.
-- **Modifiers:** speed-ups, slow-downs, bursts and captions during a round.
+- **Modifiers:** speed-ups, slow-downs, bursts, captions and video cuts during a round. One of the video cuts, Instant Replay, repeats the fastest part of the video a few times in a row.
 - **Rewards:** win the run for a reward video, then **keep playing** or start a new run.
 - **Records:** your best runs are kept.
 
@@ -47,7 +47,7 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 - **Look:** 8-bit or smooth style, a pixel-art landscape, a painted background or your own picture, and your own colors.
 - **Fonts:** pick the text and title fonts, or use your own font file.
 - **Board music:** built-in tracks or a folder of your own music.
-- **Video size:** fullscreen, or fitted to the window.
+- **Video size:** fullscreen, or fitted to the window. The button next to the video volume switches to fullscreen during a video, and Esc leaves it. The ↑ and ↓ keys change the video volume.
 - **Devices:** a `.funscript` with the same name as a video drives a device connected through [Intiface Central](https://intiface.com/central/).
 - **Sounds:** a volume for each sound.
 - **Presets:** save your setups with a description and share them.

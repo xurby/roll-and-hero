@@ -491,3 +491,132 @@ test('Golden Ticket and Magpie: rare, one ticket at a time, and the card text ma
   assert.equal((html.match(/magpieOnInvasion\(\);/g) || []).length, 2);
   assert.match(html, /desc: 'Every invasion has a \*25% chance to bring you a card\*\.'/);
 });
+
+// ---- MP4 sound index and Stutter ----
+// a box: 4-byte size, 4-letter type, then its contents
+function box(type, ...parts) {
+  const body = Buffer.concat(parts.map(p => Buffer.isBuffer(p) ? p : Buffer.from(p)));
+  const h = Buffer.alloc(8); h.writeUInt32BE(8 + body.length); h.write(type, 4, 'latin1');
+  return Buffer.concat([h, body]);
+}
+const be32 = (...v) => { const b = Buffer.alloc(4 * v.length); v.forEach((x, i) => b.writeUInt32BE(x >>> 0, i * 4)); return b; };
+const be16 = (...v) => { const b = Buffer.alloc(2 * v.length); v.forEach((x, i) => b.writeUInt16BE(x, i * 2)); return b; };
+// a small moov: a video track (left out of the answer) and an AAC track of 10 pieces in 3 chunks
+function testMoov({ wide = false } = {}) {
+  const hdlr = t => box('hdlr', be32(0, 0), Buffer.from(t, 'latin1'), be32(0, 0, 0), Buffer.from([0]));
+  const video = box('trak', box('mdia', box('mdhd', be32(0, 0, 0, 90000, 0)), hdlr('vide'), box('minf', box('stbl'))));
+  // esds: ES descriptor > decoder config (AAC, 0x40) > setup bytes 0x11 0x90 (AAC-LC, 48 kHz, 2 channels)
+  const esds = box('esds', be32(0), Buffer.from([0x03, 25, 0, 1, 0, 0x04, 17, 0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x05, 2, 0x11, 0x90, 0x06, 1, 2]));
+  const mp4a = box('mp4a', Buffer.alloc(6), be16(1), be16(0, 0), be32(0), be16(2, 16, 0, 0), be32(44100 * 65536), esds); // header says 44.1 kHz: the setup bytes win
+  const stsd = box('stsd', be32(0, 1), mp4a);
+  const stts = box('stts', be32(0, 1, 10, 1024));
+  const stsc = box('stsc', be32(0, 2, 1, 4, 1, 3, 2, 1)); // chunks 1-2: 4 pieces each, chunk 3: 2
+  const sizes = [100, 110, 120, 130, 140, 150, 160, 170, 180, 190];
+  const stsz = box('stsz', be32(0, 0, 10, ...sizes));
+  const chunks = [1000, 5000, 9000];
+  const co = wide ? box('co64', be32(0, 3), ...chunks.map(c => be32(0, c))) : box('stco', be32(0, 3, ...chunks));
+  const elst = box('elst', be32(0, 1, 10000, 1024, 0x10000)); // skip the encoder's first 1024 samples
+  const audio = box('trak', box('edts', elst), box('mdia', box('mdhd', be32(0, 0, 0, 48000, 10240)), hdlr('soun'), box('minf', box('stbl', stsd, stts, stsc, stsz, co))));
+  return box('moov', box('mvhd', be32(0, 0, 0, 1000, 213)), video, audio);
+}
+
+test('MP4 sound index: format, where each piece is, its time and the lead-in to skip', () => {
+  for (const wide of [false, true]) {
+    const t = L.mp4AudioTrack(new Uint8Array(testMoov({ wide })));
+    assert.ok(t, 'found the sound track');
+    assert.equal(t.codec, 'mp4a.40.2');
+    assert.equal(t.sampleRate, 48000);
+    assert.equal(t.channels, 2);
+    assert.deepEqual([...t.description], [0x11, 0x90]);
+    assert.equal(t.count, 10);
+    assert.deepEqual([...t.offsets], [1000, 1100, 1210, 1330, 5000, 5140, 5290, 5450, 9000, 9180]);
+    assert.equal(t.times[3], 3072);
+    assert.equal(t.times[10], 10240);
+    assert.equal(t.skip, 1024 / 48000);
+    assert.equal(t.delay, 0);
+  }
+  // no sound track: null
+  const noSound = box('moov', box('mvhd', be32(0, 0, 0, 1000, 213)));
+  assert.equal(L.mp4AudioTrack(new Uint8Array(noSound)), null);
+});
+
+test('MP4 sound index: the bytes to read, neighbours read together', () => {
+  const t = L.mp4AudioTrack(new Uint8Array(testMoov()));
+  // everything: one read per chunk (the chunks are 3.5 KB apart, past a 1 KB gap limit)
+  const all = plain(L.mp4AudioRuns(t, 0, 1, 1024));
+  assert.deepEqual(all, [{ at: 1000, len: 460, first: 0, last: 4 }, { at: 5000, len: 620, first: 4, last: 8 }, { at: 9000, len: 370, first: 8, last: 10 }]);
+  // with a big enough gap limit they become one read
+  assert.deepEqual(plain(L.mp4AudioRuns(t, 0, 1)), [{ at: 1000, len: 8370, first: 0, last: 10 }]);
+  // from piece 7 on (0.128 s): two pieces before it come too, to warm the decoder up
+  const late = plain(L.mp4AudioRuns(t, 7 * 1024 / 48000 - 1024 / 48000 + 0.001, 1, 1024));
+  assert.equal(late[0].first, 5);
+});
+
+// an onset curve with clicks at `bpm` from `from` to `to` seconds (86 frames a second)
+function clicks(curve, fps, from, to, bpm) {
+  for (let t = from; t < to; t += 60 / bpm) { const f = Math.round(t * fps); if (f < curve.length) curve[f] = 1; }
+}
+
+test('tempo: a steady click track', () => {
+  const fps = 86, o = new Float32Array(fps * 30);
+  clicks(o, fps, 0, 30, 128);
+  const r = L.tempoOf(L.smoothOnsets(o), fps);
+  assert.ok(Math.abs(r.bpm - 128) < 1.5, 'found ' + r.bpm);
+  assert.ok(r.strength > 0.5);
+});
+
+test('Stutter: the part with the highest clear beat comes first, starting on a beat', () => {
+  const fps = 86, o1 = new Float32Array(fps * 90), o2 = new Float32Array(fps * 90);
+  clicks(o1, fps, 0, 40, 96); clicks(o1, fps, 40, 60, 150); clicks(o1, fps, 60, 90, 110);
+  o2.set(o1);
+  const win = 10 * fps, windows = [];
+  for (let s = 0; s + win <= o1.length; s += 2 * fps) windows.push(L.stutterWindow(o1, o2, s, win, fps));
+  const c = plain(L.stutterCandidates(windows));
+  assert.ok(c.length >= 3);
+  assert.ok(c[0][0] >= 40 && c[0][0] + 8 * 0.4 <= 60, 'fastest part starts at ' + c[0][0] + ' (8 beats stay inside it)');
+  assert.ok(Math.abs(c[0][1] - 150) < 3, 'its BPM ' + c[0][1]);
+  assert.ok(Math.abs(c[0][2] - 0.4) < 0.01, 'its beat ' + c[0][2]);
+  // on a beat: the start is one of the clicks
+  const k = (c[0][0] - 40) / 0.4;
+  assert.ok(Math.abs(k - Math.round(k)) < 0.05, 'on a beat');
+  // never overlapping
+  for (let i = 1; i < c.length; i++) assert.ok(c.slice(0, i).every(x => Math.abs(x[0] - c[i][0]) >= 10));
+  // no clear beat anywhere: the busiest part, on a half-second beat
+  const quiet = new Float32Array(fps * 40), busy = new Float32Array(fps * 40);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let f = 0; f < quiet.length; f++) quiet[f] = rnd() * (f > 20 * fps && f < 30 * fps ? 1 : 0.1);
+  busy.set(quiet);
+  const w2 = [];
+  for (let s = 0; s + win <= quiet.length; s += 2 * fps) w2.push(L.stutterWindow(quiet, busy, s, win, fps));
+  const c2 = plain(L.stutterCandidates(w2));
+  if (c2[0][1] === 0) { assert.ok(c2[0][0] >= 18 && c2[0][0] <= 22, 'busiest part ' + c2[0][0]); assert.equal(c2[0][2], 0.5); }
+});
+
+test('Stutter with a funscript: the quickest strokes', () => {
+  const actions = [];
+  let at = 0;
+  const strokes = (n, ms) => { for (let i = 0; i < n; i++) { actions.push({ at, pos: 0 }); actions.push({ at: at + ms / 2, pos: 90 }); at += ms; } };
+  strokes(20, 1000); strokes(25, 400); strokes(20, 800);
+  actions.push({ at, pos: 0 });
+  const c = plain(L.funscriptStutter(actions));
+  assert.ok(c[0][0] >= 20 && c[0][0] < 30, 'fastest strokes start at ' + c[0][0]);
+  assert.ok(Math.abs(c[0][2] - 0.4) < 0.01, 'one stroke ' + c[0][2]);
+  assert.deepEqual(plain(L.funscriptStutter([{ at: 0, pos: 50 }])), []);
+});
+
+test('Stutter: which part a round repeats, and how many times', () => {
+  const cands = [[50, 150, 0.4], [10, 120, 0.5], [80, 100, 0.6]];
+  assert.deepEqual(plain(L.stutterChoose(cands, { from: 0, to: 100, beats: 4 })), { start: 50, len: 1.6 });
+  // already past the best part: the next best still to come
+  assert.deepEqual(plain(L.stutterChoose(cands, { from: 60, to: 100, beats: 4 })), { start: 80, len: 2.4 });
+  // the round ends before it (a shorter round)
+  assert.equal(L.stutterChoose(cands, { from: 60, to: 81, beats: 4 }), null);
+  // a Remix: only inside one of its parts
+  assert.deepEqual(plain(L.stutterChoose(cands, { from: 0, to: 100, beats: 8, segments: [{ start: 0, end: 30 }, { start: 30, end: 52 }] })), { start: 10, len: 4 });
+  assert.equal(L.stutterChoose([], { from: 0, to: 100 }), null);
+  // repeats: the setting, give or take one
+  assert.equal(L.stutterRepeatCount(4, () => 0), 3);
+  assert.equal(L.stutterRepeatCount(4, () => 0.99), 5);
+  assert.equal(L.stutterRepeatCount(2, () => 0), 1);
+  assert.equal(L.stutterRepeatsLabel(4), '3–5 times');
+});
