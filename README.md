@@ -23,7 +23,7 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Records:** your best runs are kept.
 
 ### The Board
-![The 8-bit board at space 23 with ladders, chests, wells and towers on it, and four cards in the hand below: Chopsticks, Monkey's Paw, Lucky Clover and Speed Demon](docs/board-cards.png)
+![The 3D board in the 8-bit style with the hero on space 6, ladders, chests, wells, towers and skulls on it, and four cards in the hand below: Fly Swatter, Chopsticks, Monkey's Paw and Precise Die](docs/board-cards.png)
 
 - **Ladders:** climb 1 or 2 rows. You watch every video on the way.
 - **Chests:** open one for a random card or an invasion.
@@ -72,6 +72,9 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
   <tr>
     <td width="50%"><img src="docs/looks-autumn.jpg" alt="The Autumn preset: golden and rust spaces, with the landscape repainted to match"><br><sub><b>The Autumn preset</b>: the board colors also tint the landscape</sub></td>
     <td width="50%"><img src="docs/looks-classic.jpg" alt="The Classic colors on a plain dark page"><br><sub><b>Classic colors</b> on a plain dark page</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/looks-3d.jpg" alt="The 3D board in the 8-bit pine forest, with the hero on space 26 and four cards in the hand"><br><sub><b>3D board</b> in the pine forest. Each row sits a step higher, and the camera follows your hero.</sub></td>
   </tr>
 </table>
 
@@ -132,7 +135,7 @@ For the newest version, download the app [above](#download) and play these round
 2. Choose how the game plays in **Game settings**, or load one of its presets.
 3. Press **Roll dice** (or `R`).
 
-Keys: `R` roll · `Z` accept · `X` decline · `1`–`5` items · `Space` I lost (or I win! during a reward video).
+Keys: `R` roll · `Z` accept · `X` decline · `1`–`9` items · `Space` I lost (or I win! during a reward video).
 
 The **How to play** button and the **?** buttons in the menus explain the rest.
 

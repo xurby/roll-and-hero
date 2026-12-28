@@ -620,3 +620,40 @@ test('Stutter: which part a round repeats, and how many times', () => {
   assert.equal(L.stutterRepeatCount(2, () => 0), 1);
   assert.equal(L.stutterRepeatsLabel(4), '3–5 times');
 });
+
+test('Merchant: his price goes by the video length', () => {
+  const lens = [60, 100, 150, 200, 300, 400];
+  assert.equal(L.merchantPrice(60, lens), 'modest');
+  assert.equal(L.merchantPrice(100, lens), 'modest');
+  assert.equal(L.merchantPrice(150, lens), 'fair');
+  assert.equal(L.merchantPrice(200, lens), 'fair');
+  assert.equal(L.merchantPrice(300, lens), 'soul');
+  assert.equal(L.merchantPrice(400, lens), 'soul');
+  // all long videos: still ranked against each other
+  assert.deepEqual([300, 400, 500].map(x => L.merchantPrice(x, [300, 400, 500])), ['modest', 'fair', 'soul']);
+  // fewer than 3: the minutes
+  assert.equal(L.merchantPrice(90, [90, 500]), 'modest');
+  assert.equal(L.merchantPrice(180, [180]), 'fair');
+  assert.equal(L.merchantPrice(300, [300]), 'soul');
+  // unknown lengths aren't ranked; no length at all: fair
+  assert.equal(L.merchantPrice(300, [300, 0, 0, 0]), 'soul');
+  assert.equal(L.merchantPrice(0, lens), 'fair');
+  // all the same length: the middle
+  assert.equal(L.merchantPrice(200, [200, 200, 200]), 'fair');
+  assert.equal(L.MERCHANT_PRICE_LINE.soul, 'The merchant asks for your soul');
+});
+
+test('Unnumbered folders: the length range', () => {
+  assert.equal(L.normalizeLenLimit(''), null);
+  assert.equal(L.normalizeLenLimit(0), null);
+  assert.equal(L.normalizeLenLimit('abc'), null);
+  assert.equal(L.normalizeLenLimit(-2), null);
+  assert.equal(L.normalizeLenLimit('2.54'), 2.5);
+  assert.equal(L.inLengthRange(100, null, null), true);
+  assert.equal(L.inLengthRange(100, 2, null), false);   // 1:40 is under 2 minutes
+  assert.equal(L.inLengthRange(120, 2, null), true);    // exactly 2 minutes fits
+  assert.equal(L.inLengthRange(300, null, 4), false);   // 5:00 is over 4 minutes
+  assert.equal(L.inLengthRange(240, 1, 4), true);
+  assert.equal(L.inLengthRange(200, 4, 2), true);       // the wrong way round: swapped
+  assert.equal(L.inLengthRange(300, 4, 2), false);
+});
