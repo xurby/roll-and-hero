@@ -11,18 +11,18 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 ### The Game
 - **Roll and watch:** roll the die and watch the video on the space you land on. Get videos from the [round packs](#round-packs).
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
-- **Heroes:** knights with their own powers. More heroes and hats unlock as you play.
 - **Boss rounds:** a boss video plays before checkpoints 25, 50, 75 and 100. Lose to a boss and you go back to the last checkpoint. Without boss videos, the hardest round you haven't landed on this run plays.
 - **Invasions:** a short clip can interrupt your video, which then continues where it stopped. They can also come between rolls.
 - **Creatures:** a fairy, a ghost and the section demons move on the board between turns. The fairy gives a rare card, the ghost makes you play a round you skipped, and a section demon steals a card or invades you.
 - **Scrambled and Tilted boards:** the Scrambled board shuffles the numbers, except the checkpoints. The Tilted board turns the route the way the Tilted Die card does.
-- **Beaten back:** when you lose, you go back to your last checkpoint and keep half your cards.
 - **Modifiers:** speed-ups, slow-downs, bursts, captions and video cuts during a round. One of the video cuts, Instant Replay, repeats the fastest part of the video a few times in a row.
 - **Rewards:** win the run for a reward video, then **keep playing** or start a new run.
 - **Records:** your best runs are kept.
 
 ### The Board
 ![The 3D board in the 8-bit style with the hero on space 6, ladders, chests, wells, towers and skulls on it, and four cards in the hand below: Fly Swatter, Chopsticks, Monkey's Paw and Precise Die](docs/board-cards.png)
+
+The board can be flat or **3D**. In 3D each row sits a step higher than the last, climbing to 100, and the camera follows your hero, who jumps from space to space. The objects on it move: chests shake, tower flags wave, altar candles flicker and fountains run. With **Boss rounds** on, a boss sits on each boss checkpoint, in a different color for each one. Turn it on in **Colors & background → Style → 3D board**, or load the **3D** menu preset. **Board animations** in the same place turns the moving objects off on either board.
 
 - **Ladders:** climb 1 or 2 rows. You watch every video on the way.
 - **Chests:** open one for a random card or an invasion.
@@ -43,7 +43,7 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 - **Your videos:** name them by number (`42.mp4` plays on space 42), or let the game place them. Zip files work too.
 - **Favorites:** heart videos to see them more often, or give them a thumbs-down to see them less. To see your list, click the heart or thumbs-down in the menu under **Videos → Other options**.
 - **Characters:** companions talk to you between rolls. The game comes with one for each part of the board. Add your own pictures and lines, and choose who speaks after checkpoints.
-- **Look:** 8-bit or smooth style, a pixel-art landscape, a painted background or your own picture, and your own colors.
+- **Look:** 8-bit or smooth style, a flat or 3D board, a pixel-art landscape, a painted background or your own picture, and your own colors.
 - **Fonts:** pick the text and title fonts, or use your own font file.
 - **Board music:** built-in tracks or a folder of your own music.
 - **Video size:** fullscreen, or fitted to the window. The button next to the video volume switches to fullscreen during a video, and Esc leaves it. The ↑ and ↓ keys change the video volume.
@@ -82,7 +82,7 @@ What you can change:
 - **24 colors**, each with its own opacity.
 - **Backgrounds:** 8 pixel-art landscapes, 4 painted pictures or your own pictures, one for each part of the board if you like.
 - **Background effects:** shooting stars, fireflies and snow.
-- **The board:** snow, ladder styles and space colors.
+- **The board:** flat or 3D, snow, ladder styles, space colors and board animations.
 - **Presets:** 5 built-in looks, plus your own.
 
 ## Share your game settings
@@ -99,7 +99,7 @@ A game preset holds the rules: modifiers, invasions, cards, map objects, checkpo
 
 ## Download
 
-Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.12.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.12.0):
+Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/releases/latest) page. The latest version is [v1.14.0](https://github.com/xurby/roll-and-hero/releases/tag/v1.14.0):
 
 - **Windows:** [`RollAndHero-Windows.7z`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Windows.7z). On an up-to-date Windows 11, right-click it → **Extract All**. On Windows 10 (or if that option is missing), open it with [7-Zip](https://www.7-zip.org/). Then run `roll-and-hero.exe` in the extracted folder. Windows may say "Windows protected your PC" because the app isn't signed. Click **More info → Run anyway**.
 - **Linux:** [`RollAndHero-Linux.tar.xz`](https://github.com/xurby/roll-and-hero/releases/latest/download/RollAndHero-Linux.tar.xz). Extract it (`tar -xf RollAndHero-Linux.tar.xz`) and run `./start-roll-and-hero.sh`.
@@ -109,7 +109,14 @@ Download the apps from the [Releases](https://github.com/xurby/roll-and-hero/rel
 
 Videos you can play with the game.
 
-**CG, 3D and Bliss rounds, compiled for this version:** [3D rounds](https://pixeldrain.com/l/dq1iHWML) · [CG rounds](https://pixeldrain.com/l/iNbv4k5X) · [Bliss rounds](https://pixeldrain.com/l/zVZa9p6i) (Pixeldrain)
+**Compiled for this version:**
+
+- **CG rounds:** [Google Drive](https://drive.google.com/file/d/1aUYTkqo0jp7jQbZGWfXP519l4tzs9E0q/view?usp=sharing) (recommended) · [MEGA](https://mega.nz/folder/Wo4EwKrD#5-isy_VDgJ9W0qvbqLqFFg) · [Pixeldrain](https://pixeldrain.com/l/JgniXdeu)
+- **3D rounds:** [Pixeldrain](https://pixeldrain.com/l/zd6mRZca) (recommended) · [MEGA](https://mega.nz/folder/H1xHlRwI#3dQ5StyiFi8oqOSSaPAv6w)
+- **Bliss rounds** (with a beat bar): [Pixeldrain](https://pixeldrain.com/l/4PHssvqt)
+- **Heaven rounds** (no beat bar): [Pixeldrain](https://pixeldrain.com/l/Aon6wpFC)
+- **Auxiliary rounds:** invasions, boss rounds, merchant rounds, checkpoints and rewards. [MEGA](https://mega.nz/folder/ToQRlAKC#GoI_WaqJzZOqRXsX3sxjOg) (recommended) · [Google Drive](https://drive.google.com/file/d/1ueCMtKYQZU9Nm2oitz_8Yy-ZIN7xz2mb/view?usp=sharing) · [Pixeldrain](https://pixeldrain.com/u/tQsHWE9S)
+- **Invasions:** [Pixeldrain](https://pixeldrain.com/l/vZFSoXSK) · [MEGA](https://mega.nz/folder/UgFDkB5Z#Gd90UykJJO0T6PmWOV38aQ)
 
 **Rounds only:**
 
@@ -117,13 +124,6 @@ Videos you can play with the game.
 - **Alternate rounds:** [MEGA](https://mega.nz/folder/wNByCbRK#z5B7Z82RTQvUIe64I_0Q8w)
 - **Remaster rounds:** [Google Drive 1](https://drive.google.com/file/d/1ff7Qhi4UWLVla5XFiw-gTgjAyRrdc9IB/view) · [Google Drive 2](https://drive.google.com/file/d/1CECGmg8cVzXQeah5vAoiPzJY0-sveMhx/view)
 - **Side quests:** [MEGA](https://mega.nz/folder/lwNUkCbY#6YiD7RwGKwmqKBKCP1vs3Q/folder/ZxF13Sab)
-
-**Rounds with an older version of the game:**
-
-- **Full game, CG and 3D rounds:** [MEGA](https://mega.nz/folder/GhBn0TJb#jSIPZ2lrn5DU5f4zkKJzYA)
-- **CG rounds:** [Google Drive](https://drive.google.com/file/d/1qX4wRHJTSZjLQu1_0K5euZ1ew-tPVNxD/view?usp=sharing)
-
-For the newest version, download the app [above](#download) and play these rounds in it.
 
 ## Getting started
 
