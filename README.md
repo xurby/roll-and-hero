@@ -12,7 +12,6 @@ An FL game with side quests, invasions, modifiers, cards and reward rounds.
 - **Roll and watch:** roll the die and watch the video on the space you land on. Get videos from the [round packs](#round-packs).
 - **Checkpoints:** spaces 1, 25, 50, 75 and 100 play their own videos.
 - **Heroes:** knights with their own powers. More heroes and hats unlock as you play.
-- **Checkpoint gates:** when you reach a checkpoint, a gate opens onto its video.
 - **Boss rounds:** a boss video plays before checkpoints 25, 50, 75 and 100. Lose to a boss and you go back to the last checkpoint. Without boss videos, the hardest round you haven't landed on this run plays.
 - **Invasions:** a short clip can interrupt your video, which then continues where it stopped. They can also come between rolls.
 - **Creatures:** a fairy, a ghost and the section demons move on the board between turns. The fairy gives a rare card, the ghost makes you play a round you skipped, and a section demon steals a card or invades you.
