@@ -65,13 +65,10 @@ To build your own map, turn on **Game settings → Mapping → Mapper mode** bef
 <table>
   <tr>
     <td width="50%"><img src="docs/looks-picture.jpg" alt="The smooth style with an anime picture behind a see-through board"><br><sub><b>Your own picture</b> behind a see-through board, in the smooth style</sub></td>
-    <td width="50%"><img src="docs/looks-forest.jpg" alt="The 8-bit style in the pixel-art pine forest"><br><sub><b>8-bit style</b> in the pine forest. The background changes as you climb.</sub></td>
-  </tr>
-  <tr>
     <td width="50%"><img src="docs/looks-autumn.jpg" alt="The Autumn preset: golden and rust spaces, with the landscape repainted to match"><br><sub><b>The Autumn preset</b>: the board colors also tint the landscape</sub></td>
-    <td width="50%"><img src="docs/looks-classic.jpg" alt="The Classic colors on a plain dark page"><br><sub><b>Classic colors</b> on a plain dark page</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/looks-classic.jpg" alt="The Classic colors on a plain dark page"><br><sub><b>Classic colors</b> on a plain dark page</sub></td>
     <td width="50%"><img src="docs/looks-3d.jpg" alt="The 3D board in the 8-bit pine forest, with the hero on space 26 and four cards in the hand"><br><sub><b>3D board</b> in the pine forest. Each row sits a step higher, and the camera follows your hero.</sub></td>
   </tr>
 </table>
