@@ -2963,6 +2963,15 @@
   .quest-icon img.ludo-pic { width: 182px; height: 250px; image-rendering: pixelated; filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.45)); }
   /* her reward pop-up also holds two cards: there only the upper half of her picture shows, at full size, so it fits without scrolling */
   .quest-icon img.ludo-pic.half { height: 125px; object-fit: cover; object-position: top; }
+  /* "You fell down the well!": a quick note over the board, the well's icon and the words (no box) */
+  .well-fall-fx { position: fixed; z-index: 8700; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform: translate(-50%, -50%);
+    animation: wf-fx 1.4s both; }
+  @keyframes wf-fx { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  .well-fall-fx::before { content: ''; position: absolute; inset: -40px -110px; z-index: -1; background: radial-gradient(closest-side, rgba(0,0,0,0.72), rgba(0,0,0,0.45) 55%, transparent); } /* a soft shadow (no box), so the words read over the board */
+  .well-fall-fx .wf-icon { filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.5)); }
+  .well-fall-fx .quest-title { margin: 8px 0 4px; text-align: center; white-space: nowrap; text-shadow: 0 2px 6px #000, 0 0 3px #000, 0 0 12px rgba(0,0,0,0.8); }
+  html.pixel .well-fall-fx .quest-title { text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .well-fall-fx .wf-sub { margin: 0; font: 700 calc(18px * var(--ts, 1)) 'IBM Plex Mono', monospace; color: var(--pop-accent, #9fc5e8); text-shadow: 2px 2px 0 #000, 0 0 6px #000; }
   /* the Traveling Merchant: her picture at 3 screen px per pixel (her sprite is smaller than the Ludopath Demon's) */
   .quest-icon img.traveler-pic { width: 147px; height: 276px; image-rendering: pixelated; filter: drop-shadow(3px 4px 0 rgba(0,0,0,0.45)); }
   .quest-icon img.traveler-pic.half { height: 138px; object-fit: cover; object-position: top; } /* with her cards: the upper half */
@@ -3062,6 +3071,7 @@
     margin: 0 0 4px;
   }
   .quest-title .pop-num { color: var(--pop-text, var(--pop-accent, #e6b422)); } /* space numbers in a pop-up's title, in its color */
+  .quest-title .pop-num.pop-bet { color: #ff4040; } /* the Ludopath Demon's bet (Double modifier, Double round): in red */
   /* ...in the title's own font (the 8-bit style and a custom text font set spans to the small text font) */
   html .quest-title .pop-num.pop-num.pop-num { font-family: inherit !important; font-size: inherit !important; line-height: inherit !important; letter-spacing: inherit !important; }
   .quest-title {
@@ -25700,7 +25710,7 @@ var RHLogic = (function () {
     document.getElementById('questKicker').textContent = 'Ludopath Demon \u00b7 space ' + position;
     // she picks the bet: Double modifier or Double round (Double modifier only if two kinds of modifiers are on)
     const kind = ludoModKinds(position) >= 2 && Math.random() < 0.5 ? 'mod' : 'round';
-    document.getElementById('questTitle').textContent = kind === 'mod' ? 'Bet: Double modifier' : 'Bet: Double round';
+    document.getElementById('questTitle').innerHTML = kind === 'mod' ? 'Bet: <span class="pop-num pop-bet">Double modifier</span>' : 'Bet: <span class="pop-num pop-bet">Double round</span>';
     document.getElementById('questThumbWrap').hidden = true;
     document.getElementById('questItem').hidden = true;
     // walked away from merchants or chests to get here: she usually mentions it
@@ -26849,6 +26859,37 @@ var RHLogic = (function () {
     return true;
   }
 
+  // You fell: a quick note over the board (the well's icon and "You fell down the well!"); then the hero drops onto the space below
+  const WELL_FALL_MS = 1400;
+  function showWellFall(wellSpace, then) {
+    liveRegion.textContent = 'You fell down the well to space ' + position;
+    playFallSound();
+    if (bgFxReduce()) { showPuToast('You fell down the well to space ' + position); then(); return; } // reduced motion: just the message
+    const pixel = document.documentElement.classList.contains('pixel');
+    const icon = markerIcon('well', 64, pixel, false);
+    icon.setAttribute('class', 'wf-icon');
+    const px = pixel ? 60 : 64; // 8-bit: 6 screen px per sprite pixel
+    icon.setAttribute('width', px); icon.setAttribute('height', px);
+    const fx = document.createElement('div');
+    fx.className = 'well-fall-fx';
+    fx.setAttribute('aria-hidden', 'true');
+    const col = popupColorFor('Well');
+    if (col) setPopupAccent(fx.style, col);
+    const title = document.createElement('h2');
+    title.className = 'quest-title';
+    title.textContent = 'You fell down the well!';
+    const sub = document.createElement('p');
+    sub.className = 'wf-sub';
+    sub.textContent = 'Down to space ' + position;
+    fx.append(icon, title, sub);
+    // in the middle of the board (the window's middle if the board can't be measured)
+    const r = (document.querySelector('.board-wrap') || document.body).getBoundingClientRect();
+    fx.style.left = (r.width ? r.left + r.width / 2 : innerWidth / 2) + 'px';
+    fx.style.top = (r.height ? r.top + r.height / 2 : innerHeight / 2) + 'px';
+    document.body.appendChild(fx);
+    setTimeout(() => { fx.remove(); then(); }, WELL_FALL_MS);
+  }
+
   function restAtWell(w) {
     questRun.rests = (questRun.rests || 0) + 1; saveQuestRun();
     if (questRun.rests > 3) unlockHero('ice');
@@ -26901,12 +26942,16 @@ var RHLogic = (function () {
         } else if (fall) {
           const from = position;
           position = squareAt(r - 1, c);
-          knightGlide([from, position], 1300, 'fall', { keyframes: fallKeyframes, easing: 'linear' });
-          posValueEl.textContent = String(position);
-          updateBoardHighlight();
           saveCheckpointProgress();
           saveExactProgress();
-          playFallSound();
+          hideWellPanel();
+          showWellFall(w.space, () => { // first the pop-up, then the hero drops onto the space below
+            knightGlide([from, position], 1300, 'fall', { keyframes: fallKeyframes, easing: 'linear' });
+            posValueEl.textContent = String(position);
+            updateBoardHighlight();
+            completeTurn();
+          });
+          return;
         }
         hideWellPanel();
         showPuToast(fall ? 'You fell down the well to space ' + position : legs ? 'Sea legs: you keep your footing' : glitched ? "Glitch: you can't fall down wells" : hooked ? 'Grapple Hook: saved you from falling' : 'Well rested');
